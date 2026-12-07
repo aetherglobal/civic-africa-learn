@@ -6,7 +6,6 @@ import {
   ArrowRight01Icon,
   ArrowRight02Icon,
   ArrowUp01Icon,
-  ArrowUpRight01Icon,
   Award01Icon,
   BankIcon,
   BookOpen01Icon,
@@ -55,7 +54,6 @@ const icon = (svg) => {
 
 export const ArrowLeft = icon(ArrowLeft02Icon);
 export const ArrowRight = icon(ArrowRight02Icon);
-export const ArrowUpRight = icon(ArrowUpRight01Icon);
 export const Award = icon(Award01Icon);
 export const BookOpen = icon(BookOpen01Icon);
 export const Check = icon(Tick02Icon);
