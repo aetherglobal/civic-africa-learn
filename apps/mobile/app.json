@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Africa Civic Commons",
+    "slug": "africa-civic-commons",
+    "scheme": "civiccommons",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "org.africaciviccommons.app"
+    },
+    "android": {
+      "package": "org.africaciviccommons.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#0C6E4D",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": ["expo-router", "expo-secure-store", "@clerk/expo"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

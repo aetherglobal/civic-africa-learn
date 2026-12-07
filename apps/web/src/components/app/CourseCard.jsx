@@ -1,0 +1,34 @@
+import Link from "next/link";
+import { Image } from "@/components/ui/image";
+import { PillarTag } from "@/components/app/kit";
+import { courseImage } from "@/lib/civic";
+
+export default function CourseCard({ course }) {
+  return (
+    <Link
+      href={`/courses/${course.id}`}
+      className="group block space-y-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
+    >
+      <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-muted">
+        <Image
+          src={courseImage(course)}
+          alt=""
+          className="size-full transition-[filter,transform] duration-300 group-hover:brightness-[0.92]"
+        />
+      </div>
+      <div className="space-y-1">
+        <div className="flex items-center justify-between gap-3">
+          <PillarTag pillar={course.pillar} />
+          {course.is_starter && <span className="shrink-0 text-xs text-brand">Start here</span>}
+        </div>
+        <h3 className="line-clamp-2 text-lg font-semibold leading-snug underline-offset-[3px] group-hover:underline">
+          {course.title}
+        </h3>
+        <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{course.summary}</p>
+        <p className="pt-1 text-sm tabular-nums text-muted-foreground">
+          {course.duration_minutes || 30} min · {course.language || "English"}
+        </p>
+      </div>
+    </Link>
+  );
+}

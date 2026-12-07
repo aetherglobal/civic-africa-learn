@@ -1,0 +1,20 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignore": [".claude/**"],
+  "workspaces": {
+    ".": {},
+    "apps/web": {
+      "paths": {
+        "@/*": ["./src/*"]
+      },
+      "ignore": ["src/components/ui/**"]
+    },
+    "apps/api": {
+      "entry": ["src/main.ts"],
+      "project": ["src/**/*.ts"]
+    },
+    "apps/mobile": {
+      "ignoreDependencies": ["expo-updates"]
+    }
+  }
+}

@@ -1,0 +1,36 @@
+pre-commit:
+  piped: true
+  commands:
+    secrets:
+      priority: 1
+      run: gitleaks git --pre-commit --staged --redact --no-banner
+    format:
+      priority: 2
+      glob: "*.{js,jsx,mjs,cjs,ts,tsx,json,css,md,yml,yaml}"
+      run: npx prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    lint-web:
+      priority: 3
+      root: apps/web/
+      glob: "*.{js,jsx,mjs}"
+      run: npx eslint --max-warnings=0 --no-warn-ignored {staged_files}
+    lint-api:
+      priority: 3
+      root: apps/api/
+      glob: "*.ts"
+      run: npx eslint --max-warnings=0 --no-warn-ignored {staged_files}
+    lint-mobile:
+      priority: 3
+      root: apps/mobile/
+      glob: "*.{ts,tsx,js}"
+      run: npx eslint --max-warnings=0 --no-warn-ignored {staged_files}
+
+commit-msg:
+  commands:
+    commitlint:
+      run: npx commitlint --edit {1}
+
+pre-push:
+  commands:
+    check:
+      run: npm run check

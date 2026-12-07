@@ -1,0 +1,8 @@
+.claude/
+docs/
+package-lock.json
+**/dist/
+**/.next/
+**/.expo/
+apps/api/drizzle/
+apps/api/storage/

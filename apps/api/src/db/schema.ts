@@ -1,0 +1,128 @@
+import { randomUUID } from 'node:crypto';
+import { boolean, index, integer, jsonb, pgTable, text, timestamp, unique } from 'drizzle-orm/pg-core';
+
+const base = {
+  id: text()
+    .primaryKey()
+    .$defaultFn(() => randomUUID()),
+  created_date: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  updated_date: timestamp({ withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+};
+const owned = { ...base, created_by_id: text() };
+
+export const users = pgTable('users', {
+  ...base,
+  clerk_id: text().notNull().unique(),
+  email: text().notNull(),
+  full_name: text(),
+  role: text().notNull().default('user'),
+  access_level: text().notNull().default('basic'),
+  country: text(),
+  preferred_language: text(),
+  onboarded: boolean().notNull().default(false),
+});
+
+export const courses = pgTable('courses', {
+  ...owned,
+  created_by: text(),
+  title: text().notNull(),
+  code: text(),
+  pillar: text().notNull(),
+  summary: text(),
+  objective: text(),
+  cover_image: text(),
+  language: text().notNull().default('English'),
+  duration_minutes: integer(),
+  status: text().notNull().default('draft'),
+  review_feedback: text(),
+  is_starter: boolean().notNull().default(false),
+  pass_mark: integer().notNull().default(70),
+  scope: text().notNull().default('general'),
+  country: text(),
+});
+
+export const modules = pgTable(
+  'modules',
+  {
+    ...owned,
+    course_id: text().notNull(),
+    title: text().notNull(),
+    description: text(),
+    order: integer(),
+  },
+  (t) => [index().on(t.course_id)],
+);
+
+export const lessons = pgTable(
+  'lessons',
+  {
+    ...owned,
+    course_id: text().notNull(),
+    module_id: text().notNull(),
+    title: text().notNull(),
+    order: integer(),
+    video_url: text(),
+    content: text(),
+    duration_minutes: integer().notNull().default(8),
+  },
+  (t) => [index().on(t.course_id)],
+);
+
+export const quizzes = pgTable(
+  'quizzes',
+  {
+    ...owned,
+    course_id: text().notNull(),
+    title: text(),
+    questions: jsonb().notNull().default([]),
+  },
+  (t) => [index().on(t.course_id)],
+);
+
+export const quizAttempts = pgTable(
+  'quiz_attempts',
+  {
+    ...owned,
+    course_id: text().notNull(),
+    quiz_id: text(),
+    question_indexes: integer().array().notNull().default([]),
+    breakdown: jsonb(),
+    submitted_date: timestamp({ withTimezone: true }),
+    score: integer(),
+    correct: integer(),
+    total: integer(),
+    passed: boolean(),
+  },
+  (t) => [index().on(t.created_by_id)],
+);
+
+export const enrollments = pgTable(
+  'enrollments',
+  {
+    ...owned,
+    course_id: text().notNull(),
+    status: text().notNull().default('active'),
+    completed_lesson_ids: text().array().notNull().default([]),
+    last_lesson_id: text(),
+  },
+  (t) => [unique().on(t.created_by_id, t.course_id)],
+);
+
+export const certificates = pgTable(
+  'certificates',
+  {
+    ...owned,
+    course_id: text().notNull(),
+    course_title: text(),
+    learner_name: text(),
+    issued_on: text(),
+    verification_code: text().notNull().unique(),
+    score: integer(),
+  },
+  (t) => [unique().on(t.created_by_id, t.course_id)],
+);
+
+export type User = typeof users.$inferSelect;

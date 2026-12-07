@@ -1,0 +1,14 @@
+{
+  "printWidth": 110,
+  "overrides": [
+    {
+      "files": "apps/web/**",
+      "options": {
+        "plugins": ["prettier-plugin-tailwindcss"],
+        "tailwindConfig": "./apps/web/tailwind.config.cjs",
+        "tailwindFunctions": ["cn", "cva"]
+      }
+    },
+    { "files": ["apps/api/**", "apps/mobile/**"], "options": { "singleQuote": true } }
+  ]
+}
