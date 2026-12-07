@@ -53,26 +53,12 @@ export default function Hero() {
             </Link>
             <a
               href="#how"
-              className="rounded-full border border-emerald-300/60 px-6 py-3 font-medium text-white transition hover:bg-emerald-950/50"
+              className="rounded-full border border-white/10 px-6 py-3 font-medium text-white transition hover:bg-white/10"
             >
               How it works
             </a>
           </div>
         </main>
-
-        <div className="mx-auto w-full max-w-6xl border-t border-white/30 pt-5 text-center">
-          <p className="text-xs text-white/70 sm:text-sm">
-            Open public-interest courses focused on the issues shaping everyday life
-          </p>
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-7 gap-y-3 text-xs font-medium text-white/90 sm:text-sm md:gap-x-10">
-            {HERO_FEATURES.map(({ label, icon: Icon }) => (
-              <span key={label} className="inline-flex items-center gap-2">
-                <Icon className="h-4 w-4 text-emerald-300" />
-                {label}
-              </span>
-            ))}
-          </div>
-        </div>
       </div>
     </section>
   );
