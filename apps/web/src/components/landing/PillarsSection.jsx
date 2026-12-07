@@ -1,49 +1,53 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowUpRight } from "@/components/icons";
-import { Image } from "@/components/ui/image";
-import { PILLARS, PILLAR_IMAGES } from "@/lib/civic";
+import { ArrowRight, Coins, Diamond, FileSearch, Hierarchy, Leaf } from "@/components/icons";
+import { PILLARS } from "@/lib/civic";
+
+const PILLAR_ICONS = {
+  critical_minerals: Diamond,
+  public_finance: Coins,
+  subnational_governance: Hierarchy,
+  climate_environment: Leaf,
+  access_to_information: FileSearch,
+};
 
 export default function PillarsSection() {
   const keys = Object.keys(PILLARS);
   return (
-    <section id="pillars" className="bg-white px-5 py-20 md:px-8 md:py-28">
+    <section id="pillars" className="bg-[#F6F8F7] px-5 py-20 md:px-8 md:py-28">
       <div className="mx-auto max-w-7xl">
         <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-neutral-500">• Learning themes</p>
         <div className="mt-4 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <h2 className="tracking-tightest max-w-2xl text-4xl font-medium leading-[1.02] md:text-6xl">
-            Five foundational pillars
+          <h2 className="tracking-tightest max-w-2xl text-4xl font-bold leading-[1.02] md:text-6xl">
+            Five areas of public life
           </h2>
-          <p className="max-w-sm text-sm text-neutral-500">
-            Our curriculum covers the most critical governance areas affecting African communities — designed
-            for real-world impact.
+          <p className="text-md max-w-sm text-neutral-500">
+            Each topic is a path of short courses, from first principles to practical action.
           </p>
         </div>
-        <div className="mt-12 grid gap-5 md:grid-cols-6">
-          {keys.map((k, idx) => {
+        <div className="mt-12 grid gap-5 md:grid-cols-3">
+          {keys.map((k) => {
             const p = PILLARS[k];
-            const span = idx < 2 ? "md:col-span-3" : "md:col-span-2";
+            const Icon = PILLAR_ICONS[k];
             return (
               <Link
                 key={k}
                 href={`/courses?pillar=${k}`}
-                className={`${span} group relative flex min-h-[320px] overflow-hidden rounded-[28px]`}
+                className="group flex min-h-[400px] flex-col rounded-[28px] border border-[#E2E8E5] bg-white p-8 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-md"
               >
-                <Image
-                  src={PILLAR_IMAGES[k]}
-                  alt=""
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/10" />
-                <span className="absolute left-5 top-5 rounded-md bg-white/90 px-2.5 py-1 text-xs">
-                  0{idx + 1}
+                <span
+                  className="grid h-16 w-16 place-items-center rounded-2xl bg-[#0D3B29] text-[#CCFF00]"
+                  aria-hidden="true"
+                >
+                  <Icon className="h-7 w-7" />
                 </span>
-                <span className="absolute right-5 top-5 grid h-10 w-10 place-items-center rounded-full bg-[#ccff00] opacity-0 transition group-hover:opacity-100">
-                  <ArrowUpRight className="h-4 w-4" />
-                </span>
-                <div className="relative mt-auto p-6 text-white">
-                  <h3 className="text-xl font-medium tracking-tight md:text-2xl">{p.label}</h3>
-                  <p className="mt-2 line-clamp-3 text-sm text-white/75">{p.description}</p>
+                <div className="mt-10">
+                  <h3 className="text-3xl font-semibold tracking-tight text-[#111713]">{p.short}</h3>
+                  <p className="mt-3 text-base leading-relaxed text-[#536176]">{p.description}</p>
+                </div>
+                <div className="mt-auto flex items-center justify-between border-t border-[#E2E8E5] pt-5 text-base font-medium text-[#111713]">
+                  <span>Explore topic</span>
+                  <ArrowRight className="h-5 w-5 text-[#0D3B29] transition-transform group-hover:translate-x-1" />
                 </div>
               </Link>
             );

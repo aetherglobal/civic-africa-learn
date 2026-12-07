@@ -5,7 +5,7 @@ import { IMAGES } from "@/lib/civic";
 
 export default function Hero() {
   return (
-    <section className="relative flex min-h-[100svh] items-center overflow-hidden bg-[#11110e]">
+    <section className="relative flex min-h-[80svh] items-center overflow-hidden bg-[#11110e]">
       <Image
         src={IMAGES.hero}
         alt=""

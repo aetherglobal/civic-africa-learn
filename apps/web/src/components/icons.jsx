@@ -41,6 +41,11 @@ import {
   CheckmarkBadge02Icon,
   Sun03Icon,
   Moon02Icon,
+  Diamond01Icon,
+  Coins01Icon,
+  HierarchyCircle01Icon,
+  Leaf01Icon,
+  FileSearchIcon,
 } from "@hugeicons/core-free-icons";
 
 const icon = (svg) => {
@@ -89,3 +94,8 @@ export const Home = icon(Home03Icon);
 export const Verified = icon(CheckmarkBadge02Icon);
 export const Sun = icon(Sun03Icon);
 export const Moon = icon(Moon02Icon);
+export const Diamond = icon(Diamond01Icon);
+export const Coins = icon(Coins01Icon);
+export const Hierarchy = icon(HierarchyCircle01Icon);
+export const Leaf = icon(Leaf01Icon);
+export const FileSearch = icon(FileSearchIcon);
