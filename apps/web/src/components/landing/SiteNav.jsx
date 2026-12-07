@@ -33,7 +33,7 @@ export default function SiteNav() {
           {isAuthenticated ? (
             <Link
               href="/dashboard"
-              className="whitespace-nowrap rounded-full bg-white px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#11110e] transition-colors hover:bg-[#ccff00]"
+              className="whitespace-nowrap rounded-full bg-[#CCFF00] px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#11110e] transition-colors hover:bg-[#D9FF46]"
             >
               My dashboard
             </Link>
@@ -47,7 +47,7 @@ export default function SiteNav() {
               </Link>
               <Link
                 href="/register"
-                className="whitespace-nowrap rounded-md bg-white px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#11110e] transition-colors hover:bg-[#ccff00]"
+                className="whitespace-nowrap rounded-full bg-[#CCFF00] px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#11110e] transition-colors hover:bg-[#D9FF46]"
               >
                 Get Started
               </Link>

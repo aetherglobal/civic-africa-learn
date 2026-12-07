@@ -37,7 +37,7 @@ export default function IntroVideo() {
           </Link>
           <Link
             href="/courses"
-            className="inline-flex items-center gap-2 rounded-full border border-white/30 px-7 py-4 text-white transition hover:bg-white/10"
+            className="inline-flex items-center gap-2 rounded-full border border-emerald-300/50 px-7 py-4 text-white transition hover:bg-emerald-950/50"
           >
             Browse the catalog
           </Link>

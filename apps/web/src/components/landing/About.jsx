@@ -8,13 +8,11 @@ export default function About() {
           About Civic Ghana
         </p>
         <div>
-          <h2 className="text-3xl font-semibold leading-tight tracking-tight text-[#111713] md:text-5xl">
-            Gold, lithium and tax money belong to everyone.
+          <h2 className="text-3xl font-medium leading-tight tracking-tight text-[#111713] md:text-5xl">
+            Gold, lithium and tax money belong to everyone. Civic Ghana teaches you{" "}
+            <span className="text-[#00642E]">how licences are granted, how budgets are built </span>and{" "}
+            <span className="text-[#00642E]">where to ask questions.</span>
           </h2>
-          <p className="mt-6 max-w-3xl text-lg leading-relaxed text-[#536176] md:text-2xl">
-            Civic Ghana teaches you how licences are granted, how budgets are built and where to ask
-            questions.
-          </p>
         </div>
       </div>
     </section>

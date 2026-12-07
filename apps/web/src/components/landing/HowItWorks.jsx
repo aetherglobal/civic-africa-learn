@@ -74,14 +74,14 @@ export default function HowItWorks() {
               <button
                 onClick={() => go(-1)}
                 aria-label="Previous"
-                className="grid h-14 w-14 place-items-center rounded-xl border border-neutral-300 bg-white transition hover:bg-neutral-50"
+                className="grid h-14 w-14 place-items-center rounded-full border border-emerald-700/30 bg-white text-[#0D3B29] transition hover:bg-[#EAF4EF]"
               >
                 <ArrowLeft className="h-5 w-5" />
               </button>
               <button
                 onClick={() => go(1)}
                 aria-label="Next"
-                className="grid h-14 w-14 place-items-center rounded-xl bg-[#11110e] text-white transition hover:bg-neutral-800"
+                className="grid h-14 w-14 place-items-center rounded-full bg-[#0D3B29] text-[#CCFF00] transition hover:bg-[#11563B]"
               >
                 <ArrowRight className="h-5 w-5" />
               </button>
