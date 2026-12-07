@@ -2,7 +2,7 @@ export const PILLARS = {
   critical_minerals: {
     color: "#B0532B",
     label: "Critical Minerals Governance",
-    short: "Critical Minerals",
+    short: "Minerals",
     tint: "bg-[#E2F4D8]",
     description:
       "Understand what critical minerals are, legal entitlements under Ghana's Minerals & Mining Act, and how to track your district's share of revenue.",
