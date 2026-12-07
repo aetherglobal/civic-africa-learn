@@ -45,6 +45,8 @@ import {
   HierarchyCircle01Icon,
   Leaf01Icon,
   FileSearchIcon,
+  Clock01Icon,
+  HandHeartIcon,
 } from "@hugeicons/core-free-icons";
 
 const icon = (svg) => {
@@ -97,3 +99,5 @@ export const Coins = icon(Coins01Icon);
 export const Hierarchy = icon(HierarchyCircle01Icon);
 export const Leaf = icon(Leaf01Icon);
 export const FileSearch = icon(FileSearchIcon);
+export const Clock = icon(Clock01Icon);
+export const HandHeart = icon(HandHeartIcon);

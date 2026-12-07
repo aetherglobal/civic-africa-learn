@@ -22,7 +22,7 @@ export default function SiteNav() {
           <Link href="/courses" className="transition-colors hover:text-[#ccff00]">
             Courses
           </Link>
-          <a href="#pillars" className="transition-colors hover:text-[#ccff00]">
+          <a href="#about" className="transition-colors hover:text-[#ccff00]">
             About
           </a>
           <a href="#how" className="transition-colors hover:text-[#ccff00]">
