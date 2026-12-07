@@ -18,7 +18,7 @@ export default function PillarsSection() {
       <div className="mx-auto max-w-7xl">
         <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-neutral-500">• Learning themes</p>
         <div className="mt-4 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <h2 className="tracking-tightest max-w-2xl text-4xl font-bold leading-[1.02] md:text-6xl">
+          <h2 className="tracking-tightest max-w-2xl text-4xl font-medium leading-[1.02] md:text-6xl">
             Five areas of public life
           </h2>
           <p className="text-md max-w-sm text-neutral-500">
