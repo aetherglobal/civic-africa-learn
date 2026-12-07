@@ -18,19 +18,16 @@ export default function SiteNav() {
             className="block h-16 w-32 md:h-20 md:w-40"
           />
         </Link>
-        <nav className="hidden items-center gap-8 font-mono text-[11px] uppercase tracking-[0.16em] text-white/80 md:flex">
+        <nav className="hidden items-center gap-8 text-[11px] font-bold uppercase tracking-[0.16em] text-white/80 md:flex">
+          <Link href="/courses" className="transition-colors hover:text-[#ccff00]">
+            Courses
+          </Link>
           <a href="#pillars" className="transition-colors hover:text-[#ccff00]">
-            Pillars
+            About
           </a>
           <a href="#how" className="transition-colors hover:text-[#ccff00]">
             How it works
           </a>
-          <a href="#impact" className="transition-colors hover:text-[#ccff00]">
-            Impact
-          </a>
-          <Link href="/courses" className="transition-colors hover:text-[#ccff00]">
-            Courses
-          </Link>
         </nav>
         <div className="flex items-center gap-2">
           {isAuthenticated ? (
@@ -44,15 +41,15 @@ export default function SiteNav() {
             <>
               <Link
                 href="/login"
-                className="hidden px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-white/90 hover:text-[#ccff00] sm:block"
+                className="hidden px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white/90 hover:text-[#ccff00] sm:block"
               >
                 Log in
               </Link>
               <Link
                 href="/register"
-                className="whitespace-nowrap rounded-full bg-white px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#11110e] transition-colors hover:bg-[#ccff00]"
+                className="whitespace-nowrap rounded-md bg-white px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#11110e] transition-colors hover:bg-[#ccff00]"
               >
-                Sign up free
+                Get Started
               </Link>
             </>
           )}
