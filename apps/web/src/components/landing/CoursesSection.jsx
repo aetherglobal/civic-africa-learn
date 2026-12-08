@@ -95,7 +95,7 @@ export default function CoursesSection() {
           </div>
           <Link
             href="/courses"
-            className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-[#CCFF00] px-6 py-4 text-lg font-medium text-[#111713] transition hover:bg-[#D9FF46]"
+            className="inline-flex min-h-14 items-center justify-center gap-3 rounded-xs bg-[#CCFF00] px-6 py-4 text-lg font-medium text-[#111713] transition hover:bg-[#D9FF46]"
           >
             Browse all 24 courses
             <ArrowRight className="h-5 w-5" />

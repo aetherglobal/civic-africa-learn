@@ -6,7 +6,10 @@ const VIDEO_URL = "/media/intro.mp4";
 
 export default function IntroVideo() {
   return (
-    <section className="relative overflow-hidden bg-[#11110e] px-5 py-20 md:px-8 md:py-28">
+    <section
+      id="intro"
+      className="relative scroll-mt-4 overflow-hidden bg-[#11110e] px-5 py-20 md:px-8 md:py-28"
+    >
       <div className="absolute -left-32 top-0 h-[34rem] w-[34rem] rounded-full bg-[#ccff00]/20 blur-[150px]" />
       <div className="absolute -right-32 bottom-0 h-[34rem] w-[34rem] rounded-full bg-[#ccff00]/10 blur-[150px]" />
       <div className="relative z-10 mx-auto max-w-4xl text-center">
@@ -30,14 +33,14 @@ export default function IntroVideo() {
         <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/register"
-            className="group inline-flex items-center gap-2 rounded-full bg-[#ccff00] px-7 py-4 font-semibold text-[#11110e] transition hover:brightness-95"
+            className="group inline-flex items-center gap-2 rounded-xs bg-[#ccff00] px-7 py-4 font-semibold text-[#11110e] transition hover:brightness-95"
           >
             Create your free account
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Link>
           <Link
             href="/courses"
-            className="inline-flex items-center gap-2 rounded-full border border-emerald-300/50 px-7 py-4 text-white transition hover:bg-emerald-950/50"
+            className="inline-flex items-center gap-2 rounded-xs border border-emerald-300/50 px-7 py-4 text-white transition hover:bg-emerald-950/50"
           >
             Browse the catalog
           </Link>

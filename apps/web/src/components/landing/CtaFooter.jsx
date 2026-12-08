@@ -27,13 +27,13 @@ export default function CtaFooter() {
               <div className="flex flex-col gap-3 sm:flex-row md:shrink-0">
                 <Link
                   href="/courses"
-                  className="inline-flex shrink-0 items-center gap-5 rounded-full bg-[#CCFF00] px-8 py-5 text-lg font-semibold text-[#111713] transition hover:bg-[#D9FF46]"
+                  className="inline-flex shrink-0 items-center gap-5 rounded-xs bg-[#CCFF00] px-8 py-5 text-lg font-semibold text-[#111713] transition hover:bg-[#D9FF46]"
                 >
                   Explore courses <ArrowRight className="h-6 w-6" />
                 </Link>
                 <Link
                   href="/courses"
-                  className="inline-flex items-center justify-center rounded-full border border-white/30 px-7 py-3.5 text-base font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  className="inline-flex items-center justify-center rounded-xs border border-white/30 px-7 py-3.5 text-base font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
                   Browse courses
                 </Link>
@@ -75,11 +75,11 @@ export default function CtaFooter() {
                     name="email"
                     required
                     placeholder="you@example.com"
-                    className="min-w-0 flex-1 rounded-full border border-[#E2E8E5] bg-[#F6F9F7] px-5 py-3 text-sm text-[#111713] placeholder:text-[#94A3B8] focus:border-[#0D3B29] focus:outline-none focus:ring-2 focus:ring-[#0D3B29]/20"
+                    className="min-w-0 flex-1 rounded-xs border border-[#E2E8E5] bg-[#F6F9F7] px-5 py-3 text-sm text-[#111713] placeholder:text-[#94A3B8] focus:border-[#0D3B29] focus:outline-none focus:ring-2 focus:ring-[#0D3B29]/20"
                   />
                   <button
                     type="submit"
-                    className="shrink-0 rounded-full bg-[#0D3B29] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#145238] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0D3B29]"
+                    className="shrink-0 rounded-xs bg-[#0D3B29] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#145238] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0D3B29]"
                   >
                     Subscribe
                   </button>

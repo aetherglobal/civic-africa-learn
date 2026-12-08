@@ -14,11 +14,14 @@ export default function RootLayout({ children }) {
     <ClerkProvider signInUrl="/login" signUpUrl="/register">
       <html lang="en" suppressHydrationWarning>
         <head>
-          <link rel="preconnect" href="https://fonts.googleapis.com" />
-          <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-          {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+          <link rel="preconnect" href="https://api.fontshare.com" />
+          <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="" />
           <link
-            href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+            href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap"
+            rel="stylesheet"
+          />
+          <link
+            href="https://api.fontshare.com/v2/css?f[]=clash-grotesk@400,500,600&display=swap"
             rel="stylesheet"
           />
         </head>

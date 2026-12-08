@@ -4,7 +4,7 @@ import { formatDate } from "@/lib/utils";
 const INK = "#151917";
 const MUTED = "#5F6461";
 const BRASS = "#A0740F";
-const SANS = '"Inter Tight", system-ui, sans-serif';
+const SANS = '"Clash Grotesk", system-ui, sans-serif';
 const MONO = "ui-monospace, SFMono-Regular, Menlo, monospace";
 
 const label = {

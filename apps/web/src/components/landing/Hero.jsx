@@ -1,64 +1,151 @@
 import Link from "next/link";
-import { ArrowRight, Clock, Diamond, FileSearch, Landmark } from "@/components/icons";
 import { Image } from "@/components/ui/image";
-import { IMAGES } from "@/lib/civic";
 
-const HERO_FEATURES = [
-  { label: "Mineral Governance", icon: Diamond },
-  { label: "Public Finance", icon: Landmark },
-  { label: "Civic Accountability", icon: FileSearch },
-  { label: "Free & Self-Paced", icon: Clock },
-];
+const GREEN = "#93D0A0";
+const TEAL = "#1E5F66";
+
+function Bands({ green, teal, className }) {
+  return (
+    <div aria-hidden className={className}>
+      <div className="absolute inset-0" style={{ background: GREEN, clipPath: green }} />
+      <div className="absolute inset-0" style={{ background: TEAL, clipPath: teal }} />
+    </div>
+  );
+}
+
+function Doodles() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 hidden lg:block">
+      {/* Ballot tick: a loose hand-drawn box with a check, for voting */}
+      <svg
+        viewBox="0 0 56 56"
+        className="absolute left-[36%] top-[14%] w-12 rotate-[-8deg] motion-safe:animate-[doodle-float_7s_ease-in-out_infinite]"
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path
+          d="M10 14 C 20 11, 36 10, 46 12 C 47 24, 47 36, 45 46 C 33 47, 20 47, 11 45 C 9 34, 9 24, 10 14 Z"
+          stroke={TEAL}
+          strokeWidth="2"
+          opacity="0.6"
+        />
+        <path d="M17 29 L 26 38 L 52 6" stroke="#E3A92F" strokeWidth="3.5" />
+      </svg>
+
+      {/* Rising sun on the green band */}
+      <svg
+        viewBox="0 0 80 48"
+        className="absolute left-[68%] top-[8%] w-20"
+        fill="none"
+        stroke="#fff"
+        strokeLinecap="round"
+      >
+        <path d="M18 44 A 22 22 0 0 1 62 44" strokeWidth="2.5" />
+        <g strokeWidth="2" opacity="0.85">
+          <path d="M40 14 V 4" />
+          <path d="M24 20 L 18 12" />
+          <path d="M56 20 L 62 12" />
+          <path d="M14 32 L 5 28" />
+          <path d="M66 32 L 75 28" />
+        </g>
+      </svg>
+
+      {/* Speech bubble: a citizen's voice */}
+      <svg
+        viewBox="0 0 64 52"
+        className="absolute bottom-[16%] left-[34%] w-14 rotate-[6deg] motion-safe:animate-[doodle-float_8s_ease-in-out_1.5s_infinite]"
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path
+          d="M8 8 C 24 5, 44 5, 58 8 C 60 18, 60 26, 57 34 C 46 36, 36 36, 28 36 L 16 46 L 18 36 C 14 35, 10 35, 7 34 C 5 26, 5 16, 8 8 Z"
+          stroke={TEAL}
+          strokeWidth="2"
+          opacity="0.6"
+        />
+        <circle cx="22" cy="21" r="3" fill="#E8826B" />
+        <circle cx="33" cy="21" r="3" fill="#E3A92F" />
+        <circle cx="44" cy="21" r="3" fill={GREEN} />
+      </svg>
+    </div>
+  );
+}
 
 export default function Hero() {
   return (
-    <section className="relative flex min-h-[100svh] flex-col overflow-hidden bg-[#08170F] text-white">
-      <Image
-        src={IMAGES.hero}
-        alt=""
-        className="absolute inset-0 h-full w-full scale-105 object-cover object-center"
+    <section className="relative overflow-hidden bg-white text-[#16383C]">
+      {/* Desktop: bands run the full height of the hero */}
+      <Bands
+        className="absolute inset-0 hidden lg:block"
+        green="polygon(64% 0, 100% 0, 100% 100%, 38% 100%)"
+        teal="polygon(88% 0, 100% 0, 100% 100%, 62.5% 100%)"
       />
-      <div className="absolute inset-0 bg-[#07140E]/45" />
-      <div className="absolute inset-0 bg-gradient-to-b from-[#07140E]/35 via-[#07140E]/40 to-[#07140E]/90" />
+      <Doodles />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col px-5 pb-7 pt-28 md:px-8 md:pt-32">
-        <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center py-12 text-center">
-          <div className="mb-8 inline-flex flex-wrap items-center justify-center gap-3 rounded-full border border-white/20 bg-black/25 px-4 py-2 text-xs text-white/90 backdrop-blur-sm sm:text-sm">
-            <span>Free, self-paced civic learning across Ghana and Africa</span>
-            <Link
-              href="/courses"
-              className="inline-flex items-center gap-1 rounded-full bg-[#CCFF00] px-3 py-1 font-medium text-[#111713] transition hover:bg-[#D9FF46]"
-            >
-              Open <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-
-          <h1 className="max-w-5xl text-4xl font-semibold leading-[1.04] tracking-tight sm:text-5xl md:text-7xl lg:text-8xl">
-            Governance literacy for every African.
+      <div className="relative mx-auto grid max-w-7xl px-5 pt-12 md:px-8 lg:min-h-[40rem] lg:grid-cols-2 lg:pt-0">
+        <div className="self-center pb-12 lg:pb-0 lg:pr-10">
+          <h1 className="text-[2.6rem] font-medium leading-[1.15] tracking-[-0.01em] sm:text-[3.4rem]">
+            Learn How Your{" "}
+            <span className="relative inline-block">
+              Country
+              <svg
+                aria-hidden
+                viewBox="0 0 240 56"
+                className="pointer-events-none absolute left-[-2%] top-[80%] w-[106%] overflow-visible"
+              >
+                <defs>
+                  <linearGradient id="hero-swirl" x1="0" x2="1">
+                    <stop offset="0" stopColor={GREEN} stopOpacity="0.35" />
+                    <stop offset="0.35" stopColor="#6FBF86" />
+                    <stop offset="1" stopColor="#3E9E66" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M4 22 C 50 12, 110 8, 160 14 C 196 18, 214 30, 204 42 C 194 54, 168 46, 180 30 C 190 17, 214 12, 236 10"
+                  pathLength="1"
+                  fill="none"
+                  stroke="url(#hero-swirl)"
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="motion-safe:animate-[swirl-draw_1.1s_cubic-bezier(0.65,0,0.35,1)_0.3s_both]"
+                  style={{ strokeDasharray: 1 }}
+                />
+              </svg>
+            </span>{" "}
+            Really Works
           </h1>
-          <p className="mx-auto mt-6 max-w-4xl text-base leading-relaxed text-white/80 sm:text-lg md:text-xl">
-            Learn how mineral wealth, public money and local government really work — step by step, with video
-            lessons, and earn a certificate.
+          <p className="mt-9 max-w-xl text-base leading-[1.9] text-[#7C7A8C] sm:text-lg">
+            Civic Africa Learn offers free video courses on mineral wealth, public money and local government.
+            Learn at your own pace and earn a verified certificate.
           </p>
+          <Link
+            href="/courses"
+            className="mt-10 inline-flex items-center rounded-xs bg-[#1E5F66] px-6 py-3 text-base font-medium text-white transition hover:bg-[#174C52]"
+          >
+            Explore Courses
+          </Link>
+        </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            <Link
-              href="/courses"
-              className="group inline-flex items-center gap-3 rounded-full bg-[#CCFF00] px-6 py-3 font-semibold text-[#111713] transition hover:bg-[#D9FF46]"
-            >
-              Explore courses
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-[#0D3B29] text-white">
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-              </span>
-            </Link>
-            <a
-              href="#how"
-              className="rounded-full border border-white/10 px-6 py-3 font-medium text-white transition hover:bg-white/10"
-            >
-              How it works
-            </a>
-          </div>
-        </main>
+        {/* Right: learner */}
+        <div className="relative -mx-5 h-[30rem] sm:h-[36rem] md:-mx-8 lg:static lg:mx-0 lg:h-auto">
+          {/* Mobile: bands sit behind the photo only */}
+          <Bands
+            className="absolute inset-0 lg:hidden"
+            green="polygon(30% 0, 100% 0, 100% 100%, 0 100%)"
+            teal="polygon(78% 0, 100% 0, 100% 100%, 48% 100%)"
+          />
+          <Image
+            src="/media/hero-woman.webp"
+            alt="A young woman in a green blazer, smiling"
+            loading="eager"
+            originWidth={1000}
+            originHeight={1051}
+            className="absolute bottom-0 left-1/2 z-10 h-[92%] w-auto -translate-x-1/2 lg:left-auto lg:right-[2%] lg:h-[85%] lg:translate-x-0"
+          />
+        </div>
       </div>
     </section>
   );
