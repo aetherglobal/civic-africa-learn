@@ -1,9 +1,9 @@
 import React, { forwardRef } from "react";
 import { formatDate } from "@/lib/utils";
 
-const INK = "#151917";
-const MUTED = "#5F6461";
-const BRASS = "#A0740F";
+const INK = "hsl(var(--cert-ink))";
+const MUTED = "hsl(var(--cert-muted))";
+const BRASS = "hsl(var(--brass))";
 const SANS = '"Clash Grotesk", system-ui, sans-serif';
 const MONO = "ui-monospace, SFMono-Regular, Menlo, monospace";
 

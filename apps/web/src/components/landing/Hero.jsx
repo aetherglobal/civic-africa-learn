@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { Image } from "@/components/ui/image";
 
-const GREEN = "#93D0A0";
-const TEAL = "#1E5F66";
+const GREEN = "hsl(var(--mint))";
+const DARK = "hsl(var(--pine))";
 
 function Bands({ green, teal, className }) {
   return (
     <div aria-hidden className={className}>
       <div className="absolute inset-0" style={{ background: GREEN, clipPath: green }} />
-      <div className="absolute inset-0" style={{ background: TEAL, clipPath: teal }} />
+      <div className="absolute inset-0" style={{ background: DARK, clipPath: teal }} />
     </div>
   );
 }
@@ -26,11 +26,11 @@ function Doodles() {
       >
         <path
           d="M10 14 C 20 11, 36 10, 46 12 C 47 24, 47 36, 45 46 C 33 47, 20 47, 11 45 C 9 34, 9 24, 10 14 Z"
-          stroke={TEAL}
+          style={{ stroke: DARK }}
           strokeWidth="2"
           opacity="0.6"
         />
-        <path d="M17 29 L 26 38 L 52 6" stroke="#E3A92F" strokeWidth="3.5" />
+        <path d="M17 29 L 26 38 L 52 6" className="stroke-marigold" strokeWidth="3.5" />
       </svg>
 
       {/* Rising sun on the green band */}
@@ -61,13 +61,13 @@ function Doodles() {
       >
         <path
           d="M8 8 C 24 5, 44 5, 58 8 C 60 18, 60 26, 57 34 C 46 36, 36 36, 28 36 L 16 46 L 18 36 C 14 35, 10 35, 7 34 C 5 26, 5 16, 8 8 Z"
-          stroke={TEAL}
+          style={{ stroke: DARK }}
           strokeWidth="2"
           opacity="0.6"
         />
-        <circle cx="22" cy="21" r="3" fill="#E8826B" />
-        <circle cx="33" cy="21" r="3" fill="#E3A92F" />
-        <circle cx="44" cy="21" r="3" fill={GREEN} />
+        <circle cx="22" cy="21" r="3" className="fill-coral" />
+        <circle cx="33" cy="21" r="3" className="fill-marigold" />
+        <circle cx="44" cy="21" r="3" className="fill-mint" />
       </svg>
     </div>
   );
@@ -75,7 +75,7 @@ function Doodles() {
 
 export default function Hero() {
   return (
-    <section className="relative overflow-hidden bg-white text-[#16383C]">
+    <section className="relative overflow-hidden bg-white text-pine-ink">
       {/* Desktop: bands run the full height of the hero */}
       <Bands
         className="absolute inset-0 hidden lg:block"
@@ -97,9 +97,9 @@ export default function Hero() {
               >
                 <defs>
                   <linearGradient id="hero-swirl" x1="0" x2="1">
-                    <stop offset="0" stopColor={GREEN} stopOpacity="0.35" />
-                    <stop offset="0.35" stopColor="#6FBF86" />
-                    <stop offset="1" stopColor="#3E9E66" />
+                    <stop offset="0" style={{ stopColor: GREEN, stopOpacity: 0.35 }} />
+                    <stop offset="0.35" style={{ stopColor: "hsl(var(--fern))" }} />
+                    <stop offset="1" style={{ stopColor: "hsl(var(--moss))" }} />
                   </linearGradient>
                 </defs>
                 <path
@@ -117,13 +117,13 @@ export default function Hero() {
             </span>{" "}
             Really Works
           </h1>
-          <p className="mt-9 max-w-xl text-base leading-[1.9] text-[#7C7A8C] sm:text-lg">
+          <p className="mt-9 max-w-xl text-base leading-[1.9] text-mauve sm:text-lg">
             Civic Africa Learn offers free video courses on mineral wealth, public money and local government.
             Learn at your own pace and earn a verified certificate.
           </p>
           <Link
             href="/courses"
-            className="mt-10 inline-flex items-center rounded-xs bg-[#1E5F66] px-6 py-3 text-base font-medium text-white transition hover:bg-[#174C52]"
+            className="mt-10 inline-flex items-center rounded-xs bg-pine px-6 py-3 text-base font-medium text-white transition hover:bg-pine-hover"
           >
             Explore Courses
           </Link>

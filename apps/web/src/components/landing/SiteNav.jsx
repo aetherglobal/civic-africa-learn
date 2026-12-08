@@ -14,21 +14,21 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 const LINKS = [
-  { href: "#pillars", label: "Pillars" },
+  { href: "#courses", label: "Courses" },
   { href: "#how", label: "How it works" },
-  { href: "#why-civic", label: "Impact" },
-  { href: "/courses", label: "Courses" },
+  { href: "#pillars", label: "Pillars" },
+  { href: "#impact", label: "Impact" },
 ];
 
 const TEAL_BUTTON =
-  "whitespace-nowrap rounded-xs bg-[#1E5F66] px-5 py-2.5 text-[15px] font-medium text-white transition-colors hover:bg-[#174C52] sm:px-6";
+  "whitespace-nowrap rounded-xs bg-pine px-5 py-2.5 text-[15px] font-medium text-white transition-colors hover:bg-pine-hover sm:px-6";
 
 export default function SiteNav() {
   const { isAuthenticated } = useAuth();
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-30 bg-white text-[#2B2F3A]">
+    <header className="sticky top-0 z-30 bg-white text-graphite">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 md:px-8">
         <Link href="/" className="flex items-center" aria-label="Africa Civic Commons">
           <Image
@@ -43,7 +43,7 @@ export default function SiteNav() {
 
         <nav className="hidden items-center gap-10 text-[15px] font-medium md:flex">
           {LINKS.map((l) => (
-            <Link key={l.label} href={l.href} className="transition-colors hover:text-[#1E5F66]">
+            <Link key={l.label} href={l.href} className="transition-colors hover:text-pine">
               {l.label}
             </Link>
           ))}
@@ -56,7 +56,7 @@ export default function SiteNav() {
             <>
               <Link
                 href="/login"
-                className="hidden text-[15px] font-medium transition-colors hover:text-[#1E5F66] sm:block"
+                className="hidden text-[15px] font-medium transition-colors hover:text-pine sm:block"
               >
                 Log in
               </Link>
@@ -71,7 +71,7 @@ export default function SiteNav() {
             aria-expanded={open}
             aria-controls="site-menu"
             aria-label={open ? "Close menu" : "Open menu"}
-            className="grid h-10 w-10 place-items-center rounded-lg hover:bg-[#F1F5F4] md:hidden"
+            className="grid h-10 w-10 place-items-center rounded-lg hover:bg-surface-hover md:hidden"
           >
             {open ? (
               <X className="h-5 w-5" />
@@ -87,19 +87,19 @@ export default function SiteNav() {
       </div>
 
       {open && (
-        <nav id="site-menu" className="border-t border-[#E3EAE7] px-5 pb-4 md:hidden">
+        <nav id="site-menu" className="border-t border-line-soft px-5 pb-4 md:hidden">
           {LINKS.map((l) => (
             <Link
               key={l.label}
               href={l.href}
               onClick={() => setOpen(false)}
-              className="block border-b border-[#EEF2F0] py-3.5 text-base font-medium last:border-0"
+              className="block border-b border-line-faint py-3.5 text-base font-medium last:border-0"
             >
               {l.label}
             </Link>
           ))}
           {!isAuthenticated && (
-            <Link href="/login" className="block py-3.5 text-base font-medium text-[#1E5F66] sm:hidden">
+            <Link href="/login" className="block py-3.5 text-base font-medium text-pine sm:hidden">
               Log in
             </Link>
           )}
@@ -121,8 +121,8 @@ function MenuLink({ title, description, href, ...props }) {
   const body = (
     <>
       <span className="grid gap-0.5">
-        <span className="text-sm font-medium transition-colors group-focus:text-[#1E5F66]">{title}</span>
-        <span className="text-xs text-[#6B7A72] transition-colors group-focus:text-[#4B5B53]">
+        <span className="text-sm font-medium transition-colors group-focus:text-pine">{title}</span>
+        <span className="text-xs text-quiet-dark transition-colors group-focus:text-quiet-strong">
           {description}
         </span>
       </span>
@@ -132,7 +132,7 @@ function MenuLink({ title, description, href, ...props }) {
   return (
     <DropdownMenuItem
       asChild={!!href}
-      className="group flex cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-2 focus:bg-[#F1F5F4] focus:text-[#16383C]"
+      className="group flex cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-2 focus:bg-surface-hover focus:text-pine-ink"
       {...props}
     >
       {href ? <Link href={href}>{body}</Link> : body}
@@ -148,15 +148,13 @@ function AccountMenu() {
   const avatar = (size) => (
     <Avatar className={size}>
       <AvatarImage src={user?.imageUrl} alt="" />
-      <AvatarFallback className="bg-[#1E5F66] text-xs font-medium text-white">
-        {initials(name)}
-      </AvatarFallback>
+      <AvatarFallback className="bg-pine text-xs font-medium text-white">{initials(name)}</AvatarFallback>
     </Avatar>
   );
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className="flex items-center gap-1.5 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#1E5F66]"
+        className="flex items-center gap-1.5 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-pine"
         aria-label="Account menu"
       >
         {avatar("size-9")}
@@ -165,16 +163,16 @@ function AccountMenu() {
       <DropdownMenuContent
         align="end"
         sideOffset={16}
-        className="w-64 rounded-lg border border-[#E3EAE7] bg-white p-1.5 text-[#2B2F3A] shadow-xl shadow-black/10"
+        className="w-64 rounded-lg border border-line-soft bg-white p-1.5 text-graphite shadow-xl shadow-black/10"
       >
         <div className="flex items-center gap-2.5 px-3 py-2.5">
           {avatar("size-9")}
           <div className="grid min-w-0 gap-0.5">
             <span className="truncate text-sm font-medium">{name}</span>
-            <span className="truncate text-xs text-[#6B7A72]">{email}</span>
+            <span className="truncate text-xs text-quiet-dark">{email}</span>
           </div>
         </div>
-        <DropdownMenuSeparator className="mx-0 bg-[#E3EAE7]" />
+        <DropdownMenuSeparator className="mx-0 bg-line-soft" />
         <MenuLink href="/dashboard" title="Dashboard" description="Your courses, progress and certificates" />
         <MenuLink title="Log out" description="Sign out of Africa Civic Commons" onSelect={() => logout()} />
       </DropdownMenuContent>

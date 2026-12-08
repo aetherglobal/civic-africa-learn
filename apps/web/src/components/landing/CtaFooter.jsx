@@ -7,10 +7,10 @@ export default function CtaFooter() {
   return (
     <>
       {/* Footer */}
-      <footer className="mt-16 bg-white text-[#111713]">
+      <footer className="mt-16 bg-white text-ink">
         {/* CTA band */}
         <div className="mb-16 px-5 md:px-8">
-          <div className="mx-auto max-w-7xl overflow-hidden rounded-3xl bg-[#0D3B29] px-6 py-12 text-white md:px-14 md:py-16">
+          <div className="mx-auto max-w-7xl overflow-hidden rounded-3xl bg-forest px-6 py-12 text-white md:px-14 md:py-16">
             <div className="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
               <div className="max-w-xl">
                 <h2
@@ -27,7 +27,7 @@ export default function CtaFooter() {
               <div className="flex flex-col gap-3 sm:flex-row md:shrink-0">
                 <Link
                   href="/courses"
-                  className="inline-flex shrink-0 items-center gap-5 rounded-xs bg-[#CCFF00] px-8 py-5 text-lg font-semibold text-[#111713] transition hover:bg-[#D9FF46]"
+                  className="inline-flex shrink-0 items-center gap-5 rounded-xs bg-volt px-8 py-5 text-lg font-semibold text-ink transition hover:bg-volt-hover"
                 >
                   Explore courses <ArrowRight className="h-6 w-6" />
                 </Link>
@@ -43,7 +43,7 @@ export default function CtaFooter() {
         </div>
 
         {/* Main footer */}
-        <div className="mx-auto max-w-7xl border-t border-[#E2E8E5] px-5 pt-16 md:px-8 md:pt-20">
+        <div className="mx-auto max-w-7xl border-t border-line-soft px-5 pt-16 md:px-8 md:pt-20">
           <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr] lg:gap-14">
             {/* Brand + newsletter */}
             <div>
@@ -57,14 +57,14 @@ export default function CtaFooter() {
                   className="h-16 w-40 brightness-0"
                 />
               </Link>
-              <p className="mt-5 max-w-sm text-base leading-7 text-[#4B5B70]">
+              <p className="mt-5 max-w-sm text-base leading-7 text-steel">
                 Free civic learning about public resources, for Ghana and Africa.
               </p>
 
               <form action="/api/newsletter" method="post" className="mt-8 max-w-sm">
                 <label
                   htmlFor="footer-email"
-                  className="text-xs font-bold uppercase tracking-[0.16em] text-[#64748B]"
+                  className="text-xs font-bold uppercase tracking-[0.16em] text-steel-muted"
                 >
                   Stay informed
                 </label>
@@ -75,40 +75,40 @@ export default function CtaFooter() {
                     name="email"
                     required
                     placeholder="you@example.com"
-                    className="min-w-0 flex-1 rounded-xs border border-[#E2E8E5] bg-[#F6F9F7] px-5 py-3 text-sm text-[#111713] placeholder:text-[#94A3B8] focus:border-[#0D3B29] focus:outline-none focus:ring-2 focus:ring-[#0D3B29]/20"
+                    className="min-w-0 flex-1 rounded-xs border border-line-soft bg-surface px-5 py-3 text-sm text-ink placeholder:text-steel-faint focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20"
                   />
                   <button
                     type="submit"
-                    className="shrink-0 rounded-xs bg-[#0D3B29] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#145238] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0D3B29]"
+                    className="shrink-0 rounded-xs bg-forest px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-forest-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
                   >
                     Subscribe
                   </button>
                 </div>
-                <p className="mt-2 text-xs text-[#64748B]">New courses and civic explainers. No spam.</p>
+                <p className="mt-2 text-xs text-steel-muted">New courses and civic explainers. No spam.</p>
               </form>
             </div>
 
             {/* Learn */}
             <nav aria-label="Learn">
-              <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#64748B]">Learn</h2>
+              <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-steel-muted">Learn</h2>
               <ul className="mt-5 space-y-3 text-base">
                 <li>
-                  <Link href="/courses" className="transition-colors hover:text-[#0D3B29]">
+                  <Link href="/courses" className="transition-colors hover:text-forest">
                     All courses
                   </Link>
                 </li>
                 <li>
-                  <a href="#how" className="transition-colors hover:text-[#0D3B29]">
+                  <a href="#how" className="transition-colors hover:text-forest">
                     How it works
                   </a>
                 </li>
                 <li>
-                  <Link href="/register" className="transition-colors hover:text-[#0D3B29]">
+                  <Link href="/register" className="transition-colors hover:text-forest">
                     Create account
                   </Link>
                 </li>
                 <li>
-                  <Link href="/login" className="transition-colors hover:text-[#0D3B29]">
+                  <Link href="/login" className="transition-colors hover:text-forest">
                     Sign in
                   </Link>
                 </li>
@@ -117,25 +117,25 @@ export default function CtaFooter() {
 
             {/* Civic Ghana */}
             <nav aria-label="Civic Ghana">
-              <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#64748B]">Civic Ghana</h2>
+              <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-steel-muted">Civic Ghana</h2>
               <ul className="mt-5 space-y-3 text-base">
                 <li>
-                  <a href="#about" className="transition-colors hover:text-[#0D3B29]">
+                  <a href="#impact" className="transition-colors hover:text-forest">
                     About
                   </a>
                 </li>
                 <li>
-                  <Link href="/resources" className="transition-colors hover:text-[#0D3B29]">
+                  <Link href="/resources" className="transition-colors hover:text-forest">
                     Resources
                   </Link>
                 </li>
                 <li>
-                  <Link href="/faq" className="transition-colors hover:text-[#0D3B29]">
+                  <Link href="/faq" className="transition-colors hover:text-forest">
                     FAQ
                   </Link>
                 </li>
                 <li>
-                  <Link href="/contact" className="transition-colors hover:text-[#0D3B29]">
+                  <Link href="/contact" className="transition-colors hover:text-forest">
                     Contact
                   </Link>
                 </li>
@@ -144,10 +144,10 @@ export default function CtaFooter() {
 
             {/* Connect */}
             <nav aria-label="Connect">
-              <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#64748B]">Connect</h2>
+              <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-steel-muted">Connect</h2>
               <ul className="mt-5 space-y-3 text-base">
                 <li>
-                  <a href="mailto:hello@africacivic.org" className="transition-colors hover:text-[#0D3B29]">
+                  <a href="mailto:hello@africacivic.org" className="transition-colors hover:text-forest">
                     hello@africacivic.org
                   </a>
                 </li>
@@ -156,7 +156,7 @@ export default function CtaFooter() {
                     href="https://x.com/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="transition-colors hover:text-[#0D3B29]"
+                    className="transition-colors hover:text-forest"
                   >
                     X (Twitter)
                   </a>
@@ -166,7 +166,7 @@ export default function CtaFooter() {
                     href="https://linkedin.com/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="transition-colors hover:text-[#0D3B29]"
+                    className="transition-colors hover:text-forest"
                   >
                     LinkedIn
                   </a>
@@ -176,7 +176,7 @@ export default function CtaFooter() {
                     href="https://youtube.com/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="transition-colors hover:text-[#0D3B29]"
+                    className="transition-colors hover:text-forest"
                   >
                     YouTube
                   </a>
@@ -186,18 +186,18 @@ export default function CtaFooter() {
           </div>
 
           {/* Bottom bar */}
-          <div className="mt-14 flex flex-col gap-4 border-t border-[#E2E8E5] py-6 text-sm text-[#64748B] md:mt-16 md:flex-row md:items-center md:justify-between">
+          <div className="mt-14 flex flex-col gap-4 border-t border-line-soft py-6 text-sm text-steel-muted md:mt-16 md:flex-row md:items-center md:justify-between">
             <p>© {new Date().getFullYear()} Africa Civic Commons. All rights reserved.</p>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-              <Link href="/privacy" className="transition-colors hover:text-[#0D3B29]">
+              <Link href="/privacy" className="transition-colors hover:text-forest">
                 Privacy
               </Link>
-              <Link href="/terms" className="transition-colors hover:text-[#0D3B29]">
+              <Link href="/terms" className="transition-colors hover:text-forest">
                 Terms
               </Link>
               <a
                 href="#top"
-                className="inline-flex items-center gap-1.5 font-medium text-[#111713] transition-colors hover:text-[#0D3B29]"
+                className="inline-flex items-center gap-1.5 font-medium text-ink transition-colors hover:text-forest"
               >
                 Back to top
                 <svg

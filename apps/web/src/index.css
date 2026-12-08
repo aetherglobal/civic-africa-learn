@@ -1,8 +1,24 @@
 @tailwind base;
 @tailwind components;
+
+@layer components {
+  /* Shared size/weight for landing section headings; set colour per section. */
+  .section-heading {
+    @apply text-4xl font-medium leading-[1.05] tracking-tight md:text-6xl;
+  }
+}
 @tailwind utilities;
 
 @layer base {
+  /* Smooth in-page nav; offset anchors by the sticky header (h-20). */
+  html {
+    scroll-padding-top: 5rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
   :root {
     --radius: 0.625rem;
     --font-heading: "General Sans", ui-sans-serif, system-ui, sans-serif;
@@ -17,7 +33,7 @@
     --card-foreground: 160 30% 8%;
     --popover: 0 0% 100%;
     --popover-foreground: 160 30% 8%;
-    --primary: 158 80% 24%;
+    --primary: 149 36% 17%;
     --primary-foreground: 0 0% 100%;
     --secondary: 150 22% 95%;
     --secondary-foreground: 160 30% 8%;
@@ -28,11 +44,11 @@
     --accent-foreground: 160 30% 8%;
     --destructive: 4 72% 47%;
     --destructive-foreground: 0 0% 100%;
-    --brand: 158 80% 24%;
+    --brand: 149 36% 17%;
     --brand-foreground: 0 0% 100%;
     --gold: 40 75% 36%;
     --gold-foreground: 40 75% 24%;
-    --success: 158 80% 24%;
+    --success: 149 36% 17%;
     --success-foreground: 0 0% 100%;
     --warning: 34 85% 38%;
     --mist: 152 38% 95%;
@@ -40,19 +56,67 @@
     --border: 150 12% 89%;
     --input: 150 10% 85%;
     --ring: 158 55% 38%;
-    --chart-1: 158 80% 24%;
+    --chart-1: 149 36% 17%;
     --chart-2: 158 50% 45%;
     --chart-3: 40 75% 36%;
     --chart-4: 155 40% 75%;
     --chart-5: 200 40% 40%;
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 160 30% 8%;
-    --sidebar-primary: 158 80% 24%;
+    --sidebar-primary: 149 36% 17%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 150 22% 95%;
     --sidebar-accent-foreground: 160 30% 8%;
     --sidebar-border: 150 12% 89%;
     --sidebar-ring: 158 55% 38%;
+
+    /* Palette tokens (light only; the app is locked to light mode). */
+    /* Greens */
+    --forest: 157 64% 14%; /* #0D3B29 */
+    --forest-hover: 155 61% 20%; /* #145238 */
+    --forest-deep: 150 43% 5%; /* #08140E */
+    --pine: 149 36% 17%; /* #1B3A2A */
+    --pine-hover: 150 39% 12%; /* #132B1F */
+    --pine-ink: 150 38% 10%; /* #10241A */
+    --leaf: 148 100% 20%; /* #00642E */
+    --mint: 133 39% 70%; /* #93D0A0 */
+    --fern: 137 38% 59%; /* #6FBF86 */
+    --moss: 145 44% 43%; /* #3E9E66 */
+    --volt: 72 100% 50%; /* #CCFF00 */
+    --volt-hover: 72 100% 64%; /* #D9FF46 */
+    /* Text */
+    --ink: 140 15% 8%; /* #111713 */
+    --night: 60 10% 6%; /* #11110E */
+    --graphite: 224 15% 20%; /* #2B2F3A */
+    --steel: 216 17% 39%; /* #536176 */
+    --steel-muted: 215 16% 47%; /* #64748B */
+    --steel-faint: 215 20% 65%; /* #94A3B8 */
+    --quiet: 147 4% 50%; /* #7A857F */
+    --quiet-dark: 148 7% 45%; /* #6B7A72 */
+    --quiet-strong: 150 10% 33%; /* #4B5B53 */
+    --mauve: 247 7% 51%; /* #7C7A8C */
+    /* Lines & surfaces */
+    --line: 142 13% 88%; /* #DDE5E0 */
+    --line-soft: 150 12% 90%; /* #E2E8E5 */
+    --line-faint: 150 13% 94%; /* #EEF2F0 */
+    --surface: 150 12% 97%; /* #F6F8F7 */
+    --surface-hover: 165 17% 95%; /* #F1F5F4 */
+    --surface-warm: 80 17% 93%; /* #EEF0EA */
+    --surface-green: 160 27% 89%; /* #DCEBE6 */
+    --surface-mint: 150 31% 94%; /* #EAF4EF */
+    /* Accents */
+    --marigold: 41 76% 54%; /* #E3A92F */
+    --coral: 11 73% 66%; /* #E8826B */
+    /* Pillars */
+    --pillar-minerals: 18 61% 43%; /* #B0532B */
+    --pillar-finance: 42 83% 34%; /* #A0740F */
+    --pillar-subnational: 224 47% 45%; /* #3D5AA8 */
+    --pillar-climate: 106 39% 39%; /* #4E8A3C */
+    --pillar-information: 274 32% 46%; /* #7A4F9A */
+    /* Certificate */
+    --cert-ink: 150 9% 9%; /* #151917 */
+    --cert-muted: 144 3% 38%; /* #5F6461 */
+    --brass: 42 83% 34%; /* #A0740F */
     color-scheme: light;
   }
   .dark {
@@ -109,7 +173,7 @@
     --card-foreground: 160 30% 8%;
     --popover: 0 0% 100%;
     --popover-foreground: 160 30% 8%;
-    --primary: 158 80% 24%;
+    --primary: 149 36% 17%;
     --primary-foreground: 0 0% 100%;
     --secondary: 150 22% 95%;
     --secondary-foreground: 160 30% 8%;
@@ -120,11 +184,11 @@
     --accent-foreground: 160 30% 8%;
     --destructive: 4 72% 47%;
     --destructive-foreground: 0 0% 100%;
-    --brand: 158 80% 24%;
+    --brand: 149 36% 17%;
     --brand-foreground: 0 0% 100%;
     --gold: 40 75% 36%;
     --gold-foreground: 40 75% 24%;
-    --success: 158 80% 24%;
+    --success: 149 36% 17%;
     --success-foreground: 0 0% 100%;
     --warning: 34 85% 38%;
     --mist: 152 38% 95%;
@@ -132,14 +196,14 @@
     --border: 150 12% 89%;
     --input: 150 10% 85%;
     --ring: 158 55% 38%;
-    --chart-1: 158 80% 24%;
+    --chart-1: 149 36% 17%;
     --chart-2: 158 50% 45%;
     --chart-3: 40 75% 36%;
     --chart-4: 155 40% 75%;
     --chart-5: 200 40% 40%;
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 160 30% 8%;
-    --sidebar-primary: 158 80% 24%;
+    --sidebar-primary: 149 36% 17%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 150 22% 95%;
     --sidebar-accent-foreground: 160 30% 8%;

@@ -1,58 +1,75 @@
-import React from "react";
+import React, { useRef } from "react";
 import Link from "next/link";
-import { ArrowRight, Coins, Diamond, FileSearch, Hierarchy, Leaf } from "@/components/icons";
+import { ArrowLeft, ArrowRight } from "@/components/icons";
 import { PILLARS } from "@/lib/civic";
+import { Image } from "@/components/ui/image";
 
-const PILLAR_ICONS = {
-  critical_minerals: Diamond,
-  public_finance: Coins,
-  subnational_governance: Hierarchy,
-  climate_environment: Leaf,
-  access_to_information: FileSearch,
+const PILLAR_IMAGES = {
+  critical_minerals: "/media/critical-minerals.jpeg",
+  public_finance: "/media/mine.png",
+  subnational_governance: "/media/community.png",
+  climate_environment: "/media/river.png",
+  access_to_information: "/media/documents.png",
 };
 
+const NAV_BTN =
+  "grid h-11 w-11 place-items-center rounded-full border border-line text-ink transition-colors hover:bg-forest hover:text-white";
+
 export default function PillarsSection() {
-  const keys = Object.keys(PILLARS);
+  const track = useRef(null);
+  const scroll = (dir) => track.current?.scrollBy({ left: dir * 320, behavior: "smooth" });
+
   return (
-    <section id="pillars" className="bg-[#F6F8F7] px-5 py-20 md:px-8 md:py-28">
-      <div className="mx-auto max-w-7xl">
-        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-neutral-500">• Learning themes</p>
-        <div className="mt-4 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <h2 className="tracking-tightest max-w-2xl text-4xl font-medium leading-[1.02] md:text-6xl">
-            Five areas of public life
-          </h2>
-          <p className="text-md max-w-sm text-neutral-500">
+    <section id="pillars" className="bg-white py-20 md:py-28">
+      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-5 md:flex-row md:items-end md:justify-between md:px-8">
+        <h2 className="section-heading text-ink">Five foundational pillars</h2>
+        <div className="flex items-end gap-6">
+          <p className="max-w-xs text-base text-steel">
             Each topic is a path of short courses, from first principles to practical action.
           </p>
+          <div className="hidden gap-2 md:flex">
+            <button
+              type="button"
+              aria-label="Previous pillars"
+              onClick={() => scroll(-1)}
+              className={NAV_BTN}
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </button>
+            <button type="button" aria-label="Next pillars" onClick={() => scroll(1)} className={NAV_BTN}>
+              <ArrowRight className="h-5 w-5" />
+            </button>
+          </div>
         </div>
-        <div className="mt-12 grid gap-5 md:grid-cols-3">
-          {keys.map((k) => {
-            const p = PILLARS[k];
-            const Icon = PILLAR_ICONS[k];
-            return (
-              <Link
-                key={k}
-                href={`/courses?pillar=${k}`}
-                className="group flex min-h-[400px] flex-col rounded-[28px] border border-[#E2E8E5] bg-white p-8 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-md"
-              >
-                <span
-                  className="grid h-16 w-16 place-items-center rounded-2xl bg-[#0D3B29] text-[#CCFF00]"
-                  aria-hidden="true"
-                >
-                  <Icon className="h-7 w-7" />
-                </span>
-                <div className="mt-10">
-                  <h3 className="text-3xl font-semibold tracking-tight text-[#111713]">{p.short}</h3>
-                  <p className="mt-3 text-base leading-relaxed text-[#536176]">{p.description}</p>
-                </div>
-                <div className="mt-auto flex items-center justify-between border-t border-[#E2E8E5] pt-5 text-base font-medium text-[#111713]">
-                  <span>Explore topic</span>
-                  <ArrowRight className="h-5 w-5 text-[#0D3B29] transition-transform group-hover:translate-x-1" />
-                </div>
-              </Link>
-            );
-          })}
-        </div>
+      </div>
+
+      <div
+        ref={track}
+        className="mx-auto mt-12 flex max-w-7xl snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto scroll-smooth px-5 pb-2 [scrollbar-width:none] md:scroll-px-8 md:px-8 [&::-webkit-scrollbar]:hidden"
+      >
+        {Object.entries(PILLARS).map(([key, p]) => (
+          <Link
+            key={key}
+            href={`/courses?pillar=${key}`}
+            className="group relative h-[420px] w-[280px] shrink-0 snap-start overflow-hidden rounded-xs md:w-[300px]"
+          >
+            <Image
+              src={PILLAR_IMAGES[key]}
+              alt=""
+              className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-forest-deep/90 via-forest-deep/20 to-transparent" />
+            <span className="absolute left-4 top-4 rounded-xs bg-black/35 px-3 py-1 text-xs font-medium text-white backdrop-blur-md">
+              {p.short}
+            </span>
+            <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-3">
+              <h3 className="text-2xl font-medium leading-tight tracking-tight text-white">{p.label}</h3>
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-forest transition-transform group-hover:translate-x-1">
+                <ArrowRight className="h-5 w-5" />
+              </span>
+            </div>
+          </Link>
+        ))}
       </div>
     </section>
   );
