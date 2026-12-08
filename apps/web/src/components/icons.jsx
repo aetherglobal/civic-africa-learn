@@ -6,6 +6,7 @@ import {
   ArrowRight01Icon,
   ArrowRight02Icon,
   ArrowUp01Icon,
+  ArrowUpRight01Icon,
   Award01Icon,
   BankIcon,
   BookOpen01Icon,
@@ -20,6 +21,7 @@ import {
   Logout01Icon,
   MinusSignIcon,
   PencilEdit02Icon,
+  PlayIcon,
   PlusSignIcon,
   PrinterIcon,
   RotateLeft01Icon,
@@ -57,6 +59,7 @@ export const ChevronDown = icon(ArrowDown01Icon);
 export const ChevronLeft = icon(ArrowLeft01Icon);
 export const ChevronRight = icon(ArrowRight01Icon);
 export const ChevronUp = icon(ArrowUp01Icon);
+export const ArrowUpRight = icon(ArrowUpRight01Icon);
 export const Circle = icon(CircleIcon);
 export const Download = icon(Download01Icon);
 export const Eye = icon(ViewIcon);
@@ -69,6 +72,7 @@ export const LogOut = icon(Logout01Icon);
 export const Minus = icon(MinusSignIcon);
 export const PanelLeft = icon(SidebarLeftIcon);
 export const PenSquare = icon(PencilEdit02Icon);
+export const Play = icon(PlayIcon);
 export const Plus = icon(PlusSignIcon);
 export const Printer = icon(PrinterIcon);
 export const RotateCcw = icon(RotateLeft01Icon);

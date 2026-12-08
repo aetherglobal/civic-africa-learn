@@ -492,6 +492,36 @@
   }
 }
 
+/* Contact: arrow nudges on button hover, hand waves on heading hover. */
+.contact-arrow {
+  transition: transform 200ms var(--ease-out);
+}
+@keyframes wave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  20%,
+  60% {
+    transform: rotate(14deg);
+  }
+  40%,
+  80% {
+    transform: rotate(-8deg);
+  }
+}
+.contact-wave {
+  transform-origin: 70% 80%;
+}
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .contact-arrow {
+    transform: translate(2px, -2px);
+  }
+  #contact-heading:hover .contact-wave {
+    animation: wave 900ms var(--ease-in-out);
+  }
+}
+
 /* Course cards: gentle image zoom on real hover only. */
 @media (hover: hover) and (pointer: fine) {
   .group:hover .card-zoom {

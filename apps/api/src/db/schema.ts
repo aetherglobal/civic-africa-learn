@@ -141,3 +141,12 @@ export const courseRatings = pgTable(
 );
 
 export type User = typeof users.$inferSelect;
+
+export const contactMessages = pgTable('contact_messages', {
+  ...base,
+  name: text().notNull(),
+  email: text().notNull(),
+  topic: text().notNull(),
+  role: text().notNull(),
+  message: text().notNull(),
+});

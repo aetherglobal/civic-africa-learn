@@ -70,6 +70,11 @@ const RULES: Record<string, Rule> = {
   CourseRating: { table: s.courseRatings, read: inVisibleCourse(s.courseRatings), write: 'none' },
   Enrollment: { table: s.enrollments, read: ownOrAdmin(s.enrollments), write: 'none' },
   Certificate: { table: s.certificates, read: ownOrAdmin(s.certificates), write: 'none' },
+  ContactMessage: {
+    table: s.contactMessages,
+    read: (user) => (isAdmin(user) ? undefined : sql`false`),
+    write: 'none',
+  },
 };
 
 const SYSTEM = new Set([

@@ -5,6 +5,7 @@ import { StorageModule } from '@nestjs/storage';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { AdminCoursesController } from './admin-courses.controller.js';
 import { AuthGuard } from './auth.js';
+import { ContactController } from './contact.controller.js';
 import { EntitiesController } from './entities.controller.js';
 import { LearningController } from './learning.controller.js';
 import { mediaDisk, UploadsController } from './uploads.controller.js';
@@ -17,6 +18,7 @@ import { UsersController } from './users.controller.js';
   ],
   controllers: [
     AdminCoursesController,
+    ContactController,
     EntitiesController,
     UsersController,
     LearningController,

@@ -42,6 +42,8 @@ After changing `apps/api/src/db/schema.ts`: `pnpm db:generate`, then `pnpm db:mi
 | `DATABASE_URL`                      | api      | Postgres connection string                                                             |
 | `ADMIN_EMAILS`                      | api      | Comma-separated emails that become admins (stewards) on first sign-in                  |
 | `ANTHROPIC_API_KEY`                 | api      | AI grading of open-ended quiz answers                                                  |
+| `RESEND_API_KEY`                    | api      | Sends contact form messages by email (resend.com)                                      |
+| `CONTACT_EMAIL`, `CONTACT_FROM`     | api      | Who receives contact emails (defaults to `ADMIN_EMAILS`) and the verified sender       |
 | `API_URL`                           | web      | Where `/api` is proxied (default `http://localhost:8000`). Must be set at `next build` |
 | `WEB_ORIGIN`                        | api      | Allowed origins for Clerk tokens in production                                         |
 | `R2_*`                              | api      | Media storage; see `apps/api/.env.example`                                             |

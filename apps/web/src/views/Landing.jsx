@@ -9,6 +9,7 @@ import HowItWorks from "@/components/landing/HowItWorks";
 import ThreeLayers from "@/components/landing/ThreeLayers";
 import Impact from "@/components/landing/Impact";
 import FaqSection from "@/components/landing/FaqSection";
+import ContactSection from "@/components/landing/ContactSection";
 import CtaFooter from "@/components/landing/CtaFooter";
 
 export default function Landing() {
@@ -25,6 +26,7 @@ export default function Landing() {
         <IntroVideo />
         <ThreeLayers />
         <FaqSection />
+        <ContactSection />
       </div>
       <CtaFooter />
     </div>

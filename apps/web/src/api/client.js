@@ -59,6 +59,7 @@ export const api = {
   startQuiz: (courseId) => request(`/api/courses/${courseId}/quiz/attempts`, { method: "POST" }),
   submitQuiz: (attemptId, answers) =>
     request(`/api/quiz-attempts/${attemptId}/submit`, { method: "POST", body: { answers } }),
+  sendContact: (data) => request("/api/contact", { method: "POST", body: data }),
   verifyCertificate: (code) => request(`/api/certificates/verify/${encodeURIComponent(code)}`),
   upload: (file) => {
     const body = new FormData();

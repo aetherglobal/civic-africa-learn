@@ -18,6 +18,7 @@ const LINKS = [
   { href: "#how", label: "How it works" },
   { href: "#pillars", label: "Pillars" },
   { href: "#impact", label: "Impact" },
+  { href: "#contact", label: "Contact" },
 ];
 
 const TEAL_BUTTON =
