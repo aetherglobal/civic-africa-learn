@@ -34,11 +34,11 @@ export default function Hero() {
           </div>
 
           <h1 className="max-w-5xl text-4xl font-semibold leading-[1.04] tracking-tight sm:text-5xl md:text-7xl lg:text-8xl">
-            Understand the resources shaping our future.
+            Governance literacy for every African.
           </h1>
           <p className="mx-auto mt-6 max-w-4xl text-base leading-relaxed text-white/80 sm:text-lg md:text-xl">
-            Learn how mineral wealth, public budgets and local institutions are managed—and how citizens can
-            take part in civic life with clarity and confidence.
+            Learn how mineral wealth, public money and local government really work — step by step, with video
+            lessons, and earn a certificate.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
