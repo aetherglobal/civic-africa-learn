@@ -8,7 +8,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 
 export default function Providers({ children }) {
   return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+    <ThemeProvider attribute="class" forcedTheme="light" disableTransitionOnChange>
       <QueryClientProvider client={queryClientInstance}>
         <AuthProvider>
           <Suspense>{children}</Suspense>

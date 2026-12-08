@@ -43,7 +43,7 @@ function CountryPicker({ value, onChange }) {
           role="combobox"
           aria-expanded={open}
           aria-controls="country-options"
-          className="flex h-10 w-full items-center gap-3 rounded-lg border border-input bg-transparent px-3 text-left text-sm outline-none transition-colors focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/20"
+          className="flex h-10 w-full items-center gap-3 rounded-lg border border-input bg-transparent px-3 text-left text-sm outline-none transition-colors focus-visible:border-primary"
         >
           <span className={cn("flex-1", !value && "text-muted-foreground")}>
             {value || "Search for your country"}

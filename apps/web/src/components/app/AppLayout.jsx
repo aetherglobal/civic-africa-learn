@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { useTheme } from "next-themes";
 import { api } from "@/api/client";
 import { useAuth } from "@/lib/AuthContext";
 import { getLessonCount, useLearnerSummary, usePublishedCourses } from "@/hooks/useLearner";
@@ -50,8 +49,6 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import {
-  Moon,
-  Sun,
   Award,
   BookOpen,
   ChevronDown,
@@ -211,22 +208,6 @@ function SetupLine() {
         </SidebarMenuButton>
       </SidebarMenuItem>
     </SidebarMenu>
-  );
-}
-
-function ThemeToggle() {
-  const { resolvedTheme, setTheme } = useTheme();
-  const dark = resolvedTheme === "dark";
-  return (
-    <Button
-      variant="ghost"
-      size="icon-sm"
-      onClick={() => setTheme(dark ? "light" : "dark")}
-      aria-label="Toggle light and dark mode"
-    >
-      <Sun className="hidden dark:block" />
-      <Moon className="dark:hidden" />
-    </Button>
   );
 }
 
@@ -462,7 +443,6 @@ export default function AppLayout({ children }) {
           <div className="md:flex-1">
             <SearchCommand isAdmin={isAdmin} />
           </div>
-          <ThemeToggle />
           <UserMenu />
         </header>
         {isLoadingAuth ? (

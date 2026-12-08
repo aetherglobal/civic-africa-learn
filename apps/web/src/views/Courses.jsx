@@ -16,7 +16,7 @@ export default function Courses() {
   const params = useSearchParams();
   const router = useRouter();
   const pillar = params.get("pillar") || "all";
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(params.get("q") || "");
   const { user } = useAuth();
   const { data: courses = [], isLoading } = usePublishedCourses();
   const visible = courses.filter((c) => c.scope !== "country_specific" || isFullAccess(user));

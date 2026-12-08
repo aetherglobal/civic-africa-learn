@@ -72,14 +72,6 @@ export default function SignIn() {
     await after(await signIn.password({ emailAddress: email, password }));
   };
 
-  const sendLoginCode = async () => {
-    if (!email) return setError("Enter your email address first.");
-    setError("");
-    const { error: err } = await signIn.emailCode.sendCode({ emailAddress: email });
-    if (err) return setError(clerkMessage(err));
-    go("code");
-  };
-
   const startReset = async (e) => {
     e.preventDefault();
     setError("");
@@ -242,6 +234,11 @@ export default function SignIn() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
+          <div className="flex justify-end">
+            <button type="button" className={`${TEXT_BUTTON} text-sm`} onClick={() => go("forgot")}>
+              Forgot password?
+            </button>
+          </div>
         </div>
         <FormError>{error}</FormError>
         <SubmitButton busy={busy}>Sign in</SubmitButton>
@@ -249,18 +246,6 @@ export default function SignIn() {
       <OrDivider />
       <GoogleButton onClick={google} disabled={busy} />
       <AuthLinks>
-        <p>
-          Forgot your password?{" "}
-          <button type="button" className={TEXT_BUTTON} onClick={() => go("forgot")}>
-            Reset it
-          </button>
-        </p>
-        <p>
-          Prefer a code?{" "}
-          <button type="button" className={TEXT_BUTTON} onClick={sendLoginCode} disabled={busy}>
-            Email me one
-          </button>
-        </p>
         <p>
           New here?{" "}
           <Link href="/register" className={TEXT_BUTTON}>
