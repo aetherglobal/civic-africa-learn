@@ -67,11 +67,20 @@ const RULES: Record<string, Rule> = {
     write: 'none',
     redact: (row) => ({ ...row, question_indexes: undefined }),
   },
+  CourseRating: { table: s.courseRatings, read: inVisibleCourse(s.courseRatings), write: 'none' },
   Enrollment: { table: s.enrollments, read: ownOrAdmin(s.enrollments), write: 'none' },
   Certificate: { table: s.certificates, read: ownOrAdmin(s.certificates), write: 'none' },
 };
 
-const SYSTEM = new Set(['id', 'created_date', 'updated_date', 'created_by_id', 'created_by']);
+const SYSTEM = new Set([
+  'id',
+  'created_date',
+  'updated_date',
+  'created_by_id',
+  'created_by',
+  'rating_total',
+  'rating_count',
+]);
 const COURSE_ADMIN_FIELDS = ['review_feedback', 'is_starter'];
 const isPrimitive = (v: unknown) => v === null || ['string', 'number', 'boolean'].includes(typeof v);
 

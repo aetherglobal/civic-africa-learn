@@ -42,6 +42,9 @@ export const courses = pgTable('courses', {
   pass_mark: integer().notNull().default(70),
   scope: text().notNull().default('general'),
   country: text(),
+  // Kept in sync by LearningController.rate so lists can show ratings without a join.
+  rating_total: integer().notNull().default(0),
+  rating_count: integer().notNull().default(0),
 });
 
 export const modules = pgTable(
@@ -123,6 +126,18 @@ export const certificates = pgTable(
     score: integer(),
   },
   (t) => [unique().on(t.created_by_id, t.course_id)],
+);
+
+export const courseRatings = pgTable(
+  'course_ratings',
+  {
+    ...owned,
+    course_id: text().notNull(),
+    rating: integer().notNull(),
+    review: text(),
+    learner_name: text(),
+  },
+  (t) => [unique().on(t.created_by_id, t.course_id), index().on(t.course_id)],
 );
 
 export type User = typeof users.$inferSelect;

@@ -1,6 +1,7 @@
 import { randomBytes, randomInt } from 'node:crypto';
 import {
   BadGatewayException,
+  BadRequestException,
   Body,
   ConflictException,
   Controller,
@@ -12,7 +13,7 @@ import {
   Post,
 } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, asc, eq, isNull } from 'drizzle-orm';
+import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { isAdmin, SignedIn } from './auth.js';
 import { courseRead } from './entities.controller.js';
@@ -216,6 +217,53 @@ export class LearningController {
       certificate_id,
       breakdown,
     };
+  }
+
+  @Post('courses/:id/rating')
+  @HttpCode(200)
+  async rate(
+    @SignedIn() user: User,
+    @Param('id') courseId: string,
+    @Body() body: { rating?: unknown; review?: unknown },
+  ) {
+    const rating = Number(body?.rating);
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5)
+      throw new BadRequestException('Rating must be a whole number from 1 to 5');
+    const review = typeof body?.review === 'string' ? body.review.trim().slice(0, 2000) || null : null;
+    await this.course(courseId, user);
+    if (!(await this.enrollment(courseId, user))) throw new ForbiddenException('Enroll in this course first');
+
+    const r = s.courseRatings;
+    return this.db.transaction(async (tx) => {
+      const [saved] = await tx
+        .insert(r)
+        .values({
+          course_id: courseId,
+          rating,
+          review,
+          learner_name: user.full_name || user.email.split('@')[0],
+          created_by_id: user.id,
+        })
+        .onConflictDoUpdate({ target: [r.created_by_id, r.course_id], set: { rating, review } })
+        .returning();
+      await tx
+        .update(s.courses)
+        .set({
+          rating_total: sql`(select coalesce(sum(${r.rating}), 0)::int from ${r} where ${r.course_id} = ${courseId})`,
+          rating_count: sql`(select count(*)::int from ${r} where ${r.course_id} = ${courseId})`,
+        })
+        .where(eq(s.courses.id, courseId));
+      return saved;
+    });
+  }
+
+  @Get('courses/:id/rating')
+  async myRating(@SignedIn() user: User, @Param('id') courseId: string) {
+    const [row] = await this.db
+      .select()
+      .from(s.courseRatings)
+      .where(and(eq(s.courseRatings.course_id, courseId), eq(s.courseRatings.created_by_id, user.id)));
+    return row ?? null;
   }
 
   @Get('certificates/verify/:code')
