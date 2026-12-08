@@ -143,6 +143,7 @@ export default function SignUp() {
             autoComplete="new-password"
             required
             minLength={15}
+            maxLength={72}
             placeholder="At least 15 characters"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
