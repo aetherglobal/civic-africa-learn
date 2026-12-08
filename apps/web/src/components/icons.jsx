@@ -14,14 +14,12 @@ import {
   CircleIcon,
   Delete02Icon,
   Download01Icon,
-  Globe02Icon,
   Key01Icon,
   Link02Icon,
   Loading03Icon,
   Logout01Icon,
   MinusSignIcon,
   PencilEdit02Icon,
-  PlayIcon,
   PlusSignIcon,
   PrinterIcon,
   RotateLeft01Icon,
@@ -66,7 +64,6 @@ export const ChevronUp = icon(ArrowUp01Icon);
 export const Circle = icon(CircleIcon);
 export const Download = icon(Download01Icon);
 export const Eye = icon(ViewIcon);
-export const Globe = icon(Globe02Icon);
 export const KeyRound = icon(Key01Icon);
 export const Landmark = icon(BankIcon);
 export const Languages = icon(TranslateIcon);
@@ -77,7 +74,6 @@ export const LogOut = icon(Logout01Icon);
 export const Minus = icon(MinusSignIcon);
 export const PanelLeft = icon(SidebarLeftIcon);
 export const PenSquare = icon(PencilEdit02Icon);
-export const Play = icon(PlayIcon);
 export const Plus = icon(PlusSignIcon);
 export const Printer = icon(PrinterIcon);
 export const RotateCcw = icon(RotateLeft01Icon);
