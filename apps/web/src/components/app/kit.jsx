@@ -74,14 +74,6 @@ export function Section({ title, count, action, children, className }) {
   );
 }
 
-export function TextLink({ href, children, className }) {
-  return (
-    <Link href={href} className={cn("text-sm text-brand hover:underline", className)}>
-      {children}
-    </Link>
-  );
-}
-
 export function Stats({ items, className }) {
   return (
     <dl

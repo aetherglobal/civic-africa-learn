@@ -58,14 +58,6 @@ export function isFullAccess(user) {
   return user?.role === "admin" || user?.access_level === "full";
 }
 
-export const IMAGES = {
-  hero: "/media/hero.png",
-  community: "/media/community.png",
-  mine: "/media/mine.png",
-  documents: "/media/documents.png",
-  river: "/media/river.png",
-};
-
 // Unsplash photos, credits in public/media/courses/CREDITS.txt.
 const photos = (name, n) => Array.from({ length: n }, (_, i) => `/media/courses/${name}-${i + 1}.jpg`);
 const COURSE_IMAGES = {

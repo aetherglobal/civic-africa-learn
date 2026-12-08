@@ -4,13 +4,8 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { z } from 'zod/v4';
 import { contactMessages } from './db/schema.js';
 
-export const TOPICS = [
-  'Taking courses',
-  'Creating a course',
-  'Partnering with us',
-  'Something else',
-] as const;
-export const ROLES = ['Learner', 'Educator or course creator', 'Organisation or NGO', 'Other'] as const;
+const TOPICS = ['Taking courses', 'Creating a course', 'Partnering with us', 'Something else'] as const;
+const ROLES = ['Learner', 'Educator or course creator', 'Organisation or NGO', 'Other'] as const;
 
 const Message = z.object({
   name: z.string().trim().min(1).max(120),
