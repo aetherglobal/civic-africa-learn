@@ -1,5 +1,5 @@
 {
-  "name": "civic-ghana",
+  "name": "civic-africa-learn",
   "private": true,
   "workspaces": [
     "apps/*"

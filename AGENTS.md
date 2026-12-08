@@ -2,7 +2,7 @@
 
 ## Project Context
 
-Civic Ghana (Africa Civic Commons) is a civic-learning platform. It is user-owned application code. Keep changes focused on the request and follow existing conventions. See `README.md` for setup.
+Civic Africa Learn (Africa Civic Commons) is a civic-learning platform. It is user-owned application code. Keep changes focused on the request and follow existing conventions. See `README.md` for setup.
 
 ## Layout (npm workspaces)
 
@@ -16,6 +16,6 @@ Civic Ghana (Africa Civic Commons) is a civic-learning platform. It is user-owne
 
 ## Working Notes
 
-- `npm run dev` at the root runs both apps. The API reads `apps/web/.env` in dev, so never commit `.env` files.
+- `npm run dev` at the root runs both apps. The API reads `apps/api/.env`, then `apps/web/.env`, in dev, so never commit `.env` files.
 - Schema change: edit `schema.ts`, then run `npm run db:generate` and `npm run db:migrate`. Commit `apps/api/drizzle/`.
 - Before finishing: run `npm run lint` and `npm run build`.

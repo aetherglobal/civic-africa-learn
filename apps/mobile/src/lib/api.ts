@@ -1,4 +1,4 @@
-const BASE = `${process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3001'}/api`;
+const BASE = `${process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000'}/api`;
 
 type GetToken = () => Promise<string | null>;
 let getToken: GetToken = async () => null;

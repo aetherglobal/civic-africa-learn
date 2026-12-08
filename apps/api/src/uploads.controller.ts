@@ -11,7 +11,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-node';
-import { LocalDisk, S3Disk, serveFile, StorageDisk, uploadToDisk, type StoredUpload } from '@nestjs/storage';
+import { S3Disk, serveFile, StorageDisk, uploadToDisk, type StoredUpload } from '@nestjs/storage';
 import { SignedIn } from './auth.js';
 import type { User } from './db/schema.js';
 
@@ -32,19 +32,16 @@ function detectVideo(bytes: Buffer) {
   return undefined;
 }
 
+// Cloudflare R2 (S3-compatible). Files are served through GET /api/uploads/:key on the web origin.
 export function mediaDisk() {
   const env = process.env;
-  if (env.STORAGE_DRIVER === 's3') {
-    return new S3Disk({
-      bucket: env.S3_BUCKET!,
-      endpoint: env.S3_ENDPOINT,
-      region: 'auto',
-      publicUrl: env.MEDIA_PUBLIC_URL!,
-    });
-  }
-  return new LocalDisk({
-    root: 'storage/media',
-    publicUrl: env.MEDIA_PUBLIC_URL ?? 'http://localhost:3000/api/uploads',
+  const origin = (env.WEB_ORIGIN ?? 'http://localhost:3000').split(',')[0].trim();
+  return new S3Disk({
+    bucket: env.R2_BUCKET!,
+    endpoint: `https://${env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+    region: 'auto',
+    credentials: { accessKeyId: env.R2_ACCESS_KEY_ID!, secretAccessKey: env.R2_SECRET_ACCESS_KEY! },
+    publicUrl: `${origin}/api/uploads`,
   });
 }
 
