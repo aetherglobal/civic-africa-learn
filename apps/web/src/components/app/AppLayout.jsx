@@ -54,6 +54,7 @@ import {
   ChevronDown,
   Home,
   KeyRound,
+  Landmark,
   LogOut,
   PanelLeft,
   PenSquare,
@@ -71,6 +72,7 @@ const LEARN = [
 const CONTRIBUTE = [{ to: "/create", label: "Create a course", icon: PenSquare }];
 const MAIN = [...HOME, ...LEARN, ...CONTRIBUTE];
 const STEWARD = [
+  { to: "/admin/courses", label: "Manage courses", icon: Landmark },
   { to: "/steward", label: "Review queue", icon: ShieldCheck, count: "pending" },
   { to: "/admin/access", label: "Access control", icon: KeyRound },
 ];

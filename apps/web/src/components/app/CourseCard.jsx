@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Image } from "@/components/ui/image";
 import { PillarTag } from "@/components/app/kit";
 import { courseImage } from "@/lib/civic";
+import { RatingSummary } from "@/components/app/Rating";
 
 export default function CourseCard({ course }) {
   return (
@@ -25,9 +26,12 @@ export default function CourseCard({ course }) {
           {course.title}
         </h3>
         <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{course.summary}</p>
-        <p className="pt-1 text-sm tabular-nums text-muted-foreground">
-          {course.duration_minutes || 30} min · {course.language || "English"}
-        </p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-sm tabular-nums text-muted-foreground">
+          <RatingSummary course={course} className="text-foreground" />
+          <span>
+            {course.duration_minutes || 30} min · {course.language || "English"}
+          </span>
+        </div>
       </div>
     </Link>
   );

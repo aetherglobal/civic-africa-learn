@@ -34,10 +34,9 @@ const entity = (name) => {
 
 export const api = {
   entities: Object.fromEntries(
-    ["Course", "Module", "Lesson", "Quiz", "QuizAttempt", "Enrollment", "Certificate"].map((n) => [
-      n,
-      entity(n),
-    ]),
+    ["Course", "Module", "Lesson", "Quiz", "QuizAttempt", "Enrollment", "Certificate", "CourseRating"].map(
+      (n) => [n, entity(n)],
+    ),
   ),
   me: () => request("/api/me"),
   updateMe: (data) => request("/api/me", { method: "PATCH", body: data }),
@@ -45,6 +44,16 @@ export const api = {
     list: () => request("/api/users"),
     setAccess: (id, access_level) => request(`/api/users/${id}`, { method: "PATCH", body: { access_level } }),
   },
+  adminCourses: {
+    list: () => request("/api/admin/courses"),
+    get: (id) => request(`/api/admin/courses/${id}`),
+    create: (tree) => request("/api/admin/courses", { method: "POST", body: tree }),
+    update: (id, tree) => request(`/api/admin/courses/${id}`, { method: "PUT", body: tree }),
+    delete: (id) => request(`/api/admin/courses/${id}`, { method: "DELETE" }),
+  },
+  rateCourse: (courseId, { rating, review }) =>
+    request(`/api/courses/${courseId}/rating`, { method: "POST", body: { rating, review } }),
+  myRating: (courseId) => request(`/api/courses/${courseId}/rating`),
   enroll: (courseId) => request(`/api/courses/${courseId}/enroll`, { method: "POST" }),
   completeLesson: (lessonId) => request(`/api/lessons/${lessonId}/complete`, { method: "POST" }),
   startQuiz: (courseId) => request(`/api/courses/${courseId}/quiz/attempts`, { method: "POST" }),

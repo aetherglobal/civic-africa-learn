@@ -29,22 +29,15 @@ import {
   SidebarLeftIcon,
   SquareLock02Icon,
   Tick02Icon,
-  TranslateIcon,
   Upload01Icon,
   Video01Icon,
   ViewIcon,
   UserIcon,
   Home03Icon,
   CheckmarkBadge02Icon,
-  Sun03Icon,
-  Moon02Icon,
-  Diamond01Icon,
-  Coins01Icon,
-  HierarchyCircle01Icon,
-  Leaf01Icon,
-  FileSearchIcon,
   Clock01Icon,
-  HandHeartIcon,
+  MoreHorizontalIcon,
+  Image01Icon,
 } from "@hugeicons/core-free-icons";
 
 const icon = (svg) => {
@@ -66,7 +59,6 @@ export const Download = icon(Download01Icon);
 export const Eye = icon(ViewIcon);
 export const KeyRound = icon(Key01Icon);
 export const Landmark = icon(BankIcon);
-export const Languages = icon(TranslateIcon);
 export const Link2 = icon(Link02Icon);
 export const Loader2 = icon(Loading03Icon);
 export const Lock = icon(SquareLock02Icon);
@@ -88,12 +80,6 @@ export const XCircle = icon(CancelCircleIcon);
 export const User = icon(UserIcon);
 export const Home = icon(Home03Icon);
 export const Verified = icon(CheckmarkBadge02Icon);
-export const Sun = icon(Sun03Icon);
-export const Moon = icon(Moon02Icon);
-export const Diamond = icon(Diamond01Icon);
-export const Coins = icon(Coins01Icon);
-export const Hierarchy = icon(HierarchyCircle01Icon);
-export const Leaf = icon(Leaf01Icon);
-export const FileSearch = icon(FileSearchIcon);
 export const Clock = icon(Clock01Icon);
-export const HandHeart = icon(HandHeartIcon);
+export const MoreHorizontal = icon(MoreHorizontalIcon);
+export const ImageIcon = icon(Image01Icon);

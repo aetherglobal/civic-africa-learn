@@ -1,41 +1,36 @@
 export const PILLARS = {
   critical_minerals: {
-    color: "#B0532B",
+    color: "hsl(var(--pillar-minerals))",
     label: "Critical Minerals Governance",
     short: "Minerals",
-    tint: "bg-[#E2F4D8]",
     description:
       "Understand what critical minerals are, legal entitlements under Ghana's Minerals & Mining Act, and how to track your district's share of revenue.",
   },
   public_finance: {
-    color: "#A0740F",
+    color: "hsl(var(--pillar-finance))",
     label: "Public Financial Management",
     short: "Public Finance",
-    tint: "bg-[#FAF6F1]",
     description:
       "Learn how royalties, surface rentals, and mineral income translate into District Assemblies Common Fund and Mineral Development Fund allocations.",
   },
   subnational_governance: {
-    color: "#3D5AA8",
+    color: "hsl(var(--pillar-subnational))",
     label: "Subnational Governance",
     short: "Subnational",
-    tint: "bg-[#E6EDF6]",
     description:
       "Explore the structures of Unit Committees, Zonal Councils, and District Assemblies — and their role in citizen accountability.",
   },
   climate_environment: {
-    color: "#4E8A3C",
+    color: "hsl(var(--pillar-climate))",
     label: "Climate & Environment",
     short: "Climate",
-    tint: "bg-[#DCEBE6]",
     description:
       "Understand Environmental and Social Impact Assessments, Community Development Agreements, and resettlement planning rights.",
   },
   access_to_information: {
-    color: "#7A4F9A",
+    color: "hsl(var(--pillar-information))",
     label: "Access to Information",
     short: "Information",
-    tint: "bg-[#F3E8F7]",
     description:
       "Learn how to use the Right to Information Act (Act 989) to request official documents and hold duty-bearers accountable.",
   },
@@ -71,20 +66,30 @@ export const IMAGES = {
   river: "/media/river.png",
 };
 
-export const PILLAR_IMAGES = {
-  critical_minerals: "/media/critical-minerals.jpeg",
-  public_finance: IMAGES.documents,
-  subnational_governance: IMAGES.community,
-  climate_environment: IMAGES.river,
-  access_to_information: IMAGES.documents,
+// Unsplash photos, credits in public/media/courses/CREDITS.txt.
+const photos = (name, n) => Array.from({ length: n }, (_, i) => `/media/courses/${name}-${i + 1}.jpg`);
+const COURSE_IMAGES = {
+  critical_minerals: photos("minerals", 2),
+  public_finance: photos("finance", 3),
+  subnational_governance: photos("subnational", 4),
+  climate_environment: photos("climate", 4),
+  access_to_information: photos("information", 2),
 };
+
+export const PILLAR_IMAGES = Object.fromEntries(
+  Object.entries(COURSE_IMAGES).map(([k, list]) => [k, list[0]]),
+);
 
 export function pillarOf(key) {
   return PILLARS[key] || PILLARS.subnational_governance;
 }
 
+// Courses without a cover get a stable pick from their pillar's photos, so a grid doesn't repeat one image.
 export function courseImage(course) {
-  return course.cover_image || PILLAR_IMAGES[course.pillar] || IMAGES.community;
+  if (course.cover_image) return course.cover_image;
+  const list = COURSE_IMAGES[course.pillar] || COURSE_IMAGES.subnational_governance;
+  const hash = [...(course.id || course.title || "")].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 0);
+  return list[hash % list.length];
 }
 
 export function toEmbedUrl(url) {

@@ -1,81 +1,67 @@
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Clock, Languages, Verified } from "@/components/icons";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/api/client";
+import { PILLARS, courseImage } from "@/lib/civic";
+import { cn } from "@/lib/utils";
+import { ArrowRight, Clock } from "@/components/icons";
 import { Image } from "@/components/ui/image";
+import { RatingSummary, averageRating } from "@/components/app/Rating";
 
-const FEATURED_COURSES = [
-  {
-    pillar: "critical_minerals",
-    category: "Minerals",
-    title: "Who Owns Ghana’s Minerals?",
-    description: "Mineral rights, licences and the role of the state, in plain language with real cases.",
-    image: "/media/community.png",
-    duration: "3 hours",
-    languages: "English",
-    certificate: true,
-  },
-  {
-    pillar: "public_finance",
-    category: "Finance",
-    title: "Reading the National Budget",
-    description: "Learn where money comes from, where it goes and how to spot what is missing.",
-    image: "/media/mine.png",
-    duration: "4 hours",
-    languages: "English, Twi",
-    certificate: true,
-  },
-  {
-    pillar: "access_to_information",
-    category: "Accountability",
-    title: "Asking for Information That Counts",
-    description: "Write a Right to Information request and follow up when no one replies.",
-    image: "/media/documents.png",
-    duration: "2 hours",
-    languages: "English, French",
-    certificate: false,
-  },
-];
+const SHOWN = 8;
 
-function FeaturedCourseCard({ course }) {
+// Starter courses first, then the best rated (ratings with few votes count for less).
+const featuredScore = (c) =>
+  (c.is_starter ? 10 : 0) + (averageRating(c) * c.rating_count) / (c.rating_count + 5);
+
+const hours = (min) => {
+  if (!min) return "Self-paced";
+  if (min < 60) return `${min} min`;
+  const h = Math.round(min / 6) / 10;
+  return `${h} ${h === 1 ? "hr" : "hrs"}`;
+};
+
+function CourseTile({ course, className }) {
+  const pillar = PILLARS[course.pillar];
   return (
     <Link
-      href={`/courses?pillar=${course.pillar}`}
-      className="group flex h-full flex-col overflow-hidden rounded-[28px] border border-[#E2E8E5] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+      href={`/courses/${course.id}`}
+      className={cn(
+        "group flex flex-col overflow-hidden rounded-xs bg-white text-ink outline-none transition hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-volt focus-visible:ring-offset-2 focus-visible:ring-offset-forest",
+        className,
+      )}
     >
-      <div className="h-[280px] overflow-hidden md:h-[320px]">
+      <div className="aspect-[16/10] overflow-hidden bg-surface-green">
         <Image
-          src={course.image}
+          src={courseImage(course)}
           alt=""
-          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+          className="size-full transition-transform duration-500 group-hover:scale-105"
         />
       </div>
-
-      <div className="flex flex-1 flex-col p-7 md:p-8">
-        <p className="text-sm font-medium uppercase tracking-[0.16em] text-[#0D3B29]">{course.category}</p>
-        <h3 className="mt-4 text-2xl font-semibold leading-tight tracking-tight text-[#111713] md:text-3xl">
+      <div className="flex flex-1 flex-col p-4">
+        <div className="flex flex-wrap gap-1.5">
+          <span
+            className="rounded-xs px-2 py-1 text-xs font-semibold"
+            style={{
+              color: pillar?.color,
+              background: `color-mix(in srgb, ${pillar?.color} 12%, transparent)`,
+            }}
+          >
+            {pillar?.short || "Course"}
+          </span>
+          {/* "New" until the first learner rates it; after that the stars take over. */}
+          {!course.rating_count && (
+            <span className="rounded-xs bg-volt px-2 py-1 text-xs font-semibold text-ink">New</span>
+          )}
+        </div>
+        <h3 className="mb-4 mt-3 line-clamp-2 text-lg font-semibold leading-snug tracking-tight">
           {course.title}
         </h3>
-        <p className="mt-5 text-base leading-relaxed text-[#536176] md:text-lg">{course.description}</p>
-
-        <div className="mt-auto pt-10">
-          <div className="border-t border-[#E2E8E5] pt-5">
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-[#536176]">
-              <span className="inline-flex items-center gap-2">
-                <Clock className="h-4 w-4" /> {course.duration}
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <Languages className="h-4 w-4" /> {course.languages}
-              </span>
-            </div>
-            <p
-              className={`mt-4 inline-flex items-center gap-2 text-sm font-medium ${
-                course.certificate ? "text-[#0D3B29]" : "text-[#8994A3]"
-              }`}
-            >
-              {course.certificate && <Verified className="h-4 w-4" />}
-              {course.certificate ? "Certificate" : "No certificate"}
-            </p>
-          </div>
+        {course.rating_count > 0 && <RatingSummary course={course} className="-mt-2 mb-4 text-ink" />}
+        <div className="mt-auto flex items-center border-t border-line-soft pt-3 text-sm text-steel">
+          <span className="inline-flex items-center gap-1.5">
+            <Clock className="size-4" /> {hours(course.duration_minutes)}
+          </span>
         </div>
       </div>
     </Link>
@@ -83,30 +69,80 @@ function FeaturedCourseCard({ course }) {
 }
 
 export default function CoursesSection() {
+  const [filter, setFilter] = useState("featured");
+  const { data: courses = [], isLoading } = useQuery({
+    queryKey: ["courses", "landing"],
+    queryFn: async () =>
+      (await api.entities.Course.filter({ status: "published" }, { sort: "-created_date", limit: 200 }))
+        .items,
+  });
+
+  const pillars = Object.entries(PILLARS).filter(([k]) => courses.some((c) => c.pillar === k));
+  const shown = (
+    filter === "featured"
+      ? [...courses].sort((a, b) => featuredScore(b) - featuredScore(a))
+      : courses.filter((c) => c.pillar === filter)
+  ).slice(0, SHOWN);
+
+  const chip = (key, label, count) => (
+    <button
+      key={key}
+      type="button"
+      role="tab"
+      aria-selected={filter === key}
+      onClick={() => setFilter(key)}
+      className={cn(
+        "inline-flex h-10 items-center gap-2 rounded-xs border px-4 text-sm font-medium transition-colors",
+        filter === key
+          ? "border-volt bg-volt text-ink"
+          : "border-white/20 text-white/80 hover:border-white/50 hover:text-white",
+      )}
+    >
+      {label}
+      {count != null && <span className="tabular-nums opacity-60">{count}</span>}
+    </button>
+  );
+
   return (
-    <section className="bg-white px-5 py-20 md:px-8 md:py-28">
+    <section id="courses" className="bg-forest px-5 py-20 text-white md:px-8 md:py-28">
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-sm font-medium uppercase tracking-[0.2em] text-[#0D3B29]">Courses</p>
-            <h2 className="mt-5 text-5xl font-medium leading-none tracking-tight text-[#111713] md:text-7xl">
-              Start here
-            </h2>
+            <h2 className="section-heading">Start here</h2>
+            <p className="mt-4 max-w-lg text-lg text-white/70">
+              {courses.length > 0
+                ? `${courses.length} short courses, free to start. Rated by the learners who took them.`
+                : "Short courses, free to start. Rated by the learners who took them."}
+            </p>
           </div>
           <Link
             href="/courses"
-            className="inline-flex min-h-14 items-center justify-center gap-3 rounded-xs bg-[#CCFF00] px-6 py-4 text-lg font-medium text-[#111713] transition hover:bg-[#D9FF46]"
+            className="inline-flex min-h-14 items-center justify-center gap-3 self-start rounded-xs bg-volt px-6 py-4 text-lg font-medium text-ink transition hover:bg-volt-hover md:self-auto"
           >
-            Browse all 24 courses
-            <ArrowRight className="h-5 w-5" />
+            Browse all courses
+            <ArrowRight className="size-5" />
           </Link>
         </div>
 
-        <div className="mt-16 grid items-stretch gap-6 lg:grid-cols-3">
-          {FEATURED_COURSES.map((course) => (
-            <FeaturedCourseCard key={course.pillar} course={course} />
-          ))}
-        </div>
+        {(isLoading || courses.length > 0) && (
+          <>
+            <div role="tablist" aria-label="Filter courses by pillar" className="mt-12 flex flex-wrap gap-2">
+              {chip("featured", "Featured")}
+              {pillars.map(([k, p]) => chip(k, p.short, courses.filter((c) => c.pillar === k).length))}
+            </div>
+
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {isLoading
+                ? Array.from({ length: SHOWN }, (_, i) => (
+                    <div key={i} className="aspect-[4/5] animate-pulse rounded-xs bg-white/10" />
+                  ))
+                : shown.map((c, i) => (
+                    // Phones get four cards; the rest are one tap away in the catalogue.
+                    <CourseTile key={c.id} course={c} className={cn(i >= 4 && "hidden sm:flex")} />
+                  ))}
+            </div>
+          </>
+        )}
       </div>
     </section>
   );

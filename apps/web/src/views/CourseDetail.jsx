@@ -11,6 +11,7 @@ import { courseImage } from "@/lib/civic";
 import { ArrowRight, Award, KeyRound, Lock } from "@/components/icons";
 import { Dial, Meter, Notice, Page, PillarTag, Properties, Section } from "@/components/app/kit";
 import { cn } from "@/lib/utils";
+import { RateCourse, RatingSummary, Reviews } from "@/components/app/Rating";
 import { isFullAccess } from "@/lib/civic";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -143,6 +144,7 @@ export default function CourseDetail() {
             <div className="flex flex-wrap items-center gap-3">
               <PillarTag pillar={course.pillar} long />
               {course.code && <span className="font-mono text-xs text-muted-foreground">{course.code}</span>}
+              <RatingSummary course={course} />
             </div>
             <h1 className="text-3xl font-bold tracking-tight">{course.title}</h1>
             <p className="max-w-2xl text-lg leading-relaxed text-muted-foreground">
@@ -239,6 +241,12 @@ export default function CourseDetail() {
               })}
             </div>
           </Section>
+
+          {course.rating_count > 0 && (
+            <Section title="Learner reviews" count={course.rating_count}>
+              <Reviews courseId={id} />
+            </Section>
+          )}
         </div>
 
         <aside className="space-y-4 rounded-xl border p-4 lg:sticky lg:top-6 lg:self-start">
@@ -274,6 +282,7 @@ export default function CourseDetail() {
                   {course.duration_minutes || 30} min
                 </span>,
               ],
+              ["Rating", <RatingSummary key="r" course={course} />],
               ["Language", course.language || "English"],
               [
                 "Pass mark",
@@ -284,6 +293,11 @@ export default function CourseDetail() {
               course.scope === "country_specific" && ["Country", course.country],
             ]}
           />
+          {enrollment && (
+            <div className="border-t pt-4">
+              <RateCourse courseId={id} />
+            </div>
+          )}
         </aside>
       </div>
     </Page>
