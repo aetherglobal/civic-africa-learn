@@ -51,7 +51,7 @@ function CourseTile({ course, className }) {
           </span>
           {/* "New" until the first learner rates it; after that the stars take over. */}
           {!course.rating_count && (
-            <span className="rounded-xs bg-volt px-2 py-1 text-xs font-semibold text-ink">New</span>
+            <span className="rounded-xs bg-pine px-2 py-1 text-xs font-semibold text-white">New</span>
           )}
         </div>
         <h3 className="mb-4 mt-3 line-clamp-2 text-lg font-semibold leading-snug tracking-tight">
@@ -104,7 +104,10 @@ export default function CoursesSection() {
   );
 
   return (
-    <section id="courses" className="bg-forest px-5 py-20 text-white md:px-8 md:py-28">
+    <section
+      id="courses"
+      className="mx-3 rounded-xs bg-forest px-5 py-20 text-white md:mx-4 md:px-8 md:py-28"
+    >
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>

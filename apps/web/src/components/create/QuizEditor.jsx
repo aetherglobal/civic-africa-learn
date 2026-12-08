@@ -32,7 +32,7 @@ export default function QuizEditor({ questions, onChange }) {
   return (
     <div className="space-y-4">
       {questions.map((q, i) => (
-        <div key={i} className="space-y-2 rounded-xl border bg-background p-3">
+        <div key={i} className="space-y-2 rounded-xs border bg-background p-3">
           <div className="flex items-center gap-2">
             <Input
               value={q.question}

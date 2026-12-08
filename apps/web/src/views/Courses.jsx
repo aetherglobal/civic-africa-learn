@@ -49,7 +49,7 @@ export default function Courses() {
               type="button"
               onClick={() => setQ("")}
               aria-label="Clear search"
-              className="absolute right-1.5 top-1/2 grid size-5 -translate-y-1/2 place-items-center rounded text-muted-foreground hover:text-foreground"
+              className="absolute right-1.5 top-1/2 grid size-5 -translate-y-1/2 place-items-center rounded-xs text-muted-foreground hover:text-foreground"
             >
               <X className="size-3.5" />
             </button>
@@ -78,7 +78,7 @@ export default function Courses() {
                 aria-checked={on}
                 onClick={() => select(k)}
                 className={cn(
-                  "inline-flex h-8 shrink-0 items-center gap-2 rounded-full border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                  "inline-flex h-8 shrink-0 items-center gap-2 rounded-xs border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
                   on
                     ? "border-primary bg-primary/15 text-brand"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground",

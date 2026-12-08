@@ -152,7 +152,7 @@ export default function CourseDetail() {
             </p>
           </header>
 
-          <div className="relative aspect-[21/8] overflow-hidden rounded-xl bg-muted">
+          <div className="relative aspect-[21/8] overflow-hidden rounded-xs bg-muted">
             <Image src={courseImage(course)} alt="" className="absolute inset-0 size-full" />
           </div>
 
@@ -173,7 +173,7 @@ export default function CourseDetail() {
                 const ml = lessons.filter((l) => l.module_id === m.id);
                 const mDone = ml.filter((l) => done.has(l.id)).length;
                 return (
-                  <div key={m.id} className="overflow-hidden rounded-xl border">
+                  <div key={m.id} className="overflow-hidden rounded-xs border">
                     <div className="flex h-11 items-center justify-between gap-4 border-b bg-muted/50 px-4">
                       <h3 className="truncate text-sm font-medium">
                         <span className="mr-2 font-normal tabular-nums text-muted-foreground">
@@ -249,7 +249,7 @@ export default function CourseDetail() {
           )}
         </div>
 
-        <aside className="space-y-4 rounded-xl border p-4 lg:sticky lg:top-6 lg:self-start">
+        <aside className="space-y-4 rounded-xs border p-4 lg:sticky lg:top-6 lg:self-start">
           {enrollment ? (
             <div className="space-y-2">
               <div className="flex items-baseline justify-between text-sm">

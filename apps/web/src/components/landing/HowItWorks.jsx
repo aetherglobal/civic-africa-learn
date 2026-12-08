@@ -1,112 +1,121 @@
-import React, { useRef, useState } from "react";
-import { ArrowLeft, ArrowRight } from "@/components/icons";
-import { Image } from "@/components/ui/image";
-import { IMAGES } from "@/lib/civic";
+import React from "react";
+
+// Custom line icons, drawn on a 40px grid with a 1.5 stroke to match each other.
+const iconProps = {
+  viewBox: "0 0 40 40",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.5,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  className: "h-10 w-10",
+  "aria-hidden": true,
+};
+
+function SignUpIcon() {
+  return (
+    <svg {...iconProps}>
+      <rect x="11" y="4" width="18" height="32" rx="3.5" />
+      <path d="M17.5 8h5" />
+      <circle cx="20" cy="17" r="3.5" />
+      <path d="M14.5 27.5c.9-3 3-4.5 5.5-4.5s4.6 1.5 5.5 4.5" />
+      <path d="M31 13h6M34 10v6" />
+    </svg>
+  );
+}
+
+function LearnIcon() {
+  return (
+    <svg {...iconProps}>
+      <rect x="3" y="7" width="22" height="16" rx="2.5" />
+      <path d="M12 12.2v5.6l4.8-2.8z" />
+      <path d="M7 31h14M7 35h9" />
+      <path d="M29 9h8M29 14h8M29 19h5" />
+    </svg>
+  );
+}
+
+function AssessIcon() {
+  return (
+    <svg {...iconProps}>
+      <path d="M14 6h-4a2.5 2.5 0 0 0-2.5 2.5v25A2.5 2.5 0 0 0 10 36h12" />
+      <path d="M26 6h4a2.5 2.5 0 0 1 2.5 2.5V20" />
+      <rect x="14" y="3.5" width="12" height="5" rx="1.5" />
+      <path d="M12.5 16l2 2 3.5-3.5M21 16.5h6" />
+      <path d="M12.5 25l2 2 3.5-3.5M21 25.5h4" />
+      <path d="M36 29.5a6 6 0 1 1-1.8-4.3" />
+      <path d="M36 23.5v3.5h-3.5" />
+    </svg>
+  );
+}
+
+function CertifyIcon() {
+  return (
+    <svg {...iconProps}>
+      <rect x="3" y="6" width="26" height="20" rx="2.5" />
+      <path d="M8 12h12M8 16.5h8M8 21h6" />
+      <circle cx="30" cy="24" r="6" />
+      <path d="M27.5 24l1.8 1.8 3.2-3.3" />
+      <path d="M26.5 29l-1.5 7 5-2.5 5 2.5-1.5-7" />
+    </svg>
+  );
+}
 
 const STEPS = [
   {
-    tag: "Sign up",
+    Icon: SignUpIcon,
     title: "Join the commons in a minute",
     text: "Create a free account and choose your preferred language.",
-    img: IMAGES.community,
   },
   {
-    tag: "Learn",
+    Icon: LearnIcon,
     title: "Watch, read and complete lessons",
     text: "Short video lessons with clear reading notes, one step at a time.",
-    img: IMAGES.documents,
   },
   {
-    tag: "Assess",
+    Icon: AssessIcon,
     title: "Pass the final quiz",
     text: "Check what you've learned. Not there yet? Review and try again.",
-    img: IMAGES.mine,
   },
   {
-    tag: "Certify",
+    Icon: CertifyIcon,
     title: "Earn a verifiable certificate",
     text: "Download a certificate with a unique verification code.",
-    img: IMAGES.river,
   },
 ];
 
 export default function HowItWorks() {
-  const ref = useRef(null);
-  const [i, setI] = useState(0);
-
-  const go = (dir) => {
-    const next = Math.min(Math.max(i + dir, 0), STEPS.length - 1);
-    setI(next);
-    const card = ref.current?.children[next];
-    card?.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
-  };
-
   return (
-    <section id="how" className="bg-surface-warm px-3 py-10 md:px-8 md:py-20">
-      <div className="mx-auto max-w-7xl rounded-[28px] bg-white p-6 shadow-sm md:p-12">
-        <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
-          <div>
-            <span className="inline-block rounded-md border border-neutral-200 px-2.5 py-1 text-xs text-neutral-700">
-              How it works
-            </span>
-            <h2 className="section-heading mt-5 text-ink">
-              Designed to teach
-              <br />
-              at community scale
-            </h2>
-          </div>
-          <p className="max-w-xs text-sm leading-relaxed text-neutral-500">
+    <section
+      id="how"
+      className="mx-3 scroll-mt-4 rounded-xs bg-forest-deep px-5 py-20 text-white md:mx-4 md:px-8 md:py-28"
+    >
+      <div className="mx-auto max-w-4xl">
+        <div className="text-center">
+          <p className="text-xs font-medium uppercase tracking-[0.18em] text-volt">How it works</p>
+          <h2 className="section-heading mt-4">
+            Designed to teach
+            <br />
+            at community scale
+          </h2>
+          <p className="mx-auto mt-5 max-w-md text-sm leading-relaxed text-white/60">
             A structured path from first sign-up to a certificate you can show — built for phones, patchy
             connections and every literacy level.
           </p>
         </div>
 
-        <div className="mt-12 grid items-stretch gap-8 md:grid-cols-[1fr_2.2fr] md:gap-10">
-          <div className="flex justify-between gap-6 md:flex-col">
-            <div>
-              <div className="tracking-tightest text-6xl font-light md:text-7xl">
-                0{i + 1}
-                <span className="text-3xl text-neutral-400">/0{STEPS.length}</span>
+        <ol className="mt-16 grid gap-x-16 gap-y-12 sm:grid-cols-2 md:mt-20">
+          {STEPS.map(({ Icon, title, text }, i) => (
+            <li key={title}>
+              <div className="flex items-start justify-between text-volt">
+                <Icon />
+                <span className="text-xs tabular-nums text-white/40">0{i + 1}</span>
               </div>
-              <p className="mt-3 max-w-[16rem] text-sm text-neutral-500">{STEPS[i].text}</p>
-            </div>
-            <div className="flex items-end gap-3">
-              <button
-                onClick={() => go(-1)}
-                aria-label="Previous"
-                className="grid h-14 w-14 place-items-center rounded-full border border-emerald-700/30 bg-white text-forest transition hover:bg-surface-mint"
-              >
-                <ArrowLeft className="h-5 w-5" />
-              </button>
-              <button
-                onClick={() => go(1)}
-                aria-label="Next"
-                className="grid h-14 w-14 place-items-center rounded-full bg-forest text-volt transition hover:bg-forest-hover"
-              >
-                <ArrowRight className="h-5 w-5" />
-              </button>
-            </div>
-          </div>
-
-          <div ref={ref} className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto">
-            {STEPS.map((s) => (
-              <div
-                key={s.tag}
-                className="relative h-[360px] w-[80%] shrink-0 snap-start overflow-hidden rounded-3xl md:h-[400px] md:w-[48%]"
-              >
-                <Image src={s.img} alt="" className="absolute inset-0 h-full w-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/10" />
-                <span className="absolute left-4 top-4 rounded-md bg-white/90 px-2.5 py-1 text-xs text-night">
-                  {s.tag}
-                </span>
-                <div className="absolute bottom-0 p-6 text-white">
-                  <h3 className="text-2xl font-medium leading-tight tracking-tight">{s.title}</h3>
-                  <p className="mt-2 text-sm text-white/80">{s.text}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+              <h3 className="mt-6 text-xl font-medium tracking-tight md:text-2xl">{title}</h3>
+              <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/60">{text}</p>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

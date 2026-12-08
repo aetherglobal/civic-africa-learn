@@ -83,7 +83,7 @@ export default function AdminAccess() {
           }
         />
 
-        <div className="overflow-hidden rounded-xl border">
+        <div className="overflow-hidden rounded-xs border">
           <Table>
             <TableHeader>
               <TableRow className="hover:bg-transparent">

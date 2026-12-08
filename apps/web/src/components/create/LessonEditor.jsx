@@ -23,7 +23,7 @@ export default function LessonEditor({ lesson, index, onChange, onRemove }) {
   };
 
   return (
-    <div className="space-y-2 rounded-xl border bg-background p-3">
+    <div className="space-y-2 rounded-xs border bg-background p-3">
       <div className="flex items-center gap-2">
         <span className="w-7 shrink-0 text-center text-xs tabular-nums text-muted-foreground">
           {index + 1}

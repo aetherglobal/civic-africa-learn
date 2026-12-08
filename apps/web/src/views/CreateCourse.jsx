@@ -239,7 +239,7 @@ export default function CreateCourse() {
             description="Group lessons into modules. Each lesson can have a video, reading notes, or both."
           >
             {modules.map((m, mi) => (
-              <div key={mi} className="space-y-2 rounded-xl border bg-muted/50 p-3">
+              <div key={mi} className="space-y-2 rounded-xs border bg-muted/50 p-3">
                 <div className="flex items-center gap-2">
                   <span className="w-7 shrink-0 text-xs tabular-nums text-muted-foreground">M{mi + 1}</span>
                   <Input

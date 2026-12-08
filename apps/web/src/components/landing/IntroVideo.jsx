@@ -1,41 +1,72 @@
-import React from "react";
+"use client";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "@/components/icons";
 
 const VIDEO_URL = "/media/intro.mp4";
+const POSTER_URL = "/media/intro-poster.jpg";
 
 export default function IntroVideo() {
+  const ref = useRef(null);
+  const [playing, setPlaying] = useState(false);
+
+  const play = () => {
+    setPlaying(true);
+    ref.current?.play();
+  };
+
   return (
-    <section id="intro" className="relative scroll-mt-4 overflow-hidden bg-night px-5 py-20 md:px-8 md:py-28">
-      <div className="absolute -left-32 top-0 h-[34rem] w-[34rem] rounded-full bg-volt/20 blur-[150px]" />
-      <div className="absolute -right-32 bottom-0 h-[34rem] w-[34rem] rounded-full bg-volt/10 blur-[150px]" />
-      <div className="relative z-10 mx-auto max-w-4xl text-center">
-        <p className="mb-5 font-mono text-[11px] uppercase tracking-[0.2em] text-volt">
-          • Built by communities, for communities
-        </p>
-        <h2 className="section-heading mb-5 text-white">Join the Africa Civic Commons community today.</h2>
-        <p className="mx-auto mb-10 max-w-2xl text-base leading-relaxed text-white/60 md:text-lg">
+    <section id="intro" className="scroll-mt-4 bg-white px-5 md:px-8">
+      <div className="mx-auto max-w-5xl text-center">
+        <h2 className="section-heading mx-auto max-w-4xl text-ink">
+          Join the Africa Civic Commons community today.
+        </h2>
+        <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-neutral-500 md:text-lg">
           See how learners, organisers and partners are using open civic knowledge to hold power to account
           across the continent.
         </p>
-        <div className="group relative overflow-hidden rounded-[28px] bg-black shadow-[0_30px_80px_-20px_rgba(204,255,0,0.25)] ring-1 ring-white/10">
+
+        <div className="relative mt-12 overflow-hidden rounded-xs bg-night shadow-[0_40px_80px_-40px_rgba(13,59,41,0.55)]">
           <video
+            ref={ref}
             src={VIDEO_URL}
-            controls
-            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.01]"
+            poster={POSTER_URL}
+            preload="none"
+            playsInline
+            controls={playing}
+            onEnded={() => setPlaying(false)}
+            className="aspect-video w-full object-cover"
           />
+          {!playing && (
+            <button
+              type="button"
+              onClick={play}
+              aria-label="Play the 26-second introduction video"
+              className="group absolute inset-0 flex items-end justify-end p-5 md:p-8"
+            >
+              <span className="inline-flex items-center gap-3 rounded-full bg-volt py-2 pl-2 pr-5 text-sm font-semibold text-night shadow-lg transition group-hover:scale-105">
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-night text-volt">
+                  <svg viewBox="0 0 16 16" className="ml-0.5 h-4 w-4" fill="currentColor" aria-hidden>
+                    <path d="M4 2.5v11l9-5.5z" />
+                  </svg>
+                </span>
+                Watch · 0:26
+              </span>
+            </button>
+          )}
         </div>
+
         <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/register"
-            className="group inline-flex items-center gap-2 rounded-xs bg-volt px-7 py-4 font-semibold text-night transition hover:brightness-95"
+            className="group inline-flex items-center gap-2 rounded-xs bg-pine px-7 py-4 font-medium text-white transition hover:bg-pine-hover"
           >
             Create your free account
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Link>
           <Link
             href="/courses"
-            className="inline-flex items-center gap-2 rounded-xs border border-emerald-300/50 px-7 py-4 text-white transition hover:bg-emerald-950/50"
+            className="inline-flex items-center gap-2 rounded-xs border border-neutral-300 px-7 py-4 text-ink transition hover:bg-surface"
           >
             Browse the catalog
           </Link>

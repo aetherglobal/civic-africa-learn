@@ -38,6 +38,9 @@ import {
   Clock01Icon,
   MoreHorizontalIcon,
   Image01Icon,
+  NewTwitterIcon,
+  Linkedin01Icon,
+  YoutubeIcon,
 } from "@hugeicons/core-free-icons";
 
 const icon = (svg) => {
@@ -83,3 +86,6 @@ export const Verified = icon(CheckmarkBadge02Icon);
 export const Clock = icon(Clock01Icon);
 export const MoreHorizontal = icon(MoreHorizontalIcon);
 export const ImageIcon = icon(Image01Icon);
+export const XTwitter = icon(NewTwitterIcon);
+export const LinkedIn = icon(Linkedin01Icon);
+export const YouTube = icon(YoutubeIcon);

@@ -20,11 +20,10 @@ const LAYERS = [
 
 export default function ThreeLayers() {
   return (
-    <section className="bg-surface px-5 py-20 md:px-8 md:py-28">
+    <section className="mx-3 rounded-xs bg-surface px-5 py-20 md:mx-4 md:px-8 md:py-28">
       <div className="mx-auto grid max-w-7xl gap-12 md:grid-cols-[0.9fr_1.1fr] md:gap-20">
         <div>
-          <p className="text-sm font-medium uppercase tracking-[0.2em] text-forest">Platform architecture</p>
-          <h2 className="section-heading mt-5 text-ink">Built to work across borders</h2>
+          <h2 className="section-heading text-ink">Built to work across borders</h2>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-steel">
             The learning structure stays familiar. The laws, examples, language and formats can change to fit
             the people using it.

@@ -4,7 +4,7 @@ import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const alertVariants = cva(
-  "relative w-full rounded-md border px-3 py-2.5 text-13 [&>svg+div]:translate-y-[-2px] [&>svg]:absolute [&>svg]:left-3 [&>svg]:top-3 [&>svg]:size-4 [&>svg]:text-muted-foreground [&>svg~*]:pl-6",
+  "relative w-full rounded-xs border px-3 py-2.5 text-13 [&>svg+div]:translate-y-[-2px] [&>svg]:absolute [&>svg]:left-3 [&>svg]:top-3 [&>svg]:size-4 [&>svg]:text-muted-foreground [&>svg~*]:pl-6",
   {
     variants: {
       variant: {

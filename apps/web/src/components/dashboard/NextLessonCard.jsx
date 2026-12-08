@@ -22,11 +22,11 @@ export default function NextLessonCard({ enrollment, course, loading }) {
     },
   });
 
-  if (loading || (course && isLoading)) return <Skeleton className="h-[120px] w-full rounded-xl" />;
+  if (loading || (course && isLoading)) return <Skeleton className="h-[120px] w-full rounded-xs" />;
 
   if (!course) {
     return (
-      <div className="flex flex-col items-start justify-between gap-4 rounded-xl bg-mist p-5 sm:flex-row sm:items-center">
+      <div className="flex flex-col items-start justify-between gap-4 rounded-xs bg-mist p-5 sm:flex-row sm:items-center">
         <div className="space-y-1">
           <p className="text-lg font-medium">Pick your first course</p>
           <p className="max-w-md text-sm text-muted-foreground">
@@ -47,11 +47,11 @@ export default function NextLessonCard({ enrollment, course, loading }) {
   const href = lesson ? `/courses/${course.id}/learn?lesson=${lesson.id}` : `/courses/${course.id}/quiz`;
 
   return (
-    <div className="flex flex-col gap-4 rounded-xl border p-4 sm:flex-row sm:items-center sm:gap-5 sm:p-3 sm:pr-5">
+    <div className="flex flex-col gap-4 rounded-xs border p-4 sm:flex-row sm:items-center sm:gap-5 sm:p-3 sm:pr-5">
       <Image
         src={courseImage(course)}
         alt=""
-        className="hidden h-[92px] w-[136px] shrink-0 rounded-lg sm:block"
+        className="hidden h-[92px] w-[136px] shrink-0 rounded-xs sm:block"
       />
       <div className="min-w-0 flex-1 space-y-2 py-1">
         <div className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">

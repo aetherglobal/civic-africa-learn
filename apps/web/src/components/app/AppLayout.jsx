@@ -304,7 +304,7 @@ function SearchCommand({ isAdmin }) {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Search courses and pages"
-        className="flex size-9 items-center justify-center gap-2 rounded-lg border bg-background text-sm text-muted-foreground transition-colors hover:bg-muted md:w-full md:max-w-xs md:justify-start md:px-3"
+        className="flex size-9 items-center justify-center gap-2 rounded-xs border bg-background text-sm text-muted-foreground transition-colors hover:bg-muted md:w-full md:max-w-xs md:justify-start md:px-3"
       >
         <Search className="size-4 shrink-0" />
         <span className="hidden flex-1 text-left md:inline">Search</span>
@@ -369,7 +369,7 @@ function Brand() {
         onClick={toggleSidebar}
         aria-label="Expand sidebar"
         title="Expand sidebar (⌘B)"
-        className="group/expand hidden size-8 place-items-center rounded-lg hover:bg-sidebar-accent group-data-[collapsible=icon]:grid"
+        className="group/expand hidden size-8 place-items-center rounded-xs hover:bg-sidebar-accent group-data-[collapsible=icon]:grid"
       >
         <Logo className="group-hover/expand:hidden" />
         <PanelLeft className="hidden size-4 text-muted-foreground group-hover/expand:block" />
@@ -406,7 +406,7 @@ export default function AppLayout({ children }) {
     <SidebarProvider>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-background focus:px-3 focus:py-2 focus:ring-2 focus:ring-ring"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xs focus:bg-background focus:px-3 focus:py-2 focus:ring-2 focus:ring-ring"
       >
         Skip to content
       </a>

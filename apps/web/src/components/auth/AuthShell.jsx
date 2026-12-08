@@ -18,7 +18,7 @@ export const clerkMessage = (error) =>
   "Something went wrong. Please try again.";
 
 export const TEXT_BUTTON =
-  "relative rounded-sm font-medium text-brand underline underline-offset-4 outline-none after:absolute after:inset-x-0 after:-inset-y-1.5 focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:text-muted-foreground disabled:no-underline";
+  "relative rounded-xs font-medium text-brand underline underline-offset-4 outline-none after:absolute after:inset-x-0 after:-inset-y-1.5 focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:text-muted-foreground disabled:no-underline";
 
 function Wordmark() {
   return (
@@ -29,7 +29,7 @@ function Wordmark() {
         fittingType="fit"
         originWidth={1080}
         originHeight={1080}
-        className="size-6 rounded-md"
+        className="size-6 rounded-xs"
       />
       <span className="text-sm font-semibold tracking-tight">Africa Civic Commons</span>
     </span>
@@ -58,7 +58,7 @@ export function AuthShell({ title, description, aside, children, footer, journey
         <Link
           href="/"
           aria-label="Africa Civic Commons home"
-          className="-m-2 rounded-md p-2 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="-m-2 rounded-xs p-2 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
           <Wordmark />
         </Link>
@@ -137,7 +137,7 @@ export function PasswordInput(props) {
       <button
         type="button"
         onClick={() => setShow((s) => !s)}
-        className="absolute right-1.5 top-1/2 h-7 -translate-y-1/2 rounded-md px-2 text-sm font-medium text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="absolute right-1.5 top-1/2 h-7 -translate-y-1/2 rounded-xs px-2 text-sm font-medium text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
         aria-label={show ? "Hide password" : "Show password"}
       >
         {show ? "Hide" : "Show"}

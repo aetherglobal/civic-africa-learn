@@ -20,7 +20,7 @@ const greeting = () => {
 
 function Panel({ title, action, children }) {
   return (
-    <section className="rounded-xl border p-4">
+    <section className="rounded-xs border p-4">
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 className="text-sm font-medium">{title}</h2>
         {action}
@@ -46,7 +46,7 @@ function Checklist({ items, done }) {
             <Link
               href={item.href}
               className={cn(
-                "group flex h-9 items-center gap-2.5 rounded-lg px-2 text-sm transition-colors hover:bg-muted",
+                "group flex h-9 items-center gap-2.5 rounded-xs px-2 text-sm transition-colors hover:bg-muted",
                 item.done ? "text-muted-foreground" : "font-medium text-foreground",
               )}
             >
@@ -196,7 +196,7 @@ export default function Dashboard() {
                   <li key={c.id}>
                     <Link
                       href={`/certificates/${c.id}`}
-                      className="flex flex-col rounded-lg px-2 py-1.5 transition-colors hover:bg-muted"
+                      className="flex flex-col rounded-xs px-2 py-1.5 transition-colors hover:bg-muted"
                     >
                       <span className="truncate text-sm font-medium">{c.course_title}</span>
                       <span className="font-mono text-xs text-muted-foreground">
@@ -210,7 +210,7 @@ export default function Dashboard() {
           </Panel>
 
           {!isFullAccess(user) && (
-            <section className="rounded-xl bg-mist p-4">
+            <section className="rounded-xs bg-mist p-4">
               <h2 className="text-sm font-medium">Basic access</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 Every lesson is free to watch. A steward can grant full access to unlock quizzes, certificates

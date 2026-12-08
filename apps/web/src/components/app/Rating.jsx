@@ -138,7 +138,7 @@ export function Reviews({ courseId }) {
   const written = reviews.filter((r) => r.review);
   if (!written.length) return null;
   return (
-    <ul className="divide-y rounded-xl border">
+    <ul className="divide-y rounded-xs border">
       {written.map((r) => (
         <li key={r.id} className="space-y-1.5 p-4">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">

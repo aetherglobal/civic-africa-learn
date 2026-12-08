@@ -41,7 +41,7 @@ export default function Certificates() {
             Finish a course and pass its final quiz to earn your first one.
           </EmptyState>
         ) : (
-          <div className="overflow-hidden rounded-xl border">
+          <div className="overflow-hidden rounded-xs border">
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">

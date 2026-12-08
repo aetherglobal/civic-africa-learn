@@ -65,7 +65,7 @@ export default function Verify() {
         </Button>
       </form>
       {state?.ok && (
-        <div className="animate-rise space-y-3 rounded-xl border p-4" role="status">
+        <div className="animate-rise space-y-3 rounded-xs border p-4" role="status">
           <p className="flex items-center gap-2 text-sm font-semibold text-brand">
             <Verified className="size-4" /> Valid certificate
           </p>

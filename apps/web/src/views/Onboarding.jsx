@@ -43,7 +43,7 @@ function CountryPicker({ value, onChange }) {
           role="combobox"
           aria-expanded={open}
           aria-controls="country-options"
-          className="flex h-10 w-full items-center gap-3 rounded-lg border border-input bg-transparent px-3 text-left text-sm outline-none transition-colors focus-visible:border-primary"
+          className="flex h-10 w-full items-center gap-3 rounded-xs border border-input bg-transparent px-3 text-left text-sm outline-none transition-colors focus-visible:border-primary"
         >
           <span className={cn("flex-1", !value && "text-muted-foreground")}>
             {value || "Search for your country"}
@@ -188,7 +188,7 @@ function OnboardingForm({ user }) {
                   Three questions, about a minute. You can change every answer later.
                 </p>
               </div>
-              <ol className="mt-10 divide-y rounded-xl border">
+              <ol className="mt-10 divide-y rounded-xs border">
                 {[
                   ["Your name", "As it should appear on certificates"],
                   ["Country and language", "Decides which country courses you see"],
@@ -254,7 +254,7 @@ function OnboardingForm({ user }) {
                       aria-checked={lang === l}
                       onClick={() => setLang(l)}
                       className={cn(
-                        "flex h-10 items-center justify-between gap-1.5 rounded-lg border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                        "flex h-10 items-center justify-between gap-1.5 rounded-xs border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
                         lang === l
                           ? "border-primary bg-primary/15 text-brand"
                           : "border-input text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -286,11 +286,11 @@ function OnboardingForm({ user }) {
                       aria-checked={on}
                       onClick={() => setPillar(on ? "" : k)}
                       className={cn(
-                        "flex w-full items-center gap-3 rounded-xl border p-2 pr-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                        "flex w-full items-center gap-3 rounded-xs border p-2 pr-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
                         on ? "border-primary bg-primary/10" : "border-input hover:bg-muted/50",
                       )}
                     >
-                      <Image src={PILLAR_IMAGES[k]} alt="" className="size-10 shrink-0 rounded-lg" />
+                      <Image src={PILLAR_IMAGES[k]} alt="" className="size-10 shrink-0 rounded-xs" />
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-2 font-medium">
                           <span className="size-2 shrink-0 rounded-full" style={{ background: p.color }} />
@@ -330,7 +330,7 @@ function OnboardingForm({ user }) {
                 </p>
               </div>
               <Properties
-                className="mt-10 rounded-xl border px-4"
+                className="mt-10 rounded-xs border px-4"
                 items={[
                   ["Certificate name", name.trim()],
                   ["Country", country],
@@ -371,7 +371,7 @@ function CertificatePreview({ name }) {
   const box = useRef(null);
   const size = useSize(box);
   return (
-    <div aria-hidden className="mt-5 overflow-hidden rounded-xl ring-1 ring-foreground/10">
+    <div aria-hidden className="mt-5 overflow-hidden rounded-xs ring-1 ring-foreground/10">
       <div ref={box} className="relative w-full" style={{ aspectRatio: "1000 / 707" }}>
         {size && (
           <div

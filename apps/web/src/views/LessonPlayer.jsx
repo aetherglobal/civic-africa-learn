@@ -151,7 +151,7 @@ export default function LessonPlayer() {
           <Meter total={lessons.length} done={done.size} className="max-w-[200px]" label="Course progress" />
         </header>
         {lesson.video_url && (
-          <div className="overflow-hidden rounded-xl bg-brand">
+          <div className="overflow-hidden rounded-xs bg-brand">
             <VideoPlayer url={lesson.video_url} />
           </div>
         )}

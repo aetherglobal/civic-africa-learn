@@ -45,7 +45,7 @@ const BLANK = {
 
 function Panel({ title, description, children, className }) {
   return (
-    <section className={cn("rounded-xl border bg-background", className)}>
+    <section className={cn("rounded-xs border bg-background", className)}>
       <header className="border-b px-4 py-3">
         <h2 className="font-medium">{title}</h2>
         {description && <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>}
@@ -81,10 +81,10 @@ function CoverPicker({ course, onChange }) {
   };
   return (
     <div className="space-y-2">
-      <div className="relative aspect-[16/10] overflow-hidden rounded-lg border bg-muted">
+      <div className="relative aspect-[16/10] overflow-hidden rounded-xs border bg-muted">
         <Image src={courseImage(course)} alt="" className="size-full" />
         {!course.cover_image && (
-          <span className="absolute left-2 top-2 rounded-md bg-background/90 px-2 py-0.5 text-xs text-muted-foreground">
+          <span className="absolute left-2 top-2 rounded-xs bg-background/90 px-2 py-0.5 text-xs text-muted-foreground">
             Pillar default
           </span>
         )}
@@ -327,7 +327,7 @@ export default function AdminCourseEditor() {
               description="Modules group lessons. Each lesson can have a video, reading notes or both. Learners keep their progress when you edit existing lessons."
             >
               {modules.map((m, mi) => (
-                <div key={m.id || `new-${mi}`} className="space-y-2 rounded-xl border bg-muted/50 p-3">
+                <div key={m.id || `new-${mi}`} className="space-y-2 rounded-xs border bg-muted/50 p-3">
                   <div className="flex items-center gap-2">
                     <span className="w-7 shrink-0 text-xs tabular-nums text-muted-foreground">M{mi + 1}</span>
                     <Input
@@ -449,7 +449,7 @@ export default function AdminCourseEditor() {
                   }
                 />
               </Field>
-              <label className="flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm">
+              <label className="flex cursor-pointer items-start gap-3 rounded-xs border p-3 text-sm">
                 <input
                   type="checkbox"
                   checked={course.is_starter}

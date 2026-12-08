@@ -84,7 +84,7 @@ export default function CertificateDetail() {
       }
     >
       <div>
-        <div className="no-scrollbar overflow-x-auto rounded-xl bg-mist p-4 md:p-10 print:bg-transparent print:p-0">
+        <div className="no-scrollbar overflow-x-auto rounded-xs bg-mist p-4 md:p-10 print:bg-transparent print:p-0">
           <div
             className="mx-auto shadow-[0_0_0_1px_hsl(var(--border)),0_12px_32px_-12px_hsl(150_8%_9%/0.18)] print:shadow-none"
             style={{ width: 1000 }}

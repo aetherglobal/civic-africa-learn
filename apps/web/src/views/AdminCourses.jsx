@@ -181,7 +181,7 @@ export default function AdminCourses() {
                   aria-selected={filter === k}
                   onClick={() => setFilter(k)}
                   className={cn(
-                    "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors",
+                    "inline-flex h-8 items-center gap-1.5 rounded-xs border px-3 text-sm transition-colors",
                     filter === k
                       ? "border-foreground bg-foreground text-background"
                       : "text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -219,7 +219,7 @@ export default function AdminCourses() {
             Courses you create here can be published straight away.
           </EmptyState>
         ) : (
-          <div className="overflow-hidden rounded-xl border">
+          <div className="overflow-hidden rounded-xs border">
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
@@ -262,7 +262,7 @@ export default function AdminCourses() {
                           <Image
                             src={courseImage(c)}
                             alt=""
-                            className="h-10 w-16 shrink-0 rounded-md bg-muted"
+                            className="h-10 w-16 shrink-0 rounded-xs bg-muted"
                           />
                           <div className="min-w-0 leading-tight">
                             <Link

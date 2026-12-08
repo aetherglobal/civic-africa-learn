@@ -128,7 +128,7 @@ export default function StewardReview() {
         ) : pending.length === 0 ? (
           <EmptyState title="You're all caught up">New submissions will appear here for review.</EmptyState>
         ) : (
-          <ul className="divide-y rounded-xl border">
+          <ul className="divide-y rounded-xs border">
             {pending.map((c) => (
               <ReviewRow
                 key={c.id}

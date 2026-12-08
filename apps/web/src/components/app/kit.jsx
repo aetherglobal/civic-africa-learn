@@ -86,7 +86,7 @@ export function Stats({ items, className }) {
   return (
     <dl
       className={cn(
-        "grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border lg:grid-cols-4",
+        "grid grid-cols-2 gap-px overflow-hidden rounded-xs border bg-border lg:grid-cols-4",
         className,
       )}
     >
@@ -181,7 +181,7 @@ export function PillarTag({ pillar, long = false, className }) {
 
 export function EmptyState({ title, children, action, className }) {
   return (
-    <div className={cn("rounded-xl border border-dashed px-6 py-10 text-center", className)}>
+    <div className={cn("rounded-xs border border-dashed px-6 py-10 text-center", className)}>
       <p className="font-medium">{title}</p>
       {children && <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">{children}</p>}
       {action && <div className="mt-4 flex justify-center gap-2">{action}</div>}
@@ -216,7 +216,7 @@ export function Kbd({ children, className }) {
   return (
     <kbd
       className={cn(
-        "inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-md border bg-muted px-1 font-sans text-[11px] font-medium text-muted-foreground",
+        "inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-xs border bg-muted px-1 font-sans text-[11px] font-medium text-muted-foreground",
         className,
       )}
     >
@@ -226,5 +226,5 @@ export function Kbd({ children, className }) {
 }
 
 export function List({ children, className, as: Tag = "ul" }) {
-  return <Tag className={cn("divide-y overflow-hidden rounded-lg border", className)}>{children}</Tag>;
+  return <Tag className={cn("divide-y overflow-hidden rounded-xs border", className)}>{children}</Tag>;
 }

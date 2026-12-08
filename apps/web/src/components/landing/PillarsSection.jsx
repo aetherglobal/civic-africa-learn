@@ -13,14 +13,14 @@ const PILLAR_IMAGES = {
 };
 
 const NAV_BTN =
-  "grid h-11 w-11 place-items-center rounded-full border border-line text-ink transition-colors hover:bg-forest hover:text-white";
+  "grid h-11 w-11 place-items-center rounded-xs border border-line text-ink transition-colors hover:bg-forest hover:text-white";
 
 export default function PillarsSection() {
   const track = useRef(null);
   const scroll = (dir) => track.current?.scrollBy({ left: dir * 320, behavior: "smooth" });
 
   return (
-    <section id="pillars" className="bg-white py-20 md:py-28">
+    <section id="pillars" className="bg-white">
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-5 md:flex-row md:items-end md:justify-between md:px-8">
         <h2 className="section-heading text-ink">Five foundational pillars</h2>
         <div className="flex items-end gap-6">
@@ -64,7 +64,7 @@ export default function PillarsSection() {
             </span>
             <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-3">
               <h3 className="text-2xl font-medium leading-tight tracking-tight text-white">{p.label}</h3>
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-forest transition-transform group-hover:translate-x-1">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xs bg-white text-forest transition-transform group-hover:translate-x-1">
                 <ArrowRight className="h-5 w-5" />
               </span>
             </div>

@@ -19,8 +19,8 @@ const PARTNERS = [
 
 export default function Impact() {
   return (
-    <section id="impact" className="bg-white">
-      <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-20 md:px-8 md:py-28 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
+    <section id="impact" className="flex flex-col gap-20 bg-white md:gap-32">
+      <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 md:px-8 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
         <div>
           <h2 className="section-heading text-ink">
             Civic knowledge is a public good, <span className="text-leaf">built with communities.</span>
@@ -46,7 +46,7 @@ export default function Impact() {
         </div>
       </div>
 
-      <div className="bg-surface px-5 py-16 md:px-8 md:py-20">
+      <div className="mx-3 rounded-xs bg-surface px-5 py-16 md:mx-4 md:px-8 md:py-20">
         <div className="mx-auto max-w-7xl">
           <p className="text-center text-sm text-quiet">Co-created with</p>
           <ul className="mt-6 grid grid-cols-2 border-l border-t border-line md:grid-cols-4">

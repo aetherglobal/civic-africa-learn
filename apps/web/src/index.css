@@ -82,8 +82,8 @@
     --mint: 133 39% 70%; /* #93D0A0 */
     --fern: 137 38% 59%; /* #6FBF86 */
     --moss: 145 44% 43%; /* #3E9E66 */
-    --volt: 72 100% 50%; /* #CCFF00 */
-    --volt-hover: 72 100% 64%; /* #D9FF46 */
+    --volt: 133 39% 70%; /* #93D0A0, same as --mint */
+    --volt-hover: 133 39% 78%; /* #B2DDBB */
     /* Text */
     --ink: 140 15% 8%; /* #111713 */
     --night: 60 10% 6%; /* #11110E */
@@ -391,6 +391,119 @@
 .animate-rise {
   animation: rise 0.5s cubic-bezier(0.23, 1, 0.32, 1) both;
 }
+/* Motion tokens. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* Mobile nav: panel expands via grid rows, links rise in with a short stagger. */
+.nav-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 240ms var(--ease-out),
+    opacity 180ms var(--ease-out);
+}
+.nav-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.nav-item {
+  opacity: 0;
+  transform: translateY(-0.5rem);
+  transition:
+    opacity 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+.nav-panel[data-open="true"] .nav-item {
+  opacity: 1;
+  transform: none;
+  transition-duration: 280ms;
+  transition-delay: calc(var(--i, 0) * 40ms + 60ms);
+}
+
+.nav-burger {
+  position: relative;
+  display: block;
+  width: 1.25rem;
+  height: 0.875rem;
+}
+.nav-burger i {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transition:
+    transform 220ms var(--ease-in-out),
+    opacity 120ms var(--ease-out);
+}
+.nav-burger i:nth-child(1) {
+  top: 0;
+}
+.nav-burger i:nth-child(2) {
+  top: calc(50% - 1px);
+}
+.nav-burger i:nth-child(3) {
+  bottom: 0;
+}
+.nav-burger[data-open="true"] i:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
+}
+.nav-burger[data-open="true"] i:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0.4);
+}
+.nav-burger[data-open="true"] i:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+/* FAQ: animate <details> open/close where supported; others just snap. */
+@supports (interpolate-size: allow-keywords) {
+  .faq-item {
+    interpolate-size: allow-keywords;
+  }
+  .faq-item::details-content {
+    height: 0;
+    opacity: 0;
+    overflow: clip;
+    transition:
+      height 260ms var(--ease-out),
+      opacity 200ms var(--ease-out),
+      content-visibility 260ms allow-discrete;
+  }
+  .faq-item[open]::details-content {
+    height: auto;
+    opacity: 1;
+  }
+}
+
+/* Landing headings fade up as they scroll into view; no JS, unsupported browsers show them static. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .section-heading {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 60%;
+    }
+  }
+}
+
+/* Course cards: gentle image zoom on real hover only. */
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .card-zoom {
+    transform: scale(1.03);
+  }
+}
+.card-zoom {
+  transition:
+    filter 300ms ease,
+    transform 400ms var(--ease-out);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-rise,
   .animate-floaty,

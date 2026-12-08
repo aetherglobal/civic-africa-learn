@@ -8,13 +8,13 @@ export default function CourseCard({ course }) {
   return (
     <Link
       href={`/courses/${course.id}`}
-      className="group block space-y-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
+      className="group block space-y-3 rounded-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
     >
-      <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-muted">
+      <div className="relative aspect-[16/10] overflow-hidden rounded-xs bg-muted">
         <Image
           src={courseImage(course)}
           alt=""
-          className="size-full transition-[filter,transform] duration-300 group-hover:brightness-[0.92]"
+          className="card-zoom size-full group-hover:brightness-[0.92]"
         />
       </div>
       <div className="space-y-1">
