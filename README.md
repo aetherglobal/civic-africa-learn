@@ -2,7 +2,7 @@
 
 Africa Civic Commons: free civic learning on mineral governance, public finance, and accountability.
 
-An npm workspaces monorepo:
+A pnpm + Turborepo monorepo (`pnpm-workspace.yaml` holds the shared version catalog, the 7-day release cooldown and the allowed install scripts):
 
 | App        | Stack                                                                                                                                           | Port |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
@@ -24,14 +24,14 @@ docker run -d --name civic-africa-learn-db --restart unless-stopped \
 Then:
 
 ```bash
-npm install
+pnpm install
 cp apps/web/.env.example apps/web/.env   # Clerk keys, API_URL
 cp apps/api/.env.example apps/api/.env   # database, Clerk secret, ADMIN_EMAILS, Claude, R2
-npm run db:migrate                       # apply Drizzle migrations
-npm run dev                              # api + web; open http://localhost:3000
+pnpm db:migrate                       # apply Drizzle migrations
+pnpm dev                              # api + web; open http://localhost:3000
 ```
 
-After changing `apps/api/src/db/schema.ts`: `npm run db:generate`, then `npm run db:migrate`.
+After changing `apps/api/src/db/schema.ts`: `pnpm db:generate`, then `pnpm db:migrate`.
 
 ## Environment
 

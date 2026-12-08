@@ -1,0 +1,21 @@
+packages:
+  - apps/*
+
+# Supply-chain cooldown: never install a version published in the last 7 days (minutes).
+minimumReleaseAge: 10080
+
+# One version of shared deps across apps; reference with "catalog:" in package.json.
+catalog:
+  "@tanstack/eslint-plugin-query": ^5.108.4
+  "@tanstack/react-query": ^5.108.4
+  "@types/node": ^22.20.7
+  "@types/react": ~19.3.3
+  eslint: ^9.39.5
+  typescript: ~6.0.3
+
+# Dependency install scripts are blocked unless listed here.
+allowBuilds:
+  esbuild: true
+  lefthook: false # the root "prepare" script installs the git hooks
+  core-js: false
+  browser-tabs-lock: false

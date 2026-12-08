@@ -75,7 +75,7 @@ We use **TypeScript for correctness and clarity**, not ceremony. Types should re
 ## Tooling (npm)
 
 - **USE** `npx tsc --noEmit` (or the workspace's typecheck script) before claiming types are clean
-- **USE** `npm install` / `npm run -w <workspace>`; the root `.npmrc` enforces `min-release-age=7`
+- **USE** `pnpm add` / `pnpm --filter <app> <script>`; `pnpm-workspace.yaml` enforces a 7-day `minimumReleaseAge`, and shared versions live in its `catalog`
 
 ## Consistency
 

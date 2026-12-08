@@ -1,19 +1,16 @@
 {
   "name": "civic-africa-learn",
   "private": true,
-  "workspaces": [
-    "apps/*"
-  ],
   "scripts": {
-    "dev": "concurrently -n api,web -c blue,green \"npm run start:dev -w api\" \"npm run dev -w web\"",
-    "build": "npm run build -w api && npm run build -w web",
-    "lint": "npm run lint --workspaces",
-    "db:generate": "npm run db:generate -w api",
-    "db:migrate": "npm run db:migrate -w api",
-    "dev:mobile": "npm run start -w mobile",
-    "typecheck": "npm run typecheck -w api && npm run typecheck -w mobile",
+    "dev": "turbo dev --filter=api --filter=web",
+    "dev:mobile": "turbo dev --filter=mobile",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "typecheck": "turbo typecheck",
+    "db:generate": "pnpm --filter api db:generate",
+    "db:migrate": "pnpm --filter api db:migrate",
     "deps:check": "sherif -i react -i react-dom && knip",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run deps:check",
+    "check": "prettier --check . && turbo lint typecheck && pnpm deps:check",
     "prepare": "lefthook install",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
@@ -21,12 +18,12 @@
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
-    "concurrently": "^9.0.0",
     "knip": "^6.49.0",
     "lefthook": "^2.2.4",
     "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "sherif": "^1.13.0"
+    "sherif": "^1.13.0",
+    "turbo": "^2.11.13"
   },
-  "packageManager": "npm@11.10.0"
+  "packageManager": "pnpm@12.25.1"
 }

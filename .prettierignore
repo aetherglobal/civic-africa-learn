@@ -1,6 +1,6 @@
 .claude/
 docs/
-package-lock.json
+pnpm-lock.yaml
 **/dist/
 **/.next/
 **/.expo/
