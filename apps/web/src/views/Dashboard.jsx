@@ -1,74 +1,182 @@
 "use client";
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/api/client";
 import { useAuth } from "@/lib/AuthContext";
-import { useLearnerSummary } from "@/hooks/useLearner";
-import { isFullAccess, pillarOf } from "@/lib/civic";
-import { cn, formatDate } from "@/lib/utils";
-import EnrolledCard from "@/components/dashboard/EnrolledCard";
-import NextLessonCard from "@/components/dashboard/NextLessonCard";
-import { EmptyState, List, Page, Section, Stats, TextLink } from "@/components/app/kit";
+import { getLessonCount, useLearnerSummary } from "@/hooks/useLearner";
+import { courseImage, isFullAccess, pillarOf } from "@/lib/civic";
+import CourseCard from "@/components/app/CourseCard";
+import { Meter, PillarTag } from "@/components/app/kit";
+import { Image } from "@/components/ui/image";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Check, ChevronRight } from "@/components/icons";
+import { ArrowRight, ChevronLeft, ChevronRight, Play } from "@/components/icons";
 
 const greeting = () => {
   const h = new Date().getHours();
   return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 };
 
-function Panel({ title, action, children }) {
+function useNextLesson(enrollment, course) {
+  return useQuery({
+    queryKey: ["nextLesson", course?.id, enrollment?.completed_lesson_ids],
+    enabled: !!course && !!enrollment,
+    queryFn: async () => {
+      const { items } = await api.entities.Lesson.filter(
+        { course_id: course.id },
+        { sort: "order", limit: 100 },
+      );
+      const done = new Set(enrollment.completed_lesson_ids || []);
+      return { lesson: items.find((l) => !done.has(l.id)) || null, total: items.length };
+    },
+  });
+}
+
+// Featured block: the course in progress, or a starter course for someone who hasn't enrolled yet.
+function Hero({ enrollment, course, firstName, stats }) {
+  const { data } = useNextLesson(enrollment, course);
+  const done = enrollment?.completed_lesson_ids?.length || 0;
+  const lesson = data?.lesson;
+  const href = !enrollment
+    ? `/courses/${course.id}`
+    : lesson
+      ? `/courses/${course.id}/learn?lesson=${lesson.id}`
+      : `/courses/${course.id}/quiz`;
+  const cta = !enrollment ? "Start this course" : lesson ? "Resume lesson" : "Take the final quiz";
+
   return (
-    <section className="rounded-xs border p-4">
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="text-sm font-medium">{title}</h2>
-        {action}
+    <section className="grid items-center gap-8 px-4 pb-10 pt-8 md:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-12">
+      <div className="min-w-0 space-y-5 border-t pt-8 lg:pt-10">
+        <p className="text-sm text-muted-foreground" suppressHydrationWarning>
+          {greeting()}, {firstName}
+        </p>
+        <h1 className="font-display text-4xl font-semibold leading-[1.05] tracking-tight md:text-5xl">
+          {course.title}
+        </h1>
+        <p className="line-clamp-3 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
+          {enrollment && lesson ? (
+            <>
+              Up next: <span className="font-medium text-foreground">{lesson.title}</span>
+            </>
+          ) : (
+            course.summary
+          )}
+        </p>
+        {enrollment && data && (
+          <div className="flex max-w-sm items-center gap-3">
+            <Meter total={data.total} done={done} label="Lessons completed" />
+            <span className="whitespace-nowrap text-sm tabular-nums text-muted-foreground">
+              {done}/{data.total} lessons
+            </span>
+          </div>
+        )}
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-4 pt-1">
+          <Button asChild size="lg">
+            <Link href={href}>
+              {cta} <ArrowRight />
+            </Link>
+          </Button>
+          <dl className="flex gap-6 text-sm">
+            {stats.map(([label, value]) => (
+              <div key={label}>
+                <dt className="text-muted-foreground">{label}</dt>
+                <dd className="text-lg font-semibold tabular-nums">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </div>
-      {children}
+      <Link
+        href={href}
+        className="group relative block aspect-video overflow-hidden rounded-xs bg-muted"
+        aria-label={cta}
+      >
+        <Image src={courseImage(course)} alt="" className="card-zoom size-full" />
+        <span className="absolute inset-0 grid place-items-center">
+          <span className="grid size-16 place-items-center rounded-full bg-background/90 text-brand shadow-lg transition-transform group-hover:scale-105">
+            <Play className="size-7 translate-x-0.5" />
+          </span>
+        </span>
+        <span className="absolute bottom-3 left-3 rounded-xs bg-background/90 px-2.5 py-1">
+          <PillarTag pillar={course.pillar} long className="text-foreground" />
+        </span>
+      </Link>
     </section>
   );
 }
 
-function Checklist({ items, done }) {
+function ContinueCard({ enrollment, course }) {
+  const { data: total = 0 } = useQuery({
+    queryKey: ["lessonCount", course.id],
+    queryFn: () => getLessonCount(course.id),
+  });
+  const done = enrollment.completed_lesson_ids?.length || 0;
   return (
-    <Panel
-      title="Getting started"
-      action={
-        <span className="text-sm tabular-nums text-muted-foreground">
-          {done}/{items.length}
+    <Link href={`/courses/${course.id}/learn`} className="group block space-y-3">
+      <div className="relative aspect-video overflow-hidden rounded-xs bg-muted">
+        <Image src={courseImage(course)} alt="" className="card-zoom size-full" />
+        <span className="absolute bottom-3 right-3 rounded-xs bg-foreground/85 px-2 py-1 text-xs font-medium tabular-nums text-background">
+          {done}/{total} lessons
         </span>
-      }
-    >
-      <ol className="-mx-2 space-y-0.5">
-        {items.map((item) => (
-          <li key={item.label}>
-            <Link
-              href={item.href}
-              className={cn(
-                "group flex h-9 items-center gap-2.5 rounded-xs px-2 text-sm transition-colors hover:bg-muted",
-                item.done ? "text-muted-foreground" : "font-medium text-foreground",
-              )}
-            >
-              <span
-                className={cn(
-                  "grid size-4 shrink-0 place-items-center rounded-full border",
-                  item.done ? "border-brand bg-brand text-brand-foreground" : "border-input",
-                )}
-              >
-                {item.done && <Check className="size-2.5" strokeWidth={3} />}
-              </span>
-              <span className={cn("flex-1", item.done && "line-through decoration-foreground/25")}>
-                {item.label}
-              </span>
-              {!item.done && (
-                <ChevronRight className="size-4 text-muted-foreground group-hover:text-foreground" />
-              )}
-            </Link>
+        <Meter
+          total={total}
+          done={done}
+          className="absolute inset-x-0 bottom-0 h-1 rounded-none bg-background/40"
+        />
+      </div>
+      <div className="space-y-1">
+        <h3 className="text-lg font-semibold leading-snug underline-offset-[3px] group-hover:underline">
+          {course.title}
+        </h3>
+        <p className="line-clamp-1 text-sm text-muted-foreground">{pillarOf(course.pillar).label}</p>
+      </div>
+    </Link>
+  );
+}
+
+// Horizontal row with scroll-snap; arrows page by the visible width.
+function Row({ title, action, children }) {
+  const ref = useRef(null);
+  const page = (dir) => ref.current?.scrollBy({ left: dir * ref.current.clientWidth, behavior: "smooth" });
+  const arrow =
+    "grid size-9 place-items-center rounded-full border bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
+  return (
+    <section className="space-y-4 px-4 py-6 md:px-8">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
+        <div className="flex items-center gap-2">
+          {action}
+          <button
+            type="button"
+            className={arrow}
+            onClick={() => page(-1)}
+            aria-label={`Scroll ${title} back`}
+          >
+            <ChevronLeft className="size-4" />
+          </button>
+          <button
+            type="button"
+            className={arrow}
+            onClick={() => page(1)}
+            aria-label={`Scroll ${title} forward`}
+          >
+            <ChevronRight className="size-4" />
+          </button>
+        </div>
+      </div>
+      <ul
+        ref={ref}
+        className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-5 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:-mx-8 md:scroll-px-8 md:px-8"
+      >
+        {React.Children.map(children, (child) => (
+          <li className="w-[78%] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] xl:w-[calc((100%-3.75rem)/4)]">
+            {child}
           </li>
         ))}
-      </ol>
-    </Panel>
+      </ul>
+    </section>
   );
 }
 
@@ -83,143 +191,79 @@ export default function Dashboard() {
   }, [needsOnboarding, router]);
   if (needsOnboarding) return null;
 
-  const enrolledIds = new Set(s.enrollments.map((e) => e.course_id));
-  const suggested = s.courses.filter((c) => !enrolledIds.has(c.id)).slice(0, 4);
   const firstName = (user?.full_name || "Learner").split(" ")[0];
-  const nextCourse = s.next ? s.byId[s.next.course_id] : null;
-  const row = "border-b px-4 py-6 md:px-6";
+  const enrolledIds = new Set(s.enrollments.map((e) => e.course_id));
+  const open = s.courses.filter(
+    (c) => !enrolledIds.has(c.id) && (c.scope !== "country_specific" || isFullAccess(user)),
+  );
+  const featured = s.next ? s.byId[s.next.course_id] : open.find((c) => c.is_starter) || open[0];
+  const continuing = s.inProgress.filter((e) => e !== s.next);
+  const finished = s.active.filter((e) => e.status === "completed");
+
+  if (s.isLoading) {
+    return (
+      <div className="grid gap-8 px-4 py-8 md:px-8 lg:grid-cols-2">
+        <div className="space-y-4 pt-10">
+          <Skeleton className="h-4 w-40" />
+          <Skeleton className="h-12 w-4/5" />
+          <Skeleton className="h-16 w-full" />
+        </div>
+        <Skeleton className="aspect-video w-full rounded-xs" />
+      </div>
+    );
+  }
 
   return (
-    <Page crumbs={[{ label: "Home" }]} bodyClassName="p-0 md:p-0">
-      <section className="px-4 py-6 md:px-6">
-        <h1 className="text-2xl font-semibold tracking-tight" suppressHydrationWarning>
-          {greeting()}, {firstName}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground" suppressHydrationWarning>
-          {formatDate(null, { weekday: "long" })}
-        </p>
-      </section>
-
-      <section className={row}>
-        <Stats
-          items={[
-            ["In progress", s.isLoading ? "–" : s.inProgress.length],
-            ["Lessons done", s.isLoading ? "–" : s.lessonsDone],
-            ["Certificates", s.isLoading ? "–" : s.certs.length],
-            ["Courses available", s.isLoading ? "–" : s.courses.length],
+    <div className="pb-10">
+      {featured ? (
+        <Hero
+          enrollment={s.next}
+          course={featured}
+          firstName={firstName}
+          stats={[
+            ["Lessons done", s.lessonsDone],
+            ["Certificates", s.certs.length],
           ]}
         />
-      </section>
+      ) : (
+        <section className="px-4 py-10 md:px-8">
+          <h1 className="font-display text-4xl font-semibold tracking-tight">
+            {greeting()}, {firstName}
+          </h1>
+          <p className="mt-2 text-muted-foreground">New courses are on the way. Check back soon.</p>
+        </section>
+      )}
 
-      <section className={row}>
-        <Section title="Continue learning">
-          <NextLessonCard enrollment={s.next} course={nextCourse} loading={s.isLoading} />
-        </Section>
-      </section>
+      {continuing.length > 0 && (
+        <Row title="Continue learning">
+          {continuing.map((e) => (
+            <ContinueCard key={e.id} enrollment={e} course={s.byId[e.course_id]} />
+          ))}
+        </Row>
+      )}
 
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="min-w-0 lg:border-r">
-          <section className={row}>
-            <Section
-              title="Your courses"
-              count={s.isLoading ? null : s.active.length}
-              action={s.active.length > 0 && <TextLink href="/courses">Find more</TextLink>}
-            >
-              {s.isLoading ? (
-                <Skeleton className="h-24 w-full" />
-              ) : s.active.length === 0 ? (
-                <EmptyState
-                  title="No courses yet"
-                  action={
-                    <Button asChild size="sm">
-                      <Link href="/courses">Choose a course</Link>
-                    </Button>
-                  }
-                >
-                  Courses you enroll in appear here with your progress.
-                </EmptyState>
-              ) : (
-                <List>
-                  {s.active.map((e) => (
-                    <EnrolledCard key={e.id} enrollment={e} course={s.byId[e.course_id]} />
-                  ))}
-                </List>
-              )}
-            </Section>
-          </section>
+      {open.length > 0 && (
+        <Row
+          title="New on Civic Commons"
+          action={
+            <Link href="/courses" className="mr-2 hidden text-sm text-brand hover:underline sm:inline">
+              All courses
+            </Link>
+          }
+        >
+          {open.slice(0, 12).map((c) => (
+            <CourseCard key={c.id} course={c} badge="New" />
+          ))}
+        </Row>
+      )}
 
-          {suggested.length > 0 && (
-            <section className={row}>
-              <Section title="Suggested for you" action={<TextLink href="/courses">All courses</TextLink>}>
-                <List>
-                  {suggested.map((c) => (
-                    <li key={c.id}>
-                      <Link
-                        href={`/courses/${c.id}`}
-                        className="group flex items-center gap-3 px-4 py-3 text-sm transition-colors hover:bg-muted/50"
-                      >
-                        <span
-                          className="size-2 shrink-0 rounded-full"
-                          style={{ background: pillarOf(c.pillar).color }}
-                        />
-                        <span className="min-w-0 flex-1 truncate font-medium">{c.title}</span>
-                        <span className="hidden w-36 shrink-0 truncate text-muted-foreground md:block">
-                          {pillarOf(c.pillar).short}
-                        </span>
-                        <span className="w-14 shrink-0 text-right tabular-nums text-muted-foreground">
-                          {c.duration_minutes || 30} min
-                        </span>
-                        <ChevronRight className="size-4 shrink-0 text-muted-foreground group-hover:text-foreground" />
-                      </Link>
-                    </li>
-                  ))}
-                </List>
-              </Section>
-            </section>
-          )}
-        </div>
-
-        <aside className="space-y-4 border-b px-4 py-6 md:px-6">
-          {s.checklistDone < s.checklist.length && <Checklist items={s.checklist} done={s.checklistDone} />}
-
-          <Panel
-            title="Certificates"
-            action={s.certs.length > 0 && <TextLink href="/certificates">View all</TextLink>}
-          >
-            {s.certs.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                Pass a course&apos;s final quiz to earn a certificate anyone can verify.
-              </p>
-            ) : (
-              <ul className="-mx-2 space-y-0.5">
-                {s.certs.slice(0, 4).map((c) => (
-                  <li key={c.id}>
-                    <Link
-                      href={`/certificates/${c.id}`}
-                      className="flex flex-col rounded-xs px-2 py-1.5 transition-colors hover:bg-muted"
-                    >
-                      <span className="truncate text-sm font-medium">{c.course_title}</span>
-                      <span className="font-mono text-xs text-muted-foreground">
-                        {c.verification_code} · {c.score}%
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Panel>
-
-          {!isFullAccess(user) && (
-            <section className="rounded-xs bg-mist p-4">
-              <h2 className="text-sm font-medium">Basic access</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Every lesson is free to watch. A steward can grant full access to unlock quizzes, certificates
-                and country courses.
-              </p>
-            </section>
-          )}
-        </aside>
-      </div>
-    </Page>
+      {finished.length > 0 && (
+        <Row title="Completed">
+          {finished.map((e) => (
+            <CourseCard key={e.id} course={s.byId[e.course_id]} badge="Done" />
+          ))}
+        </Row>
+      )}
+    </div>
   );
 }

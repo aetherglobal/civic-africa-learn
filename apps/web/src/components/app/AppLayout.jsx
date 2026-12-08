@@ -1,12 +1,12 @@
 "use client";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/api/client";
 import { useAuth } from "@/lib/AuthContext";
 import { getLessonCount, useLearnerSummary, usePublishedCourses } from "@/hooks/useLearner";
-import { pillarOf } from "@/lib/civic";
+import { PILLARS, isFullAccess, pillarOf } from "@/lib/civic";
 import { Dial, Kbd } from "@/components/app/kit";
 import { Image } from "@/components/ui/image";
 import { Button } from "@/components/ui/button";
@@ -33,7 +33,6 @@ import {
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -44,7 +43,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
-  SidebarRail,
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
@@ -56,7 +54,7 @@ import {
   KeyRound,
   Landmark,
   LogOut,
-  PanelLeft,
+  ArrowRight,
   PenSquare,
   Search,
   ShieldCheck,
@@ -182,33 +180,64 @@ function InProgress() {
   );
 }
 
-function SetupLine() {
+// Sidebar promo card: the learner's next step, so the rail always points somewhere useful.
+function PromoCard() {
+  const { user } = useAuth();
   const { checklist, checklistDone } = useLearnerSummary();
-  const pathname = usePathname();
-  if (checklistDone >= checklist.length || pathname === "/dashboard") return null;
+  const close = useCloseOnNavigate();
   const next = checklist.find((c) => !c.done);
+  const card = next
+    ? { title: next.label, meta: `Getting started · ${checklistDone}/${checklist.length}`, href: next.href }
+    : !isFullAccess(user)
+      ? { title: "Unlock quizzes and certificates", meta: "Ask a steward for full access", href: "/courses" }
+      : { title: "Share what you know", meta: "Create a course", href: "/create" };
   return (
-    <SidebarMenu>
-      <SidebarMenuItem>
-        <SidebarMenuButton
-          asChild
-          tooltip={`Getting started · ${checklistDone}/${checklist.length}`}
-          className="h-auto py-1.5"
-        >
-          <Link href={next.href}>
-            <Dial done={checklistDone} total={checklist.length} label="Setup progress" />
-            <span className="grid leading-tight">
-              <span className="text-foreground">
-                Getting started{" "}
-                <span className="text-xs font-normal tabular-nums text-muted-foreground">
-                  {checklistDone}/{checklist.length}
-                </span>
-              </span>
-              <span className="truncate text-xs font-normal text-muted-foreground">Next: {next.label}</span>
-            </span>
-          </Link>
-        </SidebarMenuButton>
-      </SidebarMenuItem>
+    <Link
+      href={card.href}
+      onClick={close}
+      className="group relative flex items-center gap-3 overflow-hidden rounded-xs bg-brand p-4 text-brand-foreground"
+    >
+      <span
+        aria-hidden
+        className="absolute -left-6 -top-6 size-20 rotate-12 rounded-xs bg-[hsl(var(--mint))] opacity-90"
+      />
+      <span className="relative ml-12 grid min-w-0 flex-1 gap-1">
+        <span className="text-[15px] font-semibold leading-snug">{card.title}</span>
+        <span className="truncate text-xs text-brand-foreground/70">{card.meta}</span>
+      </span>
+      <ArrowRight className="relative size-5 shrink-0 transition-transform group-hover:translate-x-0.5" />
+    </Link>
+  );
+}
+
+const railItem =
+  "h-11 rounded-lg px-4 text-base font-medium tracking-tight text-foreground hover:bg-secondary/60 data-[active=true]:bg-secondary data-[active=true]:font-medium";
+
+function CategoryNav() {
+  const pathname = usePathname();
+  const pillar = useSearchParams().get("pillar");
+  const close = useCloseOnNavigate();
+  const onCourses = pathname === "/courses";
+  const items = [
+    { href: "/dashboard", label: "For you", active: pathname === "/dashboard" },
+    { href: "/courses", label: "All courses", active: onCourses && !pillar },
+    ...Object.entries(PILLARS).map(([k, p]) => ({
+      href: `/courses?pillar=${k}`,
+      label: p.label,
+      active: onCourses && pillar === k,
+    })),
+  ];
+  return (
+    <SidebarMenu className="gap-1">
+      {items.map((it) => (
+        <SidebarMenuItem key={it.href}>
+          <SidebarMenuButton asChild isActive={it.active} className={railItem}>
+            <Link href={it.href} onClick={close}>
+              <span>{it.label}</span>
+            </Link>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      ))}
     </SidebarMenu>
   );
 }
@@ -304,10 +333,10 @@ function SearchCommand({ isAdmin }) {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Search courses and pages"
-        className="flex size-9 items-center justify-center gap-2 rounded-xs border bg-background text-sm text-muted-foreground transition-colors hover:bg-muted md:w-full md:max-w-xs md:justify-start md:px-3"
+        className="flex size-10 items-center justify-center gap-3 rounded-xs border bg-muted text-[15px] text-muted-foreground transition-colors hover:border-input hover:bg-background md:h-11 md:w-full md:max-w-2xl md:justify-start md:px-4"
       >
-        <Search className="size-4 shrink-0" />
-        <span className="hidden flex-1 text-left md:inline">Search</span>
+        <Search className="size-5 shrink-0" />
+        <span className="hidden flex-1 truncate text-left md:inline">Search courses, topics and more</span>
         <Kbd className="hidden md:inline-flex">⌘K</Kbd>
       </button>
       <CommandDialog open={open} onOpenChange={setOpen}>
@@ -361,31 +390,34 @@ function Logo({ className }) {
 }
 
 function Brand() {
-  const { toggleSidebar } = useSidebar();
   return (
-    <div className="flex items-center gap-2 px-1 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
-      <button
-        type="button"
-        onClick={toggleSidebar}
-        aria-label="Expand sidebar"
-        title="Expand sidebar (⌘B)"
-        className="group/expand hidden size-8 place-items-center rounded-xs hover:bg-sidebar-accent group-data-[collapsible=icon]:grid"
-      >
-        <Logo className="group-hover/expand:hidden" />
-        <PanelLeft className="hidden size-4 text-muted-foreground group-hover/expand:block" />
-      </button>
-      <Link href="/" className="flex min-w-0 flex-1 items-center gap-2 group-data-[collapsible=icon]:hidden">
-        <Logo />
-        <span className="truncate text-sm font-semibold tracking-tight">Africa Civic Commons</span>
-      </Link>
-      <SidebarTrigger className="size-7 text-muted-foreground group-data-[collapsible=icon]:hidden" />
-    </div>
+    <Link href="/" className="flex shrink-0 items-center gap-2">
+      <Logo className="size-8" />
+      <span className="hidden text-base font-semibold tracking-tight lg:inline">Africa Civic Commons</span>
+    </Link>
   );
 }
 
-function NavGroup({ label, children }) {
+function HeaderLink({ href, icon: Icon, children }) {
+  const active = usePathname().startsWith(href);
   return (
-    <SidebarGroup>
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "hidden h-10 items-center gap-2 rounded-xs px-3 text-[15px] font-medium transition-colors hover:bg-muted md:flex",
+        active && "text-brand",
+      )}
+    >
+      <Icon className="size-5" />
+      {children}
+    </Link>
+  );
+}
+
+function NavGroup({ label, children, className }) {
+  return (
+    <SidebarGroup className={className}>
       {label && (
         <SidebarGroupLabel className="h-7 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
           {label}
@@ -403,65 +435,74 @@ export default function AppLayout({ children }) {
   const { certs } = useLearnerSummary();
 
   return (
-    <SidebarProvider>
+    <SidebarProvider className="flex-col" style={{ "--sidebar-width": "17rem" }}>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xs focus:bg-background focus:px-3 focus:py-2 focus:ring-2 focus:ring-ring"
       >
         Skip to content
       </a>
-      <Sidebar collapsible="icon">
-        <SidebarHeader className="h-14 justify-center border-b px-3">
-          <Brand />
-        </SidebarHeader>
-        <SidebarContent className="gap-0">
-          <NavGroup>
-            <NavItems items={HOME} />
-          </NavGroup>
-          <NavGroup label="Learn">
-            <NavItems items={LEARN} counts={{ certs: certs.length }} />
-          </NavGroup>
-          <NavGroup label="Contribute">
-            <NavItems items={CONTRIBUTE} />
-          </NavGroup>
-          {isAuthenticated && <InProgress />}
-          {isAdmin && (
-            <NavGroup label="Steward">
-              <NavItems items={STEWARD} counts={{ pending }} />
-            </NavGroup>
-          )}
-        </SidebarContent>
-        {isAuthenticated && !isLoadingAuth && (
-          <SidebarFooter className="border-t p-2 empty:hidden">
-            <SetupLine />
-          </SidebarFooter>
+      <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-3 border-b bg-background px-4 md:gap-4 md:px-6">
+        <SidebarTrigger className="size-8 text-muted-foreground" />
+        <Brand />
+        <div className="flex flex-1 justify-end md:justify-start md:px-4">
+          <SearchCommand isAdmin={isAdmin} />
+        </div>
+        <nav aria-label="Primary" className="flex items-center gap-1">
+          <HeaderLink href="/certificates" icon={Award}>
+            Certificates
+          </HeaderLink>
+          <HeaderLink href="/create" icon={PenSquare}>
+            Create
+          </HeaderLink>
+        </nav>
+        {isAuthenticated && (
+          <span className="hidden truncate text-[15px] text-muted-foreground xl:inline">
+            {user?.full_name}
+          </span>
         )}
-        <SidebarRail />
-      </Sidebar>
+        <UserMenu />
+      </header>
 
-      <SidebarInset id="main" className="min-w-0 bg-background text-sm">
-        <header className="flex h-14 shrink-0 items-center justify-end gap-3 border-b px-4 md:px-6">
-          <SidebarTrigger className="mr-auto size-8 md:hidden" />
-          <div className="md:flex-1">
-            <SearchCommand isAdmin={isAdmin} />
-          </div>
-          <UserMenu />
-        </header>
-        {isLoadingAuth ? (
-          <div>
-            <div className="flex h-12 items-center border-b px-4 md:px-6">
-              <Skeleton className="h-4 w-32" />
-            </div>
+      <div className="flex flex-1">
+        <Sidebar collapsible="offcanvas" className="top-16 h-[calc(100svh-4rem)] border-r-0">
+          {isAuthenticated && !isLoadingAuth && (
+            <SidebarHeader className="px-4 pb-2 pt-5">
+              <PromoCard />
+            </SidebarHeader>
+          )}
+          <SidebarContent className="gap-0 px-2 pb-6">
+            <SidebarGroup>
+              <SidebarGroupContent>
+                <Suspense>
+                  <CategoryNav />
+                </Suspense>
+              </SidebarGroupContent>
+            </SidebarGroup>
+            <NavGroup label="You" className="md:hidden">
+              <NavItems items={[...LEARN.slice(1), ...CONTRIBUTE]} counts={{ certs: certs.length }} />
+            </NavGroup>
+            {isAuthenticated && <InProgress />}
+            {isAdmin && (
+              <NavGroup label="Steward">
+                <NavItems items={STEWARD} counts={{ pending }} />
+              </NavGroup>
+            )}
+          </SidebarContent>
+        </Sidebar>
+
+        <SidebarInset id="main" className="min-h-0 min-w-0 bg-background text-sm">
+          {isLoadingAuth ? (
             <div className="space-y-4 px-4 py-6 md:px-6">
               <Skeleton className="h-6 w-56" />
               <Skeleton className="h-24 w-full" />
               <Skeleton className="h-40 w-full" />
             </div>
-          </div>
-        ) : (
-          children
-        )}
-      </SidebarInset>
+          ) : (
+            children
+          )}
+        </SidebarInset>
+      </div>
     </SidebarProvider>
   );
 }

@@ -4,7 +4,7 @@ import { PillarTag } from "@/components/app/kit";
 import { courseImage } from "@/lib/civic";
 import { RatingSummary } from "@/components/app/Rating";
 
-export default function CourseCard({ course }) {
+export default function CourseCard({ course, badge }) {
   return (
     <Link
       href={`/courses/${course.id}`}
@@ -16,6 +16,11 @@ export default function CourseCard({ course }) {
           alt=""
           className="card-zoom size-full group-hover:brightness-[0.92]"
         />
+        {badge && (
+          <span className="absolute right-3 top-3 rounded-full bg-background px-2.5 py-0.5 text-xs font-semibold">
+            {badge}
+          </span>
+        )}
       </div>
       <div className="space-y-1">
         <div className="flex items-center justify-between gap-3">
