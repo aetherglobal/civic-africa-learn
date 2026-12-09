@@ -53,6 +53,7 @@ type LessonIn = {
   id?: string;
   title: string;
   video_url?: string;
+  audio_url?: string;
   content?: string;
   duration_minutes?: number;
 };
@@ -81,6 +82,7 @@ function parseTree(body: any): CourseTree {
           id: typeof l.id === 'string' ? l.id : undefined,
           title: str(l.title),
           video_url: str(l.video_url) || undefined,
+          audio_url: str(l.audio_url) || undefined,
           content: typeof l.content === 'string' ? l.content : undefined,
           duration_minutes: Math.max(1, Math.round(Number(l.duration_minutes) || 8)),
         })),
@@ -100,12 +102,14 @@ export class AdminCoursesController {
   async list(@SignedIn() user: User) {
     this.assertAdmin(user);
     const c = s.courses;
+    // Table-qualified by hand: Drizzle leaves columns unqualified in a single-table select,
+    // which would make `course_id = id` compare the subquery's own columns.
     return this.db
       .select({
         ...getTableColumns(c),
-        module_count: sql<number>`(select count(*)::int from ${s.modules} where ${s.modules.course_id} = ${c.id})`,
-        lesson_count: sql<number>`(select count(*)::int from ${s.lessons} where ${s.lessons.course_id} = ${c.id})`,
-        learner_count: sql<number>`(select count(*)::int from ${s.enrollments} where ${s.enrollments.course_id} = ${c.id})`,
+        module_count: sql<number>`(select count(*)::int from ${s.modules} where ${s.modules}.course_id = ${c}.id)`,
+        lesson_count: sql<number>`(select count(*)::int from ${s.lessons} where ${s.lessons}.course_id = ${c}.id)`,
+        learner_count: sql<number>`(select count(*)::int from ${s.enrollments} where ${s.enrollments}.course_id = ${c}.id)`,
       })
       .from(c)
       .orderBy(desc(c.updated_date))
@@ -208,6 +212,7 @@ export class AdminCoursesController {
         const lData = {
           title: l.title,
           video_url: l.video_url ?? null,
+          audio_url: l.audio_url ?? null,
           content: l.content ?? null,
           duration_minutes: l.duration_minutes ?? 8,
           module_id: moduleId!,

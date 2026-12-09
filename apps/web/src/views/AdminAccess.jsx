@@ -5,13 +5,12 @@ import { api } from "@/api/client";
 import { useAuth } from "@/lib/AuthContext";
 import { AdminsOnly } from "@/views/StewardReview";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Page, PageTitle } from "@/components/app/kit";
+import { Page, PageTitle, SearchField, Toolbar } from "@/components/app/kit";
 import { initials } from "@/components/app/AppLayout";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Loader2, Search } from "@/components/icons";
+import { Loader2 } from "@/components/icons";
 import { toast } from "sonner";
 
 export default function AdminAccess() {
@@ -54,26 +53,31 @@ export default function AdminAccess() {
     }
   };
 
+  const setRole = async (u, role) => {
+    const name = u.full_name || u.email;
+    const ask =
+      role === "admin"
+        ? `Make ${name} a steward? They will be able to publish courses, read applications and change anyone's access.`
+        : `Remove steward rights from ${name}?`;
+    if (!window.confirm(ask)) return;
+    setBusy(u.id);
+    try {
+      await api.users.setRole(u.id, role);
+      toast.success(role === "admin" ? `${name} is now a steward` : `${name} is no longer a steward`);
+      qc.invalidateQueries({ queryKey: ["adminUsers"] });
+    } catch (e) {
+      toast.error(e.message || "Could not change role");
+    } finally {
+      setBusy(null);
+    }
+  };
+
   return (
-    <Page
-      crumbs={crumbs}
-      actions={
-        <div className="relative w-44 sm:w-64">
-          <Search className="pointer-events-none absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Name, email or country"
-            className="h-7 pl-7 text-sm md:text-sm"
-            aria-label="Search learners"
-          />
-        </div>
-      }
-    >
-      <div className="space-y-6">
+    <Page crumbs={crumbs}>
+      <div className="space-y-8">
         <PageTitle
           title="Access control"
-          description="New learners get basic access to every lesson. Full access unlocks quizzes, certificates and country-specific courses."
+          description="Every learner can take general courses, their quizzes and earn certificates. Full access also unlocks country-specific courses and uploads. Stewards review courses and manage access."
           meta={
             !isLoading && (
               <span className="tabular-nums">
@@ -83,6 +87,15 @@ export default function AdminAccess() {
           }
         />
 
+        <Toolbar className="sm:justify-end">
+          <SearchField
+            value={q}
+            onChange={setQ}
+            placeholder="Name, email or country"
+            label="Search learners"
+          />
+        </Toolbar>
+
         <div className="overflow-hidden rounded-xs border">
           <Table>
             <TableHeader>
@@ -90,8 +103,8 @@ export default function AdminAccess() {
                 <TableHead>Learner</TableHead>
                 <TableHead className="hidden sm:table-cell">Country</TableHead>
                 <TableHead>Access</TableHead>
-                <TableHead className="text-right">
-                  <span className="sr-only">Action</span>
+                <TableHead className="hidden text-right sm:table-cell">
+                  <span className="sr-only">Actions</span>
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -100,7 +113,7 @@ export default function AdminAccess() {
                 [0, 1, 2].map((i) => (
                   <TableRow key={i}>
                     <TableCell colSpan={4}>
-                      <Skeleton className="h-6 w-full" />
+                      <Skeleton className="h-8 w-full" />
                     </TableCell>
                   </TableRow>
                 ))
@@ -113,19 +126,49 @@ export default function AdminAccess() {
               ) : (
                 shown.map((u) => {
                   const full = u.role === "admin" || u.access_level === "full";
+                  // Rendered in its own column from sm up, and under the learner's name on phones.
+                  const actions = (
+                    <>
+                      {u.role !== "admin" && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setAccess(u, full ? "basic" : "full")}
+                          disabled={busy === u.id}
+                        >
+                          {full ? "Set to basic" : "Grant full access"}
+                        </Button>
+                      )}
+                      {u.id !== user.id && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setRole(u, u.role === "admin" ? "user" : "admin")}
+                          disabled={busy === u.id}
+                        >
+                          {u.role === "admin" ? "Remove steward" : "Make steward"}
+                        </Button>
+                      )}
+                    </>
+                  );
                   return (
                     <TableRow key={u.id}>
-                      <TableCell className="max-w-[18rem]">
-                        <div className="flex items-center gap-2.5">
-                          <Avatar className="size-7">
+                      <TableCell className="max-w-72">
+                        <div className="flex items-center gap-3">
+                          <Avatar className="size-8">
                             <AvatarFallback className="bg-secondary text-xs font-medium text-brand">
                               {initials(u.full_name || u.email)}
                             </AvatarFallback>
                           </Avatar>
                           <div className="min-w-0 leading-tight">
                             <p className="truncate text-sm font-medium">{u.full_name || u.email}</p>
-                            <p className="truncate text-xs text-muted-foreground">{u.email}</p>
+                            <p className="truncate text-xs text-muted-foreground">
+                              {u.full_name ? u.email : "No profile yet"}
+                            </p>
                           </div>
+                        </div>
+                        <div className="mt-3 flex flex-wrap gap-2 pl-11 empty:hidden sm:hidden">
+                          {actions}
                         </div>
                       </TableCell>
                       <TableCell className="hidden text-sm text-muted-foreground sm:table-cell">
@@ -145,18 +188,11 @@ export default function AdminAccess() {
                           {u.role === "admin" ? "Steward" : full ? "Full" : "Basic"}
                         </span>
                       </TableCell>
-                      <TableCell className="text-right">
-                        {u.role !== "admin" && (
-                          <Button
-                            size="sm"
-                            variant={full ? "ghost" : "outline"}
-                            onClick={() => setAccess(u, full ? "basic" : "full")}
-                            disabled={busy === u.id}
-                          >
-                            {busy === u.id && <Loader2 className="animate-spin" />}{" "}
-                            {full ? "Set to basic" : "Grant full access"}
-                          </Button>
-                        )}
+                      <TableCell className="hidden text-right sm:table-cell">
+                        <div className="flex flex-wrap items-center justify-end gap-2">
+                          {busy === u.id && <Loader2 className="size-4 animate-spin text-muted-foreground" />}
+                          {actions}
+                        </div>
                       </TableCell>
                     </TableRow>
                   );

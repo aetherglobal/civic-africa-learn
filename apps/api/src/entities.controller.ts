@@ -29,6 +29,7 @@ type Rule = {
 
 const own = (t: any, user: User | null) => eq(t.created_by_id, user?.id ?? '__none__');
 const ownOrAdmin = (t: any) => (user: User | null) => (isAdmin(user) ? undefined : own(t, user));
+const adminOnly = (user: User | null) => (isAdmin(user) ? undefined : sql`false`);
 const fullAccess = (user: User | null) => isAdmin(user) || user?.access_level === 'full';
 
 export const courseRead = (user: User | null) => {
@@ -83,11 +84,8 @@ const RULES: Record<string, Rule> = {
   CourseRating: { table: s.courseRatings, read: inVisibleCourse(s.courseRatings), write: 'none' },
   Enrollment: { table: s.enrollments, read: ownOrAdmin(s.enrollments), write: 'none' },
   Certificate: { table: s.certificates, read: ownOrAdmin(s.certificates), write: 'none' },
-  ContactMessage: {
-    table: s.contactMessages,
-    read: (user) => (isAdmin(user) ? undefined : sql`false`),
-    write: 'none',
-  },
+  ContactMessage: { table: s.contactMessages, read: adminOnly, write: 'none' },
+  FellowshipApplication: { table: s.fellowshipApplications, read: adminOnly, write: 'none' },
 };
 
 const SYSTEM = new Set([

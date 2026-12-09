@@ -69,7 +69,7 @@ function Wordmark() {
         height={1080}
         className="size-6 rounded-xs object-contain"
       />
-      <span className="text-sm font-semibold tracking-tight">Africa Civic Commons</span>
+      <span className="text-sm font-semibold">Africa Civic Commons</span>
     </span>
   );
 }
@@ -109,18 +109,20 @@ export function AuthShell({ title, description, aside, children, footer, journey
       </header>
       <main
         id="main"
-        className="animate-rise mx-auto flex w-full flex-1 flex-col px-6 pb-16 pt-12 sm:w-[340px] sm:px-0 sm:pt-[max(3rem,12svh)]"
+        className="animate-rise mx-auto flex w-full flex-1 flex-col px-6 pb-12 pt-8 sm:w-[340px] sm:px-0 sm:pt-[max(3rem,12svh)]"
       >
         {typeof journey === "number" && (
           <p className="mb-2 text-sm text-muted-foreground" aria-label="Sign-up progress">
             Step {journey + 1} of {JOURNEY.length} · {JOURNEY[journey]}
           </p>
         )}
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="type-title">{title}</h1>
         {description && (
-          <p className="mt-2 text-sm text-muted-foreground [overflow-wrap:anywhere]">{description}</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
+            {description}
+          </p>
         )}
-        <div className="mt-6 flex flex-col gap-4">{children}</div>
+        <div className="mt-6 flex flex-col gap-5">{children}</div>
       </main>
       {footer !== "" && (
         <footer className="px-6 pb-6 text-center text-xs text-muted-foreground">
@@ -132,7 +134,7 @@ export function AuthShell({ title, description, aside, children, footer, journey
 }
 
 export function AuthLinks({ children }) {
-  return <div className="mt-2 flex flex-col items-start gap-3 text-sm text-muted-foreground">{children}</div>;
+  return <div className="flex flex-col items-start gap-3 text-sm text-muted-foreground">{children}</div>;
 }
 
 export function GoogleButton({ onClick, disabled, children = "Continue with Google" }) {
@@ -185,7 +187,7 @@ export function PasswordInput(props) {
   );
 }
 
-const SLOT = "h-12 w-10 text-lg font-medium tabular-nums";
+const SLOT = "h-10 w-10 text-base font-medium tabular-nums";
 
 export function CodeInput({ value, onChange, onComplete, invalid }) {
   return (
@@ -200,7 +202,7 @@ export function CodeInput({ value, onChange, onComplete, invalid }) {
         autoComplete="one-time-code"
         aria-label="6-digit code"
         aria-invalid={invalid || undefined}
-        containerClassName="gap-4"
+        containerClassName="gap-3"
       >
         {[0, 3].map((start) => (
           <InputOTPGroup key={start}>
@@ -217,10 +219,7 @@ export function CodeInput({ value, onChange, onComplete, invalid }) {
 export function FormError({ children, className }) {
   if (!children) return null;
   return (
-    <div
-      role="alert"
-      className={cn("text-sm font-light text-destructive motion-safe:animate-fade-up", className)}
-    >
+    <div role="alert" className={cn("text-sm text-destructive motion-safe:animate-fade-up", className)}>
       {children}
     </div>
   );

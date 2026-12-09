@@ -10,9 +10,17 @@ import { courseImage } from "@/lib/civic";
 import { cn, timeAgo } from "@/lib/utils";
 import { AdminsOnly } from "@/views/StewardReview";
 import { RatingSummary } from "@/components/app/Rating";
-import { EmptyState, Page, PageTitle, PillarTag, Stats } from "@/components/app/kit";
+import {
+  EmptyState,
+  FilterChip,
+  Page,
+  PageTitle,
+  PillarTag,
+  SearchField,
+  Stats,
+  Toolbar,
+} from "@/components/app/kit";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
@@ -30,7 +38,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Eye, Loader2, MoreHorizontal, PenSquare, Plus, Search, Trash2 } from "@/components/icons";
+import { Eye, Loader2, MoreHorizontal, PenSquare, Plus, Trash2, Users } from "@/components/icons";
 
 export const COURSE_STATUS = {
   published: { label: "Published", dot: "bg-brand" },
@@ -154,7 +162,7 @@ export default function AdminCourses() {
         </Button>
       }
     >
-      <div className="space-y-6">
+      <div className="space-y-8">
         <PageTitle
           title="Courses"
           description="Create, edit and retire every course in the catalogue. Changes to published courses go live as soon as you save."
@@ -169,40 +177,23 @@ export default function AdminCourses() {
           ]}
         />
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div role="tablist" aria-label="Filter by status" className="flex flex-wrap gap-1">
-            {FILTERS.map(([k, label]) => {
-              const n = k === "all" ? courses.length : count(k);
-              return (
-                <button
-                  key={k}
-                  role="tab"
-                  aria-selected={filter === k}
-                  onClick={() => setFilter(k)}
-                  className={cn(
-                    "inline-flex h-8 items-center gap-1.5 rounded-xs border px-3 text-sm transition-colors",
-                    filter === k
-                      ? "border-foreground bg-foreground text-background"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                  )}
-                >
-                  {label}
-                  <span className="tabular-nums opacity-60">{n}</span>
-                </button>
-              );
-            })}
+        <Toolbar>
+          <div role="tablist" aria-label="Filter by status" className="flex flex-wrap gap-2">
+            {FILTERS.map(([k, label]) => (
+              <FilterChip
+                key={k}
+                role="tab"
+                aria-selected={filter === k}
+                on={filter === k}
+                count={k === "all" ? courses.length : count(k)}
+                onClick={() => setFilter(k)}
+              >
+                {label}
+              </FilterChip>
+            ))}
           </div>
-          <div className="relative sm:w-64">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Title, code or author"
-              className="pl-8"
-              aria-label="Search courses"
-            />
-          </div>
-        </div>
+          <SearchField value={q} onChange={setQ} placeholder="Title, code or author" label="Search courses" />
+        </Toolbar>
 
         {!isLoading && courses.length === 0 ? (
           <EmptyState
@@ -301,7 +292,7 @@ export default function AdminCourses() {
                       <TableCell onClick={(e) => e.stopPropagation()}>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" aria-label={`Actions for ${c.title}`}>
+                            <Button variant="ghost" size="icon-sm" aria-label={`Actions for ${c.title}`}>
                               <MoreHorizontal className="size-4" />
                             </Button>
                           </DropdownMenuTrigger>
@@ -314,6 +305,11 @@ export default function AdminCourses() {
                             <DropdownMenuItem asChild>
                               <Link href={`/steward/preview/${c.id}`}>
                                 <Eye /> Preview
+                              </Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem asChild>
+                              <Link href={`/courses/${c.id}/learners`}>
+                                <Users /> Learners
                               </Link>
                             </DropdownMenuItem>
                             {c.status === "published" ? (

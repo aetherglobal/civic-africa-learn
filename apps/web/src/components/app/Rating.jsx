@@ -5,8 +5,10 @@ import { toast } from "sonner";
 import { api } from "@/api/client";
 import { cn, timeAgo } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Loader2 } from "@/components/icons";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const STAR = "M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z";
 
@@ -38,7 +40,7 @@ function Stars({ value = 0, className, starClassName = "size-3.5" }) {
 /** "4.8 ★★★★★ (124)", or "New" before anyone has rated. */
 export function RatingSummary({ course, className, starClassName, showCount = true }) {
   const avg = averageRating(course);
-  if (!course?.rating_count) return <span className={cn("text-sm", className)}>New</span>;
+  if (!course?.rating_count) return <Badge variant="brand">New</Badge>;
   return (
     <span
       className={cn("inline-flex items-center gap-1.5 text-sm tabular-nums", className)}
@@ -93,7 +95,15 @@ export function RateCourse({ courseId }) {
   const [busy, setBusy] = useState(false);
   const form = draft ?? { rating: mine?.rating || 0, review: mine?.review || "" };
 
-  if (isLoading) return null;
+  if (isLoading)
+    return (
+      <div className="space-y-3" aria-busy="true">
+        <Skeleton className="h-4 w-28" />
+        <Skeleton className="h-6 w-36" />
+        <Skeleton className="h-20 w-full" />
+        <Skeleton className="h-8 w-32" />
+      </div>
+    );
   const submit = async () => {
     if (!form.rating) return toast.error("Pick a star rating first.");
     setBusy(true);

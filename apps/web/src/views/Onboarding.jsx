@@ -10,6 +10,7 @@ import CertificateView from "@/components/certificates/CertificateView";
 import { FormError, LogoMark } from "@/components/auth/AuthShell";
 import { Flag } from "@/components/Flag";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -36,7 +37,7 @@ function resumeStep(user) {
 }
 
 const TILE =
-  "flex min-h-14 w-full items-center gap-3.5 rounded-xs px-4 py-3 text-left text-[0.9375rem] transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
+  "flex min-h-14 w-full items-center gap-3 rounded-xs px-4 py-3 text-left text-sm leading-snug transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
 
 // Filled rows with a check box on the left, after MasterClass's goals step. Radix gives the group
 // one tab stop and arrow-key selection (WAI-ARIA radio pattern).
@@ -50,7 +51,7 @@ function Tile({ value, on, onClick, children }) {
       <span
         aria-hidden
         className={cn(
-          "grid size-5 shrink-0 place-items-center rounded-xs border-[1.5px] transition-colors",
+          "grid size-5 shrink-0 place-items-center rounded-xs border-2 transition-colors",
           on
             ? "border-primary bg-primary text-primary-foreground"
             : "border-muted-foreground/50 bg-background",
@@ -58,23 +59,23 @@ function Tile({ value, on, onClick, children }) {
       >
         {on && <Check className="size-3.5" strokeWidth={3} />}
       </span>
-      {children}
+      <span className="flex min-w-0 flex-1 items-center gap-3">{children}</span>
     </RadioGroup.Item>
   );
 }
 
 function Question({ children }) {
-  return <h1 className="text-2xl font-semibold tracking-tight">{children}</h1>;
+  return <h1 className="type-title">{children}</h1>;
 }
 
 // The guide: our logo mark with a short tip under the options, explaining why we ask.
 function GuideTip({ children }) {
   return (
-    <div className="mt-6 flex items-center gap-3">
+    <div className="mt-4 flex items-center gap-3">
       <LogoMark className="size-10 shrink-0" />
       <p
         aria-live="polite"
-        className="relative rounded-xl border bg-card px-3.5 py-2.5 text-sm text-muted-foreground before:absolute before:-left-[6px] before:top-1/2 before:size-2.5 before:-translate-y-1/2 before:rotate-45 before:border-b before:border-l before:bg-card"
+        className="relative rounded-xs border bg-card px-4 py-3 text-sm text-muted-foreground before:absolute before:-left-1.5 before:top-1/2 before:size-2.5 before:-translate-y-1/2 before:rotate-45 before:border-b before:border-l before:bg-card"
       >
         {children}
       </p>
@@ -86,8 +87,17 @@ export default function Onboarding() {
   const { user, isLoadingAuth } = useAuth();
   if (isLoadingAuth) {
     return (
-      <div className="grid min-h-svh place-items-center">
-        <Loader2 className="size-5 animate-spin text-muted-foreground" />
+      <div className="flex min-h-svh flex-col" aria-busy="true" aria-label="Loading">
+        <div className="mx-auto flex w-full max-w-xl items-center gap-4 px-4 pt-6 sm:px-6">
+          <Skeleton className="size-4" />
+          <Skeleton className="h-2 flex-1 rounded-full" />
+        </div>
+        <div className="mx-auto w-full max-w-xl space-y-2 px-4 pt-8 sm:px-6">
+          <Skeleton className="mb-6 h-8 w-3/4" />
+          {[0, 1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-14 w-full" />
+          ))}
+        </div>
       </div>
     );
   }
@@ -157,14 +167,14 @@ function OnboardingForm({ user }) {
 
   return (
     <div className="flex min-h-svh flex-col text-sm">
-      <header className="mx-auto flex w-full max-w-xl items-center gap-4 px-6 pt-6">
+      <header className="mx-auto flex w-full max-w-xl items-center gap-4 px-4 pt-6 sm:px-6">
         <AlertDialog>
           <AlertDialogTrigger
             disabled={saving}
             aria-label="Exit and log out"
             className="-m-2 rounded-xs p-2 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
-            <X className="size-5" />
+            <X className="size-4" />
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
@@ -196,8 +206,8 @@ function OnboardingForm({ user }) {
         </div>
       </header>
 
-      <form onSubmit={next} className="mx-auto flex w-full max-w-xl flex-1 flex-col px-6 pb-8 pt-10">
-        <div key={key} className="animate-rise flex-1">
+      <form onSubmit={next} className="mx-auto flex w-full max-w-xl flex-col px-4 pb-8 pt-8 sm:px-6">
+        <div key={key} className="animate-rise">
           {key === "country" && (
             <>
               <Question>Where are you learning from?</Question>
@@ -209,7 +219,7 @@ function OnboardingForm({ user }) {
               >
                 {COUNTRIES.map((c) => (
                   <Tile key={c} value={c} on={country === c}>
-                    <Flag country={c} />
+                    <Flag country={c} className="shrink-0" />
                     {c}
                   </Tile>
                 ))}
@@ -267,7 +277,7 @@ function OnboardingForm({ user }) {
           {key === "name" && (
             <>
               <Question>What name should your certificates show?</Question>
-              <div className="mt-6 space-y-1.5">
+              <div className="mt-6 space-y-2">
                 <Label htmlFor="name">Full name</Label>
                 <Input
                   id="name"
@@ -301,12 +311,12 @@ function OnboardingForm({ user }) {
           )}
         </div>
 
-        <div className="mt-10 flex flex-col gap-2">
+        <div className="mt-8 flex flex-col gap-2">
           {key === "topic" && (
             <Button
               type="button"
               variant="ghost"
-              className="mx-auto mb-1 rounded-xs text-muted-foreground"
+              className="mx-auto rounded-xs text-muted-foreground"
               onClick={() => {
                 setPillar("");
                 api.updateMe({ pillar: null }).catch(() => {});
@@ -321,16 +331,16 @@ function OnboardingForm({ user }) {
               <Button
                 type="button"
                 variant="outline"
-                size="lg"
+                size="icon"
                 onClick={() => setStep(step - 1)}
                 disabled={saving}
                 aria-label="Back"
-                className="w-11 shrink-0 rounded-xs px-0"
+                className="shrink-0 rounded-xs"
               >
-                <ChevronLeft className="size-5" />
+                <ChevronLeft />
               </Button>
             )}
-            <Button type="submit" size="lg" disabled={!ready || saving} className="flex-1 rounded-xs">
+            <Button type="submit" disabled={!ready || saving} className="flex-1 rounded-xs">
               {saving && <Loader2 className="animate-spin" />}
               {saving ? "Saving…" : cta}
               {!saving && key === "done" && <ArrowRight />}
@@ -351,7 +361,7 @@ function CertificatePreview({ name }) {
   const box = useRef(null);
   const size = useSize(box);
   return (
-    <div aria-hidden className="mt-5 overflow-hidden rounded-xs ring-1 ring-foreground/10">
+    <div aria-hidden className="mt-4 overflow-hidden rounded-xs ring-1 ring-foreground/10">
       <div ref={box} className="relative w-full" style={{ aspectRatio: "1000 / 707" }}>
         {size && (
           <div

@@ -34,15 +34,24 @@ const entity = (name) => {
 
 export const api = {
   entities: Object.fromEntries(
-    ["Course", "Module", "Lesson", "Quiz", "QuizAttempt", "Enrollment", "Certificate", "CourseRating"].map(
-      (n) => [n, entity(n)],
-    ),
+    [
+      "Course",
+      "Module",
+      "Lesson",
+      "Quiz",
+      "QuizAttempt",
+      "Enrollment",
+      "Certificate",
+      "CourseRating",
+      "FellowshipApplication",
+    ].map((n) => [n, entity(n)]),
   ),
   me: () => request("/api/me"),
   updateMe: (data) => request("/api/me", { method: "PATCH", body: data }),
   users: {
     list: () => request("/api/users"),
     setAccess: (id, access_level) => request(`/api/users/${id}`, { method: "PATCH", body: { access_level } }),
+    setRole: (id, role) => request(`/api/users/${id}`, { method: "PATCH", body: { role } }),
   },
   adminCourses: {
     list: () => request("/api/admin/courses"),
@@ -59,6 +68,33 @@ export const api = {
   startQuiz: (courseId) => request(`/api/courses/${courseId}/quiz/attempts`, { method: "POST" }),
   submitQuiz: (attemptId, answers) =>
     request(`/api/quiz-attempts/${attemptId}/submit`, { method: "POST", body: { answers } }),
+  discussion: {
+    list: (courseId) => request(`/api/courses/${courseId}/discussion`),
+    post: (courseId, body, parent_id) =>
+      request(`/api/courses/${courseId}/discussion`, { method: "POST", body: { body, parent_id } }),
+    report: (postId, reason) =>
+      request(`/api/discussion/posts/${postId}/report`, { method: "POST", body: { reason } }),
+    setHidden: (postId, hidden) =>
+      request(`/api/discussion/posts/${postId}`, { method: "PATCH", body: { hidden } }),
+    edit: (postId, body) => request(`/api/discussion/posts/${postId}`, { method: "PATCH", body: { body } }),
+    remove: (postId) => request(`/api/discussion/posts/${postId}`, { method: "DELETE" }),
+    openReports: () => request("/api/moderation/reports"),
+  },
+  learners: {
+    list: (courseId) => request(`/api/courses/${courseId}/learners`),
+    add: (courseId, email) =>
+      request(`/api/courses/${courseId}/learners`, { method: "POST", body: { email } }),
+    setBlocked: (courseId, enrollmentId, discussion_blocked) =>
+      request(`/api/courses/${courseId}/learners/${enrollmentId}`, {
+        method: "PATCH",
+        body: { discussion_blocked },
+      }),
+    remove: (courseId, enrollmentId) =>
+      request(`/api/courses/${courseId}/learners/${enrollmentId}`, { method: "DELETE" }),
+  },
+  applyForFellowship: (data) => request("/api/fellowship/applications", { method: "POST", body: data }),
+  setFellowshipStatus: (id, status) =>
+    request(`/api/fellowship/applications/${id}`, { method: "PATCH", body: { status } }),
   sendContact: (data) => request("/api/contact", { method: "POST", body: data }),
   verifyCertificate: (code) => request(`/api/certificates/verify/${encodeURIComponent(code)}`),
   upload: (file) => {

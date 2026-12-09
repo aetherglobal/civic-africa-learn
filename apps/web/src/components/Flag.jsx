@@ -27,6 +27,31 @@ const FLAGS = {
       <polygon points={star(15, 10, 3.2)} fill="#000" />
     </>
   ),
+  "Democratic Republic of the Congo": (
+    <>
+      <rect width="30" height="20" fill="#007FFF" />
+      <polygon points="0,16 24,0 30,0 30,4 6,20 0,20" fill="#F7D618" />
+      <polygon points="0,17.6 26.4,0 30,0 30,2.4 3.6,20 0,20" fill="#CE1021" />
+      <polygon points={star(5.5, 5, 3.4)} fill="#F7D618" />
+    </>
+  ),
+  Zambia: (
+    <>
+      <rect width="30" height="20" fill="#198A00" />
+      <rect x="18" y="7" width="4" height="13" fill="#DE2010" />
+      <rect x="22" y="7" width="4" height="13" fill="#000" />
+      <rect x="26" y="7" width="4" height="13" fill="#EF7D00" />
+      <ellipse cx="24" cy="3.6" rx="3.6" ry="1.4" fill="#EF7D00" />
+    </>
+  ),
+  Zimbabwe: (
+    <>
+      {hStripes("#006400", "#FFD200", "#D40000", "#000", "#D40000", "#FFD200", "#006400")}
+      <polygon points="0,0 12,10 0,20" fill="#000" />
+      <polygon points="0,1.2 10.6,10 0,18.8" fill="#FFFFFF" />
+      <polygon points={star(4.2, 10, 2.4)} fill="#D40000" />
+    </>
+  ),
   Nigeria: vStripes("#008751", "#FFFFFF", "#008751"),
   Kenya: (
     <>
@@ -115,10 +140,7 @@ export function Flag({ country, className }) {
     <svg
       viewBox="0 0 30 20"
       aria-hidden
-      className={cn(
-        "h-3 w-[18px] shrink-0 overflow-hidden rounded-[2px] ring-1 ring-foreground/10",
-        className,
-      )}
+      className={cn("h-3 w-[18px] shrink-0 overflow-hidden rounded-xs ring-1 ring-foreground/10", className)}
     >
       {art}
     </svg>

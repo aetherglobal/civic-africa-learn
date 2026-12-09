@@ -46,15 +46,13 @@ function Hero({ enrollment, course, firstName, stats }) {
   const cta = !enrollment ? "Start this course" : lesson ? "Resume lesson" : "Take the final quiz";
 
   return (
-    <section className="grid items-center gap-8 px-4 pb-10 pt-8 md:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-12">
-      <div className="min-w-0 space-y-5 border-t pt-8 lg:pt-10">
+    <section className="grid items-center gap-8 px-4 pb-8 pt-6 md:px-6 md:pt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-12">
+      <div className="min-w-0 space-y-4">
         <p className="text-sm text-muted-foreground" suppressHydrationWarning>
           {greeting()}, {firstName}
         </p>
-        <h1 className="font-display text-4xl font-semibold leading-[1.05] tracking-tight md:text-5xl">
-          {course.title}
-        </h1>
-        <p className="line-clamp-3 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
+        <h1 className="type-display">{course.title}</h1>
+        <p className="line-clamp-3 max-w-xl text-base leading-relaxed text-muted-foreground">
           {enrollment && lesson ? (
             <>
               Up next: <span className="font-medium text-foreground">{lesson.title}</span>
@@ -81,7 +79,7 @@ function Hero({ enrollment, course, firstName, stats }) {
             {stats.map(([label, value]) => (
               <div key={label}>
                 <dt className="text-muted-foreground">{label}</dt>
-                <dd className="text-lg font-semibold tabular-nums">{value}</dd>
+                <dd className="type-heading tabular-nums">{value}</dd>
               </div>
             ))}
           </dl>
@@ -138,7 +136,7 @@ function ContinueCard({ enrollment, course }) {
         />
       </div>
       <div className="space-y-1">
-        <h3 className="text-lg font-semibold leading-snug underline-offset-[3px] group-hover:underline">
+        <h3 className="type-subhead leading-snug underline-offset-[3px] group-hover:underline">
           {course.title}
         </h3>
         <p className="line-clamp-1 text-sm text-muted-foreground">{pillarOf(course.pillar).label}</p>
@@ -152,11 +150,11 @@ function Row({ title, action, children }) {
   const ref = useRef(null);
   const page = (dir) => ref.current?.scrollBy({ left: dir * ref.current.clientWidth, behavior: "smooth" });
   const arrow =
-    "grid size-9 place-items-center rounded-full border bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
+    "grid size-8 place-items-center rounded-full border bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
   return (
-    <section className="space-y-4 px-4 py-6 md:px-8">
+    <section className="space-y-4 px-4 py-6 md:px-6">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
+        <h2 className="type-heading">{title}</h2>
         <div className="flex items-center gap-2">
           {action}
           <button
@@ -179,10 +177,10 @@ function Row({ title, action, children }) {
       </div>
       <ul
         ref={ref}
-        className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-5 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:-mx-8 md:scroll-px-8 md:px-8"
+        className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-6 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:-mx-6 md:scroll-px-6 md:px-6"
       >
         {React.Children.map(children, (child) => (
-          <li className="w-[78%] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] xl:w-[calc((100%-3.75rem)/4)]">
+          <li className="w-[78%] shrink-0 snap-start sm:w-[calc((100%-1.5rem)/2)] xl:w-[calc((100%-4.5rem)/4)]">
             {child}
           </li>
         ))}
@@ -213,19 +211,33 @@ export default function Dashboard() {
 
   if (s.isLoading) {
     return (
-      <div className="grid gap-8 px-4 py-8 md:px-8 lg:grid-cols-2">
-        <div className="space-y-4 pt-10">
-          <Skeleton className="h-4 w-40" />
-          <Skeleton className="h-12 w-4/5" />
-          <Skeleton className="h-16 w-full" />
+      <div className="pb-8">
+        <div className="grid items-center gap-8 px-4 pb-8 pt-6 md:px-6 md:pt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-12">
+          <div className="space-y-4">
+            <Skeleton className="h-5 w-40" />
+            <Skeleton className="h-10 w-4/5 md:h-12" />
+            <Skeleton className="h-16 w-full max-w-xl" />
+            <Skeleton className="h-11 w-44" />
+          </div>
+          <Skeleton className="aspect-video w-full rounded-xs" />
         </div>
-        <Skeleton className="aspect-video w-full rounded-xs" />
+        <div className="space-y-4 px-4 py-6 md:px-6">
+          <Skeleton className="h-7 w-48" />
+          <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className={i > 0 ? "hidden space-y-3 sm:block" : "space-y-3"}>
+                <Skeleton className="aspect-video w-full rounded-xs" />
+                <Skeleton className="h-5 w-2/3" />
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="pb-10">
+    <div className="pb-8">
       {featured ? (
         <Hero
           enrollment={s.next}
@@ -237,8 +249,8 @@ export default function Dashboard() {
           ]}
         />
       ) : (
-        <section className="px-4 py-10 md:px-8">
-          <h1 className="font-display text-4xl font-semibold tracking-tight">
+        <section className="px-4 py-8 md:px-6">
+          <h1 className="type-display">
             {greeting()}, {firstName}
           </h1>
           <p className="mt-2 text-muted-foreground">New courses are on the way. Check back soon.</p>
@@ -257,7 +269,10 @@ export default function Dashboard() {
         <Row
           title="New on Civic Commons"
           action={
-            <Link href="/courses" className="mr-2 hidden text-sm text-brand hover:underline sm:inline">
+            <Link
+              href="/courses"
+              className="mr-2 hidden text-sm font-medium text-brand hover:underline sm:inline"
+            >
               All courses
             </Link>
           }

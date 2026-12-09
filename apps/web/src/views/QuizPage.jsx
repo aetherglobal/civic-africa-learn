@@ -1,12 +1,11 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { api } from "@/api/client";
 import { useAuth } from "@/lib/AuthContext";
-import { isFullAccess } from "@/lib/civic";
 import { Button } from "@/components/ui/button";
 import { Meter, Notice, Page } from "@/components/app/kit";
 import { cn } from "@/lib/utils";
@@ -23,6 +22,10 @@ export default function QuizPage() {
   const qc = useQueryClient();
   const [answers, setAnswers] = useState({});
   const [result, setResult] = useState(null);
+  // Show the score from the top; the answers list is long and the submit button sat at the bottom.
+  useEffect(() => {
+    if (result) window.scrollTo({ top: 0 });
+  }, [result]);
   const [busy, setBusy] = useState(false);
   const [seed, setSeed] = useState(0);
 
@@ -40,7 +43,7 @@ export default function QuizPage() {
   });
 
   const done = enrollment?.completed_lesson_ids?.length || 0;
-  const ready = isFullAccess(user) && !!enrollment && done >= lessons.length;
+  const ready = !!enrollment && done >= lessons.length;
   const {
     data: attempt,
     isLoading: attemptLoading,
@@ -73,17 +76,6 @@ export default function QuizPage() {
           <Skeleton className="h-7 w-1/2" />
           <Skeleton className="h-40 w-full" />
         </div>
-      </Page>
-    );
-  }
-
-  if (!isFullAccess(user)) {
-    return (
-      <Page crumbs={crumbs} width="narrow">
-        <Notice title="Full access needed" action={back}>
-          Quizzes and certificates come with full access. Ask a steward to upgrade your account to take the
-          final quiz.
-        </Notice>
       </Page>
     );
   }
@@ -152,13 +144,13 @@ export default function QuizPage() {
   if (result) {
     return (
       <Page crumbs={crumbs} width="narrow">
-        <div className="space-y-10">
+        <div className="space-y-8">
           <section className="animate-rise space-y-4">
             <p className={cn("text-xs tabular-nums", result.passed ? "text-brand" : "text-muted-foreground")}>
               {result.passed ? "Passed" : "Not passed"} · pass mark {passMark}%
             </p>
             <div className="flex items-end gap-4">
-              <span className="text-[56px] font-medium tabular-nums leading-none tracking-tight">
+              <span className="text-5xl font-semibold tabular-nums leading-none tracking-tight">
                 {result.score}%
               </span>
               <span className="pb-1.5 text-sm text-muted-foreground">
@@ -166,7 +158,7 @@ export default function QuizPage() {
               </span>
             </div>
             <Meter total={result.total} done={result.correct} className="max-w-sm" label="Correct answers" />
-            <h1 className="text-2xl font-semibold tracking-tight">
+            <h1 className="type-title">
               {result.passed
                 ? "You passed. Your certificate is ready."
                 : "Not quite yet. Review the lessons, then try again in 10 minutes."}
@@ -176,23 +168,23 @@ export default function QuizPage() {
             </p>
             <div className="flex flex-wrap gap-2 pt-1">
               {result.passed ? (
-                <Button size="lg" onClick={() => router.push(`/certificates/${result.certificate_id}`)}>
+                <Button onClick={() => router.push(`/certificates/${result.certificate_id}`)}>
                   <Award /> View my certificate
                 </Button>
               ) : (
                 <>
-                  <Button size="lg" onClick={retake}>
+                  <Button onClick={retake}>
                     <RotateCcw /> Retake quiz
                   </Button>
-                  <Button asChild size="lg" variant="outline">
+                  <Button asChild variant="outline">
                     <Link href={`/courses/${id}`}>Review lessons</Link>
                   </Button>
                 </>
               )}
             </div>
           </section>
-          <section className="space-y-2">
-            <h2 className="text-lg font-medium">Your answers</h2>
+          <section className="space-y-4">
+            <h2 className="type-heading">Your answers</h2>
             <ol className="divide-y border-t">
               {result.breakdown.map((b, i) => (
                 <li key={i} className="flex gap-3 py-4">
@@ -244,16 +236,16 @@ export default function QuizPage() {
     <Page crumbs={crumbs} width="narrow" bodyClassName="pb-0 md:pb-0">
       <div className="space-y-8">
         <header className="animate-rise space-y-1">
-          <h1 className="text-3xl font-bold tracking-tight">{attempt.title || "Final quiz"}</h1>
+          <h1 className="type-title">{attempt.title || "Final quiz"}</h1>
           <p className="text-sm text-muted-foreground">
             {attemptQs.length} questions, shuffled for this attempt. Score {passMark}% or more to earn your
             certificate.
           </p>
         </header>
-        <ol className="space-y-10">
+        <ol className="space-y-8">
           {attemptQs.map((q, i) => (
             <li key={i} className="space-y-3">
-              <p className="flex gap-3 text-base font-semibold leading-snug">
+              <p className="type-subhead flex gap-3 leading-snug">
                 <span className="w-6 shrink-0 pt-px text-sm font-normal tabular-nums text-muted-foreground">
                   {String(i + 1).padStart(2, "0")}
                 </span>
@@ -272,7 +264,7 @@ export default function QuizPage() {
                   <RadioGroup
                     value={answers[i] === undefined ? "" : String(answers[i])}
                     onValueChange={(v) => setAnswers({ ...answers, [i]: Number(v) })}
-                    className="gap-1"
+                    className="gap-2"
                     aria-label={`Question ${i + 1}`}
                   >
                     {(q.options || []).map((o, oi) => {
@@ -282,7 +274,7 @@ export default function QuizPage() {
                           key={oi}
                           htmlFor={`q${i}-o${oi}`}
                           className={cn(
-                            "flex min-h-10 cursor-pointer items-center gap-3 rounded-xs border px-3 py-2.5 text-sm font-normal leading-snug transition-colors hover:bg-muted has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+                            "flex cursor-pointer items-center gap-3 rounded-xs border px-4 py-3 text-sm font-normal leading-snug transition-colors hover:bg-muted has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
                             on && "border-primary bg-primary/10 hover:bg-primary/15",
                           )}
                         >
@@ -306,19 +298,14 @@ export default function QuizPage() {
           ))}
         </ol>
       </div>
-      <div className="sticky bottom-0 z-10 -mx-4 mt-12 flex items-center gap-4 border-t bg-background/95 px-4 py-3 backdrop-blur md:-mx-8 md:px-8">
+      <div className="sticky bottom-0 z-10 -mx-4 mt-8 flex items-center gap-4 border-t bg-background/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6">
         <div className="min-w-0 flex-1 space-y-1.5">
           <p className="text-xs tabular-nums text-muted-foreground">
             {answered}/{attemptQs.length} answered
           </p>
-          <Meter
-            total={attemptQs.length}
-            done={answered}
-            className="max-w-[200px]"
-            label="Questions answered"
-          />
+          <Meter total={attemptQs.length} done={answered} className="max-w-48" label="Questions answered" />
         </div>
-        <Button size="lg" onClick={submit} disabled={answered < attemptQs.length || busy}>
+        <Button onClick={submit} disabled={answered < attemptQs.length || busy}>
           {busy && <Loader2 className="animate-spin" />}
           {busy ? "Grading…" : "Submit answers"}
         </Button>

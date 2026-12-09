@@ -95,7 +95,7 @@ export default function SignUp() {
         }
       >
         <form
-          className="flex flex-col gap-4"
+          className="flex flex-col gap-5"
           onSubmit={(e) => {
             e.preventDefault();
             verify();
@@ -122,7 +122,7 @@ export default function SignUp() {
     <AuthShell journey={0} title="Join the commons" description="Free forever. Takes about a minute.">
       <form
         noValidate
-        className="flex flex-col gap-4"
+        className="flex flex-col gap-5"
         onSubmit={form.onSubmit}
         onInput={(e) => {
           setFieldErrors({});

@@ -22,13 +22,17 @@ export default function Certificates() {
         </Button>
       }
     >
-      <div className="space-y-6">
+      <div className="space-y-8">
         <PageTitle
           title="Certificates"
           description="Every course you pass earns a certificate with a unique code that anyone can verify."
         />
         {isLoading ? (
-          <Skeleton className="h-32 w-full" />
+          <div className="divide-y overflow-hidden rounded-xs border">
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={i} className="h-12 w-full rounded-none" />
+            ))}
+          </div>
         ) : certs.length === 0 ? (
           <EmptyState
             title="No certificates yet"
@@ -73,7 +77,7 @@ export default function Certificates() {
                     <TableCell className="hidden whitespace-nowrap text-sm text-muted-foreground sm:table-cell">
                       {formatDate(c.issued_on, { month: "short" })}
                     </TableCell>
-                    <TableCell className="text-right text-xs tabular-nums">{c.score}%</TableCell>
+                    <TableCell className="text-right text-sm tabular-nums">{c.score}%</TableCell>
                     <TableCell className="hidden whitespace-nowrap font-mono text-xs text-muted-foreground md:table-cell">
                       {c.verification_code}
                     </TableCell>

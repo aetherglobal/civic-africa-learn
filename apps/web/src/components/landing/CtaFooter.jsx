@@ -30,7 +30,7 @@ export default function CtaFooter() {
               <form action="/api/newsletter" method="post" className="mt-8 max-w-sm">
                 <label
                   htmlFor="footer-email"
-                  className="text-xs font-bold uppercase tracking-[0.16em] text-steel-muted"
+                  className="text-xs font-semibold uppercase tracking-[0.16em] text-steel-muted"
                 >
                   Stay informed
                 </label>
@@ -56,11 +56,16 @@ export default function CtaFooter() {
 
             {/* Learn */}
             <nav aria-label="Learn">
-              <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-steel-muted">Learn</h2>
+              <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-steel-muted">Learn</h2>
               <ul className="mt-5 space-y-3 text-base">
                 <li>
                   <Link href="/courses" className="transition-colors hover:text-forest">
                     All courses
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/fellowship" className="transition-colors hover:text-forest">
+                    Y-PEG Fellowship
                   </Link>
                 </li>
                 <li>
@@ -88,7 +93,7 @@ export default function CtaFooter() {
 
             {/* Connect */}
             <nav aria-label="Connect">
-              <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-steel-muted">Connect</h2>
+              <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-steel-muted">Connect</h2>
               <ul className="mt-5 space-y-3 text-base">
                 <li>
                   <a href="mailto:hello@africacivic.org" className="transition-colors hover:text-forest">

@@ -7,7 +7,9 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { AdminCoursesController } from './admin-courses.controller.js';
 import { AuthGuard } from './auth.js';
 import { ContactController } from './contact.controller.js';
+import { DiscussionController } from './discussion.controller.js';
 import { EntitiesController } from './entities.controller.js';
+import { FellowshipController } from './fellowship.controller.js';
 import { HealthController } from './health.controller.js';
 import { LearningController } from './learning.controller.js';
 import { mediaDisk, UploadsController } from './uploads.controller.js';
@@ -30,7 +32,9 @@ class Throttle extends ThrottlerGuard {
   controllers: [
     AdminCoursesController,
     ContactController,
+    DiscussionController,
     EntitiesController,
+    FellowshipController,
     HealthController,
     UsersController,
     LearningController,

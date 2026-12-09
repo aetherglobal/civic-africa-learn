@@ -46,7 +46,7 @@ export default function Impact() {
         </div>
       </div>
 
-      <div className="mx-3 rounded-xs bg-surface px-5 py-16 md:mx-4 md:px-8 md:py-20">
+      <div className="mx-3 rounded-xs bg-surface px-5 py-20 md:mx-4 md:px-8 md:py-28">
         <div className="mx-auto max-w-7xl">
           <p className="text-center text-sm text-quiet">Co-created with</p>
           <ul className="mt-6 grid grid-cols-2 border-l border-t border-line md:grid-cols-4">

@@ -1,9 +1,9 @@
 "use client";
 import { formatDate } from "@/lib/utils";
 import React, { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { toast } from "sonner";
 import { api } from "@/api/client";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -16,20 +16,20 @@ import { Loader2, ShieldX, Verified } from "@/components/icons";
 export default function Verify() {
   const params = useSearchParams();
   const [code, setCode] = useState(params.get("code") || "");
-  const [state, setState] = useState(null);
-  const [busy, setBusy] = useState(false);
-
-  const check = async () => {
-    setBusy(true);
-    try {
-      setState({ ok: true, cert: await api.verifyCertificate(code.trim()) });
-    } catch (e) {
-      if (e.status === 404) setState({ ok: false });
-      else toast.error("Could not check that code. Please try again.");
-    } finally {
-      setBusy(false);
-    }
-  };
+  // A shared link (/verify?code=…) checks straight away: the person opening it came to see the answer.
+  const [checking, setChecking] = useState(params.get("code")?.trim() || "");
+  const {
+    data: cert,
+    error,
+    isFetching: busy,
+  } = useQuery({
+    queryKey: ["verify", checking],
+    queryFn: () => api.verifyCertificate(checking),
+    enabled: !!checking,
+    retry: false,
+    staleTime: Infinity,
+  });
+  const state = cert ? { ok: true, cert } : error?.status === 404 ? { ok: false } : null;
 
   return (
     <AuthShell
@@ -43,10 +43,10 @@ export default function Verify() {
       footer=""
     >
       <form
-        className="flex flex-col gap-4"
+        className="flex flex-col gap-5"
         onSubmit={(e) => {
           e.preventDefault();
-          if (code.trim() && !busy) check();
+          if (code.trim() && !busy) setChecking(code.trim());
         }}
       >
         <div className="space-y-2">
@@ -65,7 +65,7 @@ export default function Verify() {
         </Button>
       </form>
       {state?.ok && (
-        <div className="animate-rise space-y-3 rounded-xs border p-4" role="status">
+        <div className="animate-rise space-y-4 rounded-xs border p-4" role="status">
           <p className="flex items-center gap-2 text-sm font-semibold text-brand">
             <Verified className="size-4" /> Valid certificate
           </p>
@@ -77,6 +77,13 @@ export default function Verify() {
             ]}
           />
         </div>
+      )}
+      {error && error.status !== 404 && (
+        <Alert variant="destructive">
+          <ShieldX />
+          <AlertTitle>Could not check that code</AlertTitle>
+          <AlertDescription>Please try again in a moment.</AlertDescription>
+        </Alert>
       )}
       {state && !state.ok && (
         <Alert variant="destructive">

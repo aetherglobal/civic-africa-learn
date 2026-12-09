@@ -51,10 +51,10 @@ CI runs them against a Postgres service on every push.
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | web      | Clerk, from dashboard.clerk.com → API keys                                             |
 | `CLERK_SECRET_KEY`                  | web, api | Clerk server key; the API verifies session tokens with it                              |
 | `DATABASE_URL`                      | api      | Postgres connection string                                                             |
-| `ADMIN_EMAILS`                      | api      | Comma-separated emails that become admins (stewards) on first sign-in                  |
+| `ADMIN_EMAILS`                      | api      | Comma-separated emails that become admins (stewards) when they sign in                 |
 | `ANTHROPIC_API_KEY`                 | api      | AI grading of open-ended quiz answers                                                  |
-| `RESEND_API_KEY`                    | api      | Sends contact form messages by email (resend.com)                                      |
-| `CONTACT_EMAIL`, `CONTACT_FROM`     | api      | Who receives contact emails (defaults to `ADMIN_EMAILS`) and the verified sender       |
+| `RESEND_API_KEY`                    | api      | Emails the team about contact messages, fellowship applications and reported posts     |
+| `CONTACT_EMAIL`, `CONTACT_FROM`     | api      | Team inbox for those emails (defaults to `ADMIN_EMAILS`) and the verified sender       |
 | `API_URL`                           | web      | Where `/api` is proxied (default `http://localhost:8000`). Must be set at `next build` |
 | `WEB_ORIGIN`                        | api      | Allowed origins for Clerk tokens in production                                         |
 | `R2_*`                              | api      | Media storage; see `apps/api/.env.example`                                             |

@@ -6,16 +6,16 @@ import { cn } from "@/lib/utils";
 import { cva } from "class-variance-authority";
 
 const toggleVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-xs text-13 font-medium transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50 data-[state=on]:bg-accent data-[state=on]:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 rounded-xs text-sm font-medium transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 data-[state=on]:border-primary data-[state=on]:bg-primary/15 data-[state=on]:text-brand [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default: "bg-transparent",
-        outline: "border border-input bg-background hover:bg-muted",
+        outline: "border bg-background text-muted-foreground hover:bg-muted",
       },
       size: {
-        default: "h-8 min-w-8 px-2.5",
-        sm: "h-8 min-w-8 px-1.5",
+        default: "h-8 min-w-8 px-3",
+        sm: "h-7 min-w-7 px-2.5 text-xs",
         lg: "h-9 min-w-9 px-3",
       },
     },

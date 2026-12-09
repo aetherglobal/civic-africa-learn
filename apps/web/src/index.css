@@ -6,6 +6,39 @@
   .section-heading {
     @apply text-4xl font-medium leading-[1.05] tracking-tight md:text-6xl;
   }
+
+  /*
+   * App type scale. Weights are 400/500/600 only.
+   *   display  hero headline, one per screen at most (dashboard, course page)
+   *   title    page h1
+   *   heading  section h2
+   *   subhead  card, panel and list-item titles (h3)
+   *   body     text-sm / leading-relaxed (app default, set on the shell)
+   *   caption  text-xs muted: timestamps, counts, helper text
+   *   eyebrow  uppercase group labels
+   * Spacing is the 4px Tailwind scale: page px-4/md:px-6 py-6/md:py-8, sections space-y-8,
+   * section internals space-y-4, panel padding p-4 (p-5 for forms), card grids gap-x-6 gap-y-8.
+   * Controls: h-10 default, h-8 in toolbars and table rows, h-7 inline. Radius: rounded-xs on
+   * every box and control, rounded-full only on avatars, dots and pills.
+   */
+  .type-display {
+    @apply text-3xl font-semibold leading-[1.1] tracking-tight md:text-4xl;
+  }
+  .type-title {
+    @apply text-2xl font-semibold leading-tight tracking-tight;
+  }
+  .type-heading {
+    @apply text-lg font-semibold leading-snug tracking-tight;
+  }
+  .type-subhead {
+    @apply text-base font-semibold leading-snug;
+  }
+  .type-caption {
+    @apply text-xs text-muted-foreground;
+  }
+  .type-eyebrow {
+    @apply text-2xs font-semibold uppercase tracking-wider text-muted-foreground;
+  }
 }
 @tailwind utilities;
 
@@ -161,18 +194,18 @@
 
 .prose-lesson {
   color: hsl(var(--foreground) / 0.8);
-  line-height: 1.65;
-  font-size: 1.125rem;
+  line-height: 1.7;
+  font-size: 1.0625rem;
 }
 .prose-lesson h2 {
-  font-size: 1.5rem;
-  font-weight: 700;
-  margin: 3rem 0 1rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 2.5rem 0 1rem;
   color: hsl(var(--foreground));
   letter-spacing: -0.02em;
 }
 .prose-lesson h3 {
-  font-size: 1.25rem;
+  font-size: 1.125rem;
   font-weight: 600;
   margin: 2rem 0 0.5rem;
   color: hsl(var(--foreground));
@@ -214,7 +247,7 @@
 }
 .prose-lesson code {
   background: hsl(var(--secondary));
-  border-radius: 0.375rem;
+  border-radius: 2px;
   padding: 0.1rem 0.35rem;
   font-size: 0.9em;
 }

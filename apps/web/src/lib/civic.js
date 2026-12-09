@@ -38,8 +38,13 @@ export const PILLARS = {
 
 export const LANGUAGES = ["English", "Twi", "Ewe", "Dagbani", "Yoruba", "Igbo", "Hausa"];
 
+// Keep in sync with COUNTRIES in apps/api/src/users.controller.ts (the server rejects anything else).
 export const COUNTRIES = [
+  // The Y-PEG pilot countries first.
   "Ghana",
+  "Democratic Republic of the Congo",
+  "Zambia",
+  "Zimbabwe",
   "Nigeria",
   "Kenya",
   "South Africa",

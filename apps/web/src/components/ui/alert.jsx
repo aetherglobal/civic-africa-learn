@@ -4,7 +4,7 @@ import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const alertVariants = cva(
-  "relative w-full rounded-xs border px-3 py-2.5 text-13 [&>svg+div]:translate-y-[-2px] [&>svg]:absolute [&>svg]:left-3 [&>svg]:top-3 [&>svg]:size-4 [&>svg]:text-muted-foreground [&>svg~*]:pl-6",
+  "relative w-full rounded-xs border px-4 py-3 text-sm [&>svg]:absolute [&>svg]:left-4 [&>svg]:top-3.5 [&>svg]:size-4 [&>svg]:text-muted-foreground [&>svg~*]:pl-7",
   {
     variants: {
       variant: {
@@ -30,11 +30,7 @@ const AlertTitle = React.forwardRef(({ className, ...props }, ref) => (
 AlertTitle.displayName = "AlertTitle";
 
 const AlertDescription = React.forwardRef(({ className, ...props }, ref) => (
-  <div
-    ref={ref}
-    className={cn("text-13 text-muted-foreground [&_p]:leading-relaxed", className)}
-    {...props}
-  />
+  <div ref={ref} className={cn("text-sm leading-relaxed text-muted-foreground", className)} {...props} />
 ));
 AlertDescription.displayName = "AlertDescription";
 

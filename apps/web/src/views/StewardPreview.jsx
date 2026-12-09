@@ -32,10 +32,10 @@ export default function StewardPreview() {
     );
   return (
     <Page crumbs={crumbs} width="narrow">
-      <div className="space-y-10">
+      <div className="space-y-8">
         <header className="space-y-1">
           <p className="text-xs tabular-nums text-muted-foreground">Preview · {lessons.length} lessons</p>
-          <h1 className="text-3xl font-bold tracking-tight">{course?.title}</h1>
+          <h1 className="type-title">{course?.title}</h1>
           {course?.summary && (
             <p className="text-base leading-relaxed text-muted-foreground">{course.summary}</p>
           )}
@@ -47,9 +47,10 @@ export default function StewardPreview() {
                 <p className="text-xs tabular-nums text-muted-foreground">
                   Lesson {i + 1} of {lessons.length}
                 </p>
-                <h2 className="text-lg font-semibold">{l.title}</h2>
+                <h2 className="type-heading">{l.title}</h2>
               </div>
               {l.video_url && <VideoPlayer url={l.video_url} />}
+              {l.audio_url && <audio controls preload="none" src={l.audio_url} className="w-full" />}
               <RichContent markdown={l.content} />
             </li>
           ))}

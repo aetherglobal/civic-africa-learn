@@ -9,7 +9,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/80",
+        default: "bg-primary text-primary-foreground hover:bg-primary/90",
         destructive: "bg-destructive text-white hover:bg-destructive/90",
         outline: "border-border bg-background text-foreground hover:bg-muted",
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
@@ -20,9 +20,9 @@ const buttonVariants = cva(
       },
       size: {
         default: "h-10 px-4",
-        xs: "h-7 gap-1 rounded-xs px-2.5 text-xs",
-        sm: "h-8 gap-1.5 px-3 text-[0.8rem]",
-        lg: "h-11 px-6 text-base",
+        xs: "h-7 gap-1 px-2.5 text-xs [&_svg]:size-3.5",
+        sm: "h-8 gap-1.5 px-3",
+        lg: "h-11 px-5 text-15",
         icon: "size-10",
         "icon-sm": "size-8",
       },

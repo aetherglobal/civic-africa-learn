@@ -46,12 +46,12 @@ function ReviewRow({ course, onDone }) {
               {course.created_date && <> · {timeAgo(course.created_date)}</>}
             </span>
           </div>
-          <h2 className="text-lg font-semibold leading-snug">{course.title}</h2>
+          <h2 className="type-subhead leading-snug">{course.title}</h2>
           {course.summary && (
             <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{course.summary}</p>
           )}
         </div>
-        <div className="flex shrink-0 flex-wrap gap-1.5">
+        <div className="flex shrink-0 flex-wrap gap-2">
           <Button asChild variant="ghost" size="sm">
             <Link href={`/steward/preview/${course.id}`}>
               <Eye /> Preview
@@ -82,7 +82,7 @@ function ReviewRow({ course, onDone }) {
             placeholder="What should change before this can be published?"
             rows={3}
           />
-          <div className="flex justify-end gap-1.5">
+          <div className="flex justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>
               Cancel
             </Button>
@@ -117,7 +117,7 @@ export default function StewardReview() {
 
   return (
     <Page crumbs={crumbs}>
-      <div className="space-y-6">
+      <div className="space-y-8">
         <PageTitle
           title="Review queue"
           description="Community-submitted courses wait here. Nothing goes live until you publish it."
@@ -128,7 +128,7 @@ export default function StewardReview() {
         ) : pending.length === 0 ? (
           <EmptyState title="You're all caught up">New submissions will appear here for review.</EmptyState>
         ) : (
-          <ul className="divide-y rounded-xs border">
+          <ul className="divide-y overflow-hidden rounded-xs border">
             {pending.map((c) => (
               <ReviewRow
                 key={c.id}

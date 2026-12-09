@@ -1,12 +1,12 @@
 "use client";
-import { Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/api/client";
 import { useAuth } from "@/lib/AuthContext";
 import { getLessonCount, useLearnerSummary, usePublishedCourses } from "@/hooks/useLearner";
-import { PILLARS, isFullAccess, pillarOf } from "@/lib/civic";
+import { pillarOf } from "@/lib/civic";
 import { Dial, Kbd } from "@/components/app/kit";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -48,8 +48,10 @@ import {
 import {
   Award,
   BookOpen,
+  CoursesNav,
   ChevronDown,
   Home,
+  HomeNav,
   KeyRound,
   Landmark,
   LogOut,
@@ -58,6 +60,8 @@ import {
   Search,
   ShieldCheck,
   User,
+  Flag,
+  Users,
   Verified,
 } from "@/components/icons";
 
@@ -72,10 +76,12 @@ const STEWARD = [
   { to: "/admin/courses", label: "Manage courses", icon: Landmark },
   { to: "/steward", label: "Review queue", icon: ShieldCheck, count: "pending" },
   { to: "/admin/access", label: "Access control", icon: KeyRound },
+  { to: "/moderation", label: "Reported posts", icon: Flag, count: "reports" },
+  { to: "/admin/fellowship", label: "Fellowship applications", icon: Users },
 ];
 
-export const initials = (name = "") =>
-  name
+export const initials = (name) =>
+  (name || "")
     .split(" ")
     .map((w) => w[0])
     .filter(Boolean)
@@ -121,9 +127,11 @@ function NavItems({ items, counts = {} }) {
             {!!count && (
               <SidebarMenuBadge
                 className={
-                  it.count === "pending"
-                    ? "rounded-full bg-primary/15 text-xs font-medium text-brand"
-                    : "text-xs font-normal text-muted-foreground"
+                  it.count === "reports"
+                    ? "bg-destructive/10 text-destructive"
+                    : it.count === "pending"
+                      ? "bg-primary/15 text-brand"
+                      : "font-normal text-muted-foreground"
                 }
               >
                 {count}
@@ -164,10 +172,8 @@ function InProgress() {
   const { inProgress, byId } = useLearnerSummary();
   if (!inProgress.length) return null;
   return (
-    <SidebarGroup className="py-1">
-      <SidebarGroupLabel className="h-7 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-        In progress
-      </SidebarGroupLabel>
+    <SidebarGroup>
+      <SidebarGroupLabel>In progress</SidebarGroupLabel>
       <SidebarGroupContent>
         <SidebarMenu className="gap-1">
           {inProgress.slice(0, 5).map((e) => (
@@ -181,15 +187,12 @@ function InProgress() {
 
 // Sidebar promo card: the learner's next step, so the rail always points somewhere useful.
 function PromoCard() {
-  const { user } = useAuth();
   const { checklist, checklistDone } = useLearnerSummary();
   const close = useCloseOnNavigate();
   const next = checklist.find((c) => !c.done);
   const card = next
     ? { title: next.label, meta: `Getting started · ${checklistDone}/${checklist.length}`, href: next.href }
-    : !isFullAccess(user)
-      ? { title: "Unlock quizzes and certificates", meta: "Ask a steward for full access", href: "/courses" }
-      : { title: "Share what you know", meta: "Create a course", href: "/create" };
+    : { title: "Share what you know", meta: "Create a course", href: "/create" };
   return (
     <Link
       href={card.href}
@@ -201,7 +204,7 @@ function PromoCard() {
         className="absolute -left-6 -top-6 size-20 rotate-12 rounded-xs bg-[hsl(var(--mint))] opacity-90"
       />
       <span className="relative ml-12 grid min-w-0 flex-1 gap-1">
-        <span className="text-[15px] font-semibold leading-snug">{card.title}</span>
+        <span className="text-sm font-semibold leading-snug">{card.title}</span>
         <span className="truncate text-xs text-brand-foreground/70">{card.meta}</span>
       </span>
       <ArrowRight className="relative size-5 shrink-0 transition-transform group-hover:translate-x-0.5" />
@@ -209,29 +212,20 @@ function PromoCard() {
   );
 }
 
-const railItem =
-  "h-11 rounded-lg px-4 text-base font-medium tracking-tight text-foreground hover:bg-secondary/60 data-[active=true]:bg-secondary data-[active=true]:font-medium";
-
 function CategoryNav() {
   const pathname = usePathname();
-  const pillar = useSearchParams().get("pillar");
   const close = useCloseOnNavigate();
-  const onCourses = pathname === "/courses";
   const items = [
-    { href: "/dashboard", label: "For you", active: pathname === "/dashboard" },
-    { href: "/courses", label: "All courses", active: onCourses && !pillar },
-    ...Object.entries(PILLARS).map(([k, p]) => ({
-      href: `/courses?pillar=${k}`,
-      label: p.label,
-      active: onCourses && pillar === k,
-    })),
+    { href: "/dashboard", label: "For you", icon: HomeNav, active: pathname === "/dashboard" },
+    { href: "/courses", label: "All courses", icon: CoursesNav, active: pathname === "/courses" },
   ];
   return (
     <SidebarMenu className="gap-1">
       {items.map((it) => (
         <SidebarMenuItem key={it.href}>
-          <SidebarMenuButton asChild isActive={it.active} className={railItem}>
+          <SidebarMenuButton asChild isActive={it.active} tooltip={it.label}>
             <Link href={it.href} onClick={close}>
+              <it.icon />
               <span>{it.label}</span>
             </Link>
           </SidebarMenuButton>
@@ -271,19 +265,19 @@ function UserMenu() {
         </Avatar>
         <ChevronDown className="size-4 opacity-60" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" sideOffset={8} className="w-60">
+      <DropdownMenuContent align="end" sideOffset={8} className="w-64 max-w-[calc(100vw-2rem)]">
         <DropdownMenuLabel className="flex items-center gap-3 font-normal">
           <Avatar className="size-9">
             <AvatarFallback className="bg-brand text-xs font-medium text-brand-foreground">
               {initials(user?.full_name)}
             </AvatarFallback>
           </Avatar>
-          <span className="grid min-w-0 gap-0.5">
-            <span className="flex items-center gap-2">
-              <span className="truncate text-sm font-medium">{user?.full_name || "Learner"}</span>
-              <Badge variant="brand">{role}</Badge>
-            </span>
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="truncate text-sm font-medium">{user?.full_name || "Learner"}</span>
             <span className="truncate text-xs text-muted-foreground">{user?.email}</span>
+            <Badge variant="brand" className="mt-1">
+              {role}
+            </Badge>
           </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
@@ -332,9 +326,9 @@ function SearchCommand({ isAdmin }) {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Search courses and pages"
-        className="flex size-10 items-center justify-center gap-3 rounded-xs border bg-muted text-[15px] text-muted-foreground transition-colors hover:border-input hover:bg-background md:h-11 md:w-full md:max-w-2xl md:justify-start md:px-4"
+        className="flex size-10 items-center justify-center gap-2.5 rounded-xs border bg-muted text-sm text-muted-foreground transition-colors hover:border-input hover:bg-background md:w-full md:max-w-xl md:justify-start md:px-3"
       >
-        <Search className="size-5 shrink-0" />
+        <Search className="size-4 shrink-0" />
         <span className="hidden flex-1 truncate text-left md:inline">Search courses, topics and more</span>
         <Kbd className="hidden md:inline-flex">⌘K</Kbd>
       </button>
@@ -393,7 +387,7 @@ function Brand() {
   return (
     <Link href="/" className="flex shrink-0 items-center gap-2">
       <Logo className="size-8" />
-      <span className="hidden text-base font-semibold tracking-tight lg:inline">Africa Civic Commons</span>
+      <span className="hidden text-15 font-semibold tracking-tight lg:inline">Africa Civic Commons</span>
     </Link>
   );
 }
@@ -405,11 +399,11 @@ function HeaderLink({ href, icon: Icon, children }) {
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "hidden h-10 items-center gap-2 rounded-xs px-3 text-[15px] font-medium transition-colors hover:bg-muted md:flex",
+        "hidden h-10 items-center gap-2 rounded-xs px-3 text-sm font-medium transition-colors hover:bg-muted md:flex",
         active && "text-brand",
       )}
     >
-      <Icon className="size-5" />
+      <Icon className="size-4" />
       {children}
     </Link>
   );
@@ -418,11 +412,7 @@ function HeaderLink({ href, icon: Icon, children }) {
 function NavGroup({ label, children, className }) {
   return (
     <SidebarGroup className={className}>
-      {label && (
-        <SidebarGroupLabel className="h-7 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-          {label}
-        </SidebarGroupLabel>
-      )}
+      {label && <SidebarGroupLabel>{label}</SidebarGroupLabel>}
       <SidebarGroupContent>{children}</SidebarGroupContent>
     </SidebarGroup>
   );
@@ -432,6 +422,11 @@ export default function AppLayout({ children }) {
   const { user, isLoadingAuth, isAuthenticated } = useAuth();
   const isAdmin = user?.role === "admin";
   const pending = usePendingCount(isAdmin);
+  const { data: reports = [] } = useQuery({
+    queryKey: ["openReports"],
+    enabled: isAdmin,
+    queryFn: api.discussion.openReports,
+  });
   const { certs } = useLearnerSummary();
 
   return (
@@ -457,7 +452,7 @@ export default function AppLayout({ children }) {
           </HeaderLink>
         </nav>
         {isAuthenticated && (
-          <span className="hidden truncate text-[15px] text-muted-foreground xl:inline">
+          <span className="hidden max-w-40 truncate text-sm text-muted-foreground xl:inline">
             {user?.full_name}
           </span>
         )}
@@ -467,16 +462,14 @@ export default function AppLayout({ children }) {
       <div className="flex flex-1">
         <Sidebar collapsible="offcanvas" className="top-16 h-[calc(100svh-4rem)] border-r-0">
           {isAuthenticated && !isLoadingAuth && (
-            <SidebarHeader className="px-4 pb-2 pt-5">
+            <SidebarHeader className="px-4 pb-2 pt-4">
               <PromoCard />
             </SidebarHeader>
           )}
-          <SidebarContent className="gap-0 px-2 pb-6">
+          <SidebarContent className="gap-2 px-2 pb-6">
             <SidebarGroup>
               <SidebarGroupContent>
-                <Suspense>
-                  <CategoryNav />
-                </Suspense>
+                <CategoryNav />
               </SidebarGroupContent>
             </SidebarGroup>
             <NavGroup label="You" className="md:hidden">
@@ -485,7 +478,7 @@ export default function AppLayout({ children }) {
             {isAuthenticated && <InProgress />}
             {isAdmin && (
               <NavGroup label="Steward">
-                <NavItems items={STEWARD} counts={{ pending }} />
+                <NavItems items={STEWARD} counts={{ pending, reports: reports.length }} />
               </NavGroup>
             )}
           </SidebarContent>
@@ -493,7 +486,7 @@ export default function AppLayout({ children }) {
 
         <SidebarInset id="main" className="min-h-0 min-w-0 bg-background text-sm">
           {isLoadingAuth ? (
-            <div className="space-y-4 px-4 py-6 md:px-6">
+            <div className="space-y-4 px-4 py-6 md:px-6 md:py-8">
               <Skeleton className="h-6 w-56" />
               <Skeleton className="h-24 w-full" />
               <Skeleton className="h-40 w-full" />

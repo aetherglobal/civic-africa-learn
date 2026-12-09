@@ -32,13 +32,21 @@ const EXT: Record<string, string> = {
   'image/png': 'png',
   'image/jpeg': 'jpg',
   'image/webp': 'webp',
+  'audio/mpeg': 'mp3',
+  'audio/mp4': 'm4a',
+  'audio/ogg': 'ogg',
 };
 
-function detectVideo(bytes: Buffer) {
+function detectMedia(bytes: Buffer) {
   if (bytes.subarray(4, 8).toString('latin1') === 'ftyp') {
-    return bytes.subarray(8, 12).toString('latin1') === 'qt  ' ? 'video/quicktime' : 'video/mp4';
+    const brand = bytes.subarray(8, 12).toString('latin1');
+    return brand === 'qt  ' ? 'video/quicktime' : brand === 'M4A ' ? 'audio/mp4' : 'video/mp4';
   }
   if (bytes.readUInt32BE(0) === 0x1a45dfa3) return 'video/webm';
+  if (bytes.subarray(0, 4).toString('latin1') === 'OggS') return 'audio/ogg';
+  // MP3: an ID3 tag, or straight into an MPEG audio frame sync.
+  if (bytes.subarray(0, 3).toString('latin1') === 'ID3' || (bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0))
+    return 'audio/mpeg';
   return undefined;
 }
 
@@ -81,7 +89,7 @@ export class UploadsController {
     FileInterceptor('file', {
       storage: uploadToDisk({
         contentTypes: Object.keys(EXT),
-        detectContentType: detectVideo,
+        detectContentType: detectMedia,
         // The uploader's id prefixes the key so stray files can be traced and cleaned up.
         key: (file, req) => `${req.user.id}-${randomUUID()}.${EXT[file.contentType!]}`,
         cacheControl: 'public, max-age=31536000, immutable',

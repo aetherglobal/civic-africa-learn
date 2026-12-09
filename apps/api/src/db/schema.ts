@@ -1,5 +1,16 @@
 import { randomUUID } from 'node:crypto';
-import { boolean, date, index, integer, jsonb, pgTable, text, timestamp, unique } from 'drizzle-orm/pg-core';
+import {
+  type AnyPgColumn,
+  boolean,
+  date,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  unique,
+} from 'drizzle-orm/pg-core';
 
 const base = {
   id: text()
@@ -76,6 +87,8 @@ export const lessons = pgTable(
     title: text().notNull(),
     order: integer(),
     video_url: text(),
+    // Lightweight narration for low-bandwidth learners.
+    audio_url: text(),
     content: text(),
     duration_minutes: integer().notNull().default(8),
   },
@@ -118,6 +131,8 @@ export const enrollments = pgTable(
     status: text().notNull().default('active'),
     completed_lesson_ids: text().array().notNull().default([]),
     last_lesson_id: text(),
+    // Set by a moderator to keep a learner out of the course discussion without unenrolling them.
+    discussion_blocked: boolean().notNull().default(false),
   },
   (t) => [unique().on(t.created_by_id, t.course_id)],
 );
@@ -147,6 +162,46 @@ export const courseRatings = pgTable(
   },
   (t) => [unique().on(t.created_by_id, t.course_id), index().on(t.course_id)],
 );
+
+/** The private course discussion. Replies point at a top-level post; threads are one level deep. */
+export const discussionPosts = pgTable(
+  'discussion_posts',
+  {
+    ...owned,
+    course_id: courseId(),
+    parent_id: text().references((): AnyPgColumn => discussionPosts.id, { onDelete: 'cascade' }),
+    author_name: text(),
+    body: text().notNull(),
+    edited_date: timestamp({ withTimezone: true }),
+    hidden: boolean().notNull().default(false),
+  },
+  (t) => [index().on(t.course_id)],
+);
+
+export const postReports = pgTable(
+  'post_reports',
+  {
+    ...owned,
+    course_id: courseId(),
+    post_id: text()
+      .notNull()
+      .references(() => discussionPosts.id, { onDelete: 'cascade' }),
+    reason: text(),
+    resolved: boolean().notNull().default(false),
+  },
+  (t) => [unique().on(t.created_by_id, t.post_id), index().on(t.course_id)],
+);
+
+/** Public Y-PEG fellowship applications: separate from course enrolment and need no account. */
+export const fellowshipApplications = pgTable('fellowship_applications', {
+  ...base,
+  name: text().notNull(),
+  email: text().notNull(),
+  country: text().notNull(),
+  organisation: text(),
+  motivation: text().notNull(),
+  status: text().notNull().default('new'),
+});
 
 export type User = typeof users.$inferSelect;
 

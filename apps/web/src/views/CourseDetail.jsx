@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { api } from "@/api/client";
 import { useAuth } from "@/lib/AuthContext";
 import { courseImage } from "@/lib/civic";
-import { ArrowRight, Award, KeyRound, Lock } from "@/components/icons";
+import { ArrowRight, Award, KeyRound, Lock, MessageCircle } from "@/components/icons";
 import { Dial, Meter, Notice, Page, PillarTag, Properties, Section } from "@/components/app/kit";
 import { cn } from "@/lib/utils";
 import { RateCourse, RatingSummary, Reviews } from "@/components/app/Rating";
@@ -86,6 +86,7 @@ export default function CourseDetail() {
   const firstOpen = lessons.find((l) => !done.has(l.id)) || lessons[0];
   const full = isFullAccess(user);
   const lockedCourse = course.scope === "country_specific" && !full;
+  const moderator = user?.role === "admin" || (user && course.created_by_id === user.id);
 
   const enroll = async () => {
     if (!user) return router.push("/register");
@@ -114,15 +115,11 @@ export default function CourseDetail() {
           <Award /> View certificate
         </Link>
       </Button>
-    ) : full ? (
+    ) : (
       <Button asChild className="w-full">
         <Link href={`/courses/${id}/quiz`}>
           Take the final quiz <ArrowRight />
         </Link>
-      </Button>
-    ) : (
-      <Button variant="secondary" disabled className="w-full">
-        <Lock /> Full access needed for the quiz
       </Button>
     )
   ) : (
@@ -138,20 +135,20 @@ export default function CourseDetail() {
   return (
     <Page crumbs={crumbs(course.title)}>
       <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="min-w-0 space-y-8">
+        <div className="min-w-0 space-y-8 lg:col-start-1 lg:row-start-1">
           <header className="animate-rise space-y-3">
             <div className="flex flex-wrap items-center gap-3">
               <PillarTag pillar={course.pillar} long />
               {course.code && <span className="font-mono text-xs text-muted-foreground">{course.code}</span>}
               <RatingSummary course={course} />
             </div>
-            <h1 className="text-3xl font-bold tracking-tight">{course.title}</h1>
-            <p className="max-w-2xl text-lg leading-relaxed text-muted-foreground">
+            <h1 className="type-display">{course.title}</h1>
+            <p className="max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
               {course.objective || course.summary}
             </p>
           </header>
 
-          <div className="relative aspect-[21/8] overflow-hidden rounded-xs bg-muted">
+          <div className="relative aspect-video overflow-hidden rounded-xs bg-muted sm:aspect-[21/8]">
             <img
               loading="lazy"
               decoding="async"
@@ -160,7 +157,68 @@ export default function CourseDetail() {
               className="absolute inset-0 size-full object-cover"
             />
           </div>
+        </div>
 
+        <aside className="space-y-4 rounded-xs border p-4 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
+          {enrollment ? (
+            <div className="space-y-2">
+              <div className="flex items-baseline justify-between text-sm">
+                <span className="font-medium">Your progress</span>
+                <span className="tabular-nums text-muted-foreground">
+                  {done.size}/{lessons.length}
+                </span>
+              </div>
+              <Meter total={lessons.length} done={done.size} label="Course progress" />
+            </div>
+          ) : (
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Free to enroll. Your progress saves after every lesson.
+            </p>
+          )}
+          {primaryAction}
+          {(enrollment || moderator) && (
+            <Button asChild variant="outline" className="w-full">
+              <Link href={`/courses/${id}/discussion`}>
+                <MessageCircle /> Course discussion
+              </Link>
+            </Button>
+          )}
+          <Properties
+            className="border-t"
+            items={[
+              ["Topic", <PillarTag key="p" pillar={course.pillar} className="text-foreground" />],
+              [
+                "Lessons",
+                <span key="l" className="tabular-nums">
+                  {lessons.length}
+                </span>,
+              ],
+              [
+                "Duration",
+                <span key="d" className="tabular-nums">
+                  {course.duration_minutes || 30} min
+                </span>,
+              ],
+              ["Rating", <RatingSummary key="r" course={course} />],
+              ["Language", course.language || "English"],
+              [
+                "Certificate",
+                <span key="m">
+                  Finish every lesson, then score{" "}
+                  <span className="tabular-nums">{course.pass_mark ?? 70}%</span> or more on the final quiz
+                </span>,
+              ],
+              course.scope === "country_specific" && ["Country", course.country],
+            ]}
+          />
+          {enrollment && (
+            <div className="border-t pt-4">
+              <RateCourse courseId={id} />
+            </div>
+          )}
+        </aside>
+
+        <div className="min-w-0 space-y-8 lg:col-start-1 lg:row-start-2">
           {lockedCourse && (
             <Alert variant="info">
               <KeyRound />
@@ -172,7 +230,10 @@ export default function CourseDetail() {
             </Alert>
           )}
 
-          <Section title="Syllabus" count={`${modules.length} modules · ${lessons.length} lessons`}>
+          <Section
+            title="Syllabus"
+            count={`${modules.length} ${modules.length === 1 ? "module" : "modules"} · ${lessons.length} ${lessons.length === 1 ? "lesson" : "lessons"}`}
+          >
             <div className="space-y-4">
               {modules.map((m, mi) => {
                 const ml = lessons.filter((l) => l.module_id === m.id);
@@ -253,57 +314,6 @@ export default function CourseDetail() {
             </Section>
           )}
         </div>
-
-        <aside className="space-y-4 rounded-xs border p-4 lg:sticky lg:top-6 lg:self-start">
-          {enrollment ? (
-            <div className="space-y-2">
-              <div className="flex items-baseline justify-between text-sm">
-                <span className="font-medium">Your progress</span>
-                <span className="tabular-nums text-muted-foreground">
-                  {done.size}/{lessons.length}
-                </span>
-              </div>
-              <Meter total={lessons.length} done={done.size} label="Course progress" />
-            </div>
-          ) : (
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              Free to enroll. Your progress saves after every lesson.
-            </p>
-          )}
-          {primaryAction}
-          <Properties
-            className="border-t"
-            items={[
-              ["Topic", <PillarTag key="p" pillar={course.pillar} className="text-foreground" />],
-              [
-                "Lessons",
-                <span key="l" className="tabular-nums">
-                  {lessons.length}
-                </span>,
-              ],
-              [
-                "Duration",
-                <span key="d" className="tabular-nums">
-                  {course.duration_minutes || 30} min
-                </span>,
-              ],
-              ["Rating", <RatingSummary key="r" course={course} />],
-              ["Language", course.language || "English"],
-              [
-                "Pass mark",
-                <span key="m" className="tabular-nums">
-                  {course.pass_mark || 70}%
-                </span>,
-              ],
-              course.scope === "country_specific" && ["Country", course.country],
-            ]}
-          />
-          {enrollment && (
-            <div className="border-t pt-4">
-              <RateCourse courseId={id} />
-            </div>
-          )}
-        </aside>
       </div>
     </Page>
   );

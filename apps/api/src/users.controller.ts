@@ -4,6 +4,7 @@ import {
   Controller,
   ForbiddenException,
   Get,
+  Logger,
   NotFoundException,
   Param,
   Patch,
@@ -18,6 +19,9 @@ import { users, type User } from './db/schema.js';
 // ponytail: copies of the lists in apps/web/src/lib/civic.js; move to a shared package if they start drifting.
 const COUNTRIES = [
   'Ghana',
+  'Democratic Republic of the Congo',
+  'Zambia',
+  'Zimbabwe',
   'Nigeria',
   'Kenya',
   'South Africa',
@@ -49,6 +53,12 @@ const Profile = z.strictObject({
   onboarded: z.literal(true).optional(),
 });
 
+const AccessChange = z.strictObject({
+  access_level: z.enum(['basic', 'full']).optional(),
+  role: z.enum(['user', 'admin']).optional(),
+});
+const log = new Logger('Users');
+
 @Controller()
 export class UsersController {
   constructor(@InjectDrizzle() private readonly db: NodePgDatabase) {}
@@ -78,15 +88,17 @@ export class UsersController {
   }
 
   @Patch('users/:id')
-  async setAccess(
-    @SignedIn() user: User,
-    @Param('id') id: string,
-    @Body('access_level') access_level: string,
-  ) {
+  async setAccess(@SignedIn() user: User, @Param('id') id: string, @Body() body: unknown) {
     if (!isAdmin(user)) throw new ForbiddenException();
-    if (!['basic', 'full'].includes(access_level)) throw new BadRequestException('invalid access_level');
-    const [updated] = await this.db.update(users).set({ access_level }).where(eq(users.id, id)).returning();
+    const parsed = AccessChange.safeParse(body ?? {});
+    if (!parsed.success || !Object.keys(parsed.data).length)
+      throw new BadRequestException('Invalid access change');
+    const { role } = parsed.data;
+    // Stewards can't change their own role, so there is always at least one steward left.
+    if (role && id === user.id) throw new BadRequestException('Ask another steward to change your role');
+    const [updated] = await this.db.update(users).set(parsed.data).where(eq(users.id, id)).returning();
     if (!updated) throw new NotFoundException();
+    if (role) log.log(`Steward ${user.id} set role of user ${id} to ${role}`);
     return updated;
   }
 }

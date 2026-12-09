@@ -37,12 +37,12 @@ function StatusLabel({ s }) {
 
 function FormSection({ title, description, children }) {
   return (
-    <section className="grid gap-4 border-t py-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-12">
+    <section className="grid gap-4 border-t py-8 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-12">
       <div className="space-y-1">
-        <h2 className="text-lg font-medium">{title}</h2>
+        <h2 className="type-heading">{title}</h2>
         {description && <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>}
       </div>
-      <div className="min-w-0 space-y-4">{children}</div>
+      <div className="min-w-0 space-y-5">{children}</div>
     </section>
   );
 }
@@ -137,7 +137,7 @@ export default function CreateCourse() {
           <Section title="Your submissions" count={mine.length}>
             <List>
               {mine.map((c) => (
-                <li key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2.5">
+                <li key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">{c.title}</span>
                   <PillarTag pillar={c.pillar} className="hidden w-32 md:inline-flex" />
                   <StatusLabel s={c.status} />
@@ -198,7 +198,7 @@ export default function CreateCourse() {
             title="Audience"
             description="Country-specific courses are only shown to learners with full access."
           >
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-5 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="course-scope">Who it's for</Label>
                 <Select value={scope} onValueChange={setScope}>
@@ -239,7 +239,7 @@ export default function CreateCourse() {
             description="Group lessons into modules. Each lesson can have a video, reading notes, or both."
           >
             {modules.map((m, mi) => (
-              <div key={mi} className="space-y-2 rounded-xs border bg-muted/50 p-3">
+              <div key={mi} className="space-y-2 rounded-xs border bg-muted/50 p-4">
                 <div className="flex items-center gap-2">
                   <span className="w-7 shrink-0 text-xs tabular-nums text-muted-foreground">M{mi + 1}</span>
                   <Input
@@ -299,7 +299,7 @@ export default function CreateCourse() {
           </FormSection>
         </div>
 
-        <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-4 border-t bg-background/95 px-4 py-3 backdrop-blur md:-mx-8 md:px-8">
+        <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-3 border-t bg-background/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6">
           <p className="min-w-0 truncate text-sm text-muted-foreground">
             <span className="font-semibold text-foreground">{title.trim() || "Untitled course"}</span>
             <span className="text-xs tabular-nums">
@@ -308,7 +308,7 @@ export default function CreateCourse() {
               {lessonCount === 1 ? "lesson" : "lessons"}
             </span>
           </p>
-          <Button size="lg" onClick={submit} disabled={busy} className="shrink-0">
+          <Button onClick={submit} disabled={busy} className="shrink-0">
             {busy && <Loader2 className="size-4 animate-spin" />}
             {busy ? "Submitting…" : "Submit for review"}
           </Button>

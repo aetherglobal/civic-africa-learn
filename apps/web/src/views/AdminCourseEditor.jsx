@@ -45,11 +45,11 @@ const BLANK = {
 function Panel({ title, description, children, className }) {
   return (
     <section className={cn("rounded-xs border bg-background", className)}>
-      <header className="border-b px-4 py-3">
-        <h2 className="font-medium">{title}</h2>
+      <header className="border-b px-5 py-4">
+        <h2 className="type-subhead">{title}</h2>
         {description && <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>}
       </header>
-      <div className="space-y-4 p-4">{children}</div>
+      <div className="space-y-5 p-5">{children}</div>
     </section>
   );
 }
@@ -241,13 +241,11 @@ export default function AdminCourseEditor() {
         )
       }
     >
-      <div className="space-y-6">
+      <div className="space-y-8">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
             <p className="text-sm text-muted-foreground">{isNew ? "New course" : "Editing course"}</p>
-            <h1 className="truncate text-2xl font-semibold tracking-tight">
-              {course.title.trim() || "Untitled course"}
-            </h1>
+            <h1 className="type-title truncate">{course.title.trim() || "Untitled course"}</h1>
           </div>
           <p className="text-sm tabular-nums text-muted-foreground">
             {modules.length} {modules.length === 1 ? "module" : "modules"} · {lessonCount}{" "}
@@ -258,7 +256,7 @@ export default function AdminCourseEditor() {
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="min-w-0 space-y-6">
             <Panel title="Details" description="What learners see in the catalogue and on the course page.">
-              <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_160px]">
+              <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_160px]">
                 <Field id="c-title" label="Title">
                   <Input
                     id="c-title"
@@ -292,7 +290,7 @@ export default function AdminCourseEditor() {
                   onChange={(e) => setCourse({ objective: e.target.value })}
                 />
               </Field>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-5 sm:grid-cols-2">
                 <Field id="c-pillar" label="Pillar">
                   <Select value={course.pillar} onValueChange={(pillar) => setCourse({ pillar })}>
                     <SelectTrigger id="c-pillar">
@@ -332,7 +330,7 @@ export default function AdminCourseEditor() {
               description="Modules group lessons. Each lesson can have a video, reading notes or both. Learners keep their progress when you edit existing lessons."
             >
               {modules.map((m, mi) => (
-                <div key={m.id || `new-${mi}`} className="space-y-2 rounded-xs border bg-muted/50 p-3">
+                <div key={m.id || `new-${mi}`} className="space-y-2 rounded-xs border bg-muted/50 p-4">
                   <div className="flex items-center gap-2">
                     <span className="w-7 shrink-0 text-xs tabular-nums text-muted-foreground">M{mi + 1}</span>
                     <Input
@@ -414,7 +412,7 @@ export default function AdminCourseEditor() {
             </Panel>
           </div>
 
-          <aside className="space-y-6 lg:sticky lg:top-4">
+          <aside className="space-y-6 lg:sticky lg:top-6">
             <Panel title="Publishing">
               <Field id="c-status" label="Status">
                 <Select value={course.status} onValueChange={(status) => setCourse({ status })}>
@@ -454,7 +452,7 @@ export default function AdminCourseEditor() {
                   }
                 />
               </Field>
-              <label className="flex cursor-pointer items-start gap-3 rounded-xs border p-3 text-sm">
+              <label className="flex cursor-pointer items-start gap-3 rounded-xs border p-4 text-sm">
                 <input
                   type="checkbox"
                   checked={course.is_starter}
@@ -471,7 +469,7 @@ export default function AdminCourseEditor() {
             <Panel title="Cover">
               <CoverPicker course={course} onChange={(cover_image) => setCourse({ cover_image })} />
               {!course.cover_image && (
-                <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <p className="flex items-center gap-2 text-xs text-muted-foreground">
                   <ImageIcon className="size-3.5" /> 16:10, at least 1200px wide.
                 </p>
               )}

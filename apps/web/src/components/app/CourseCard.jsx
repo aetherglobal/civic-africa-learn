@@ -18,17 +18,17 @@ export default function CourseCard({ course, badge }) {
           className="card-zoom size-full object-cover group-hover:brightness-[0.92]"
         />
         {badge && (
-          <span className="absolute right-3 top-3 rounded-full bg-background px-2.5 py-0.5 text-xs font-semibold">
+          <span className="absolute right-3 top-3 rounded-full bg-background px-2.5 py-0.5 text-xs font-medium">
             {badge}
           </span>
         )}
       </div>
       <div className="space-y-1">
         <div className="flex items-center justify-between gap-3">
-          <PillarTag pillar={course.pillar} />
+          <PillarTag pillar={course.pillar} badge />
           {course.is_starter && <span className="shrink-0 text-xs text-brand">Start here</span>}
         </div>
-        <h3 className="line-clamp-2 text-lg font-semibold leading-snug underline-offset-[3px] group-hover:underline">
+        <h3 className="type-subhead line-clamp-2 leading-snug underline-offset-[3px] group-hover:underline">
           {course.title}
         </h3>
         <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{course.summary}</p>

@@ -20,6 +20,7 @@ const adminEmails = () =>
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
 
+// 'admin' is the stored role; the UI calls these people Stewards.
 export const isAdmin = (user: User | null) => user?.role === 'admin';
 
 @Injectable()
@@ -41,6 +42,16 @@ export class AuthGuard implements CanActivate {
       return null;
     }
     const [existing] = await this.db.select().from(users).where(eq(users.clerk_id, clerkId));
+    // ADMIN_EMAILS bootstraps stewards, so honour it for accounts that existed before the email was added.
+    // Removing an email does not demote anyone: stewards revoke access in the app.
+    if (existing && existing.role !== 'admin' && adminEmails().includes(existing.email.toLowerCase())) {
+      const [promoted] = await this.db
+        .update(users)
+        .set({ role: 'admin' })
+        .where(eq(users.id, existing.id))
+        .returning();
+      return promoted;
+    }
     if (existing) return existing;
 
     const cu = await clerk.users.getUser(clerkId);

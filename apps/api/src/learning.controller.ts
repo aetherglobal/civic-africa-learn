@@ -37,7 +37,6 @@ type Question = {
 const QUESTIONS_PER_ATTEMPT = 5;
 const RETAKE_COOLDOWN_MS = 10 * 60 * 1000;
 const log = new Logger('Learning');
-const fullAccess = (user: User) => isAdmin(user) || user.access_level === 'full';
 const verificationCode = () =>
   `ACC-${randomBytes(6).toString('hex').toUpperCase().match(/.{4}/g)!.join('-')}`;
 
@@ -87,7 +86,6 @@ export class LearningController {
   @Post('courses/:id/quiz/attempts')
   @Throttle({ default: { limit: 10, ttl: 60 * 60 * 1000 } })
   async startQuiz(@SignedIn() user: User, @Param('id') courseId: string) {
-    if (!fullAccess(user)) throw new ForbiddenException('Quizzes are part of full access');
     const course = await this.course(courseId, user);
     const enrollment = await this.enrollment(courseId, user);
     const done = new Set(enrollment?.completed_lesson_ids);

@@ -15,8 +15,6 @@ export const blankQuestion = () => ({
   explanation: "",
 });
 
-const typeItem = "h-7 px-2.5 text-xs data-[state=on]:bg-primary data-[state=on]:text-primary-foreground";
-
 export default function QuizEditor({ questions, onChange }) {
   const set = (i, q) => onChange(questions.map((x, xi) => (xi === i ? q : x)));
 
@@ -32,7 +30,7 @@ export default function QuizEditor({ questions, onChange }) {
   return (
     <div className="space-y-4">
       {questions.map((q, i) => (
-        <div key={i} className="space-y-2 rounded-xs border bg-background p-3">
+        <div key={i} className="space-y-2 rounded-xs border bg-background p-4">
           <div className="flex items-center gap-2">
             <Input
               value={q.question}
@@ -56,12 +54,8 @@ export default function QuizEditor({ questions, onChange }) {
             onValueChange={(v) => v && set(i, { ...q, type: v })}
             className="justify-start"
           >
-            <ToggleGroupItem value="multiple_choice" className={typeItem}>
-              Multiple choice
-            </ToggleGroupItem>
-            <ToggleGroupItem value="open_ended" className={typeItem}>
-              Open-ended
-            </ToggleGroupItem>
+            <ToggleGroupItem value="multiple_choice">Multiple choice</ToggleGroupItem>
+            <ToggleGroupItem value="open_ended">Open-ended</ToggleGroupItem>
           </ToggleGroup>
           {q.type === "open_ended" ? (
             <div className="space-y-2">
@@ -76,6 +70,7 @@ export default function QuizEditor({ questions, onChange }) {
           ) : (
             <>
               <RadioGroup
+                className="gap-2"
                 value={String(q.correct_index)}
                 onValueChange={(v) => set(i, { ...q, correct_index: Number(v) })}
                 aria-label="Correct answer"

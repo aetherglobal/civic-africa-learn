@@ -5,9 +5,9 @@ import { Button } from "@/components/ui/button";
 export default function Error({ reset }) {
   return (
     <div className="flex min-h-svh items-start justify-center bg-mist px-5 pt-[18vh] text-sm">
-      <div className="w-full max-w-[360px] space-y-3">
+      <div className="w-full max-w-sm space-y-3">
         <p className="text-xs tabular-nums text-muted-foreground">Error</p>
-        <h1 className="text-3xl font-bold tracking-tight">Something went wrong</h1>
+        <h1 className="type-title">Something went wrong</h1>
         <p className="text-muted-foreground">
           Try again. If it keeps happening,{" "}
           <Link href="/#contact" className="underline underline-offset-2">

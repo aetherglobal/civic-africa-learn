@@ -139,7 +139,7 @@ export default function SignIn() {
         }
       >
         <form
-          className="flex flex-col gap-4"
+          className="flex flex-col gap-5"
           onSubmit={(e) => {
             e.preventDefault();
             verify();
@@ -165,7 +165,7 @@ export default function SignIn() {
   if (step === "forgot") {
     return (
       <AuthShell title="Reset your password" description="We'll email you a code to set a new password.">
-        <form noValidate className="flex flex-col gap-4" onSubmit={forgot.onSubmit} onInput={forgot.onInput}>
+        <form noValidate className="flex flex-col gap-5" onSubmit={forgot.onSubmit} onInput={forgot.onInput}>
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
             <Input
@@ -195,7 +195,7 @@ export default function SignIn() {
         title="Choose a new password"
         description={`Enter the code we sent to ${email} and your new password.`}
       >
-        <form noValidate className="flex flex-col gap-4" onSubmit={reset.onSubmit} onInput={reset.onInput}>
+        <form noValidate className="flex flex-col gap-5" onSubmit={reset.onSubmit} onInput={reset.onInput}>
           <CodeInput value={code} onChange={setCode} />
           <div className="space-y-2">
             <Label htmlFor="password">New password</Label>
@@ -212,7 +212,7 @@ export default function SignIn() {
             {reset.errors.password ? (
               <FormError>{reset.errors.password[0]}</FormError>
             ) : (
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 At least 15 characters. A short phrase is easiest to remember.
               </p>
             )}
@@ -243,7 +243,7 @@ export default function SignIn() {
 
   return (
     <AuthShell title="Sign in to Africa Civic Commons">
-      <form noValidate className="flex flex-col gap-4" onSubmit={login.onSubmit} onInput={login.onInput}>
+      <form noValidate className="flex flex-col gap-5" onSubmit={login.onSubmit} onInput={login.onInput}>
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
           <Input
