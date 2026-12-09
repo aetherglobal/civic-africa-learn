@@ -14,9 +14,9 @@ import {
 
 const LINKS = [
   { href: "#courses", label: "Courses" },
-  { href: "#how", label: "How it works" },
   { href: "#pillars", label: "Pillars" },
-  { href: "#impact", label: "Impact" },
+  { href: "#fellowship", label: "Fellowship" },
+  { href: "#how", label: "How it works" },
   { href: "#contact", label: "Contact" },
 ];
 

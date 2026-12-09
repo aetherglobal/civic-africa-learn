@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { useAuth } from "@/lib/AuthContext";
+import { useLearnerSummary, useNextLesson } from "@/hooks/useLearner";
 
 const GREEN = "hsl(var(--mint))";
 const DARK = "hsl(var(--pine))";
@@ -72,7 +74,115 @@ function Doodles() {
   );
 }
 
+function Pitch() {
+  return (
+    <>
+      <h1 className="text-[2.6rem] font-medium leading-[1.15] tracking-[-0.01em] sm:text-[3.4rem]">
+        Learn How Your{" "}
+        <span className="relative inline-block">
+          Country
+          <svg
+            aria-hidden
+            viewBox="0 0 240 56"
+            className="pointer-events-none absolute left-[-2%] top-[80%] w-[106%] overflow-visible"
+          >
+            <defs>
+              <linearGradient id="hero-swirl" x1="0" x2="1">
+                <stop offset="0" style={{ stopColor: GREEN, stopOpacity: 0.35 }} />
+                <stop offset="0.35" style={{ stopColor: "hsl(var(--fern))" }} />
+                <stop offset="1" style={{ stopColor: "hsl(var(--moss))" }} />
+              </linearGradient>
+            </defs>
+            <path
+              d="M4 22 C 50 12, 110 8, 160 14 C 196 18, 214 30, 204 42 C 194 54, 168 46, 180 30 C 190 17, 214 12, 236 10"
+              pathLength="1"
+              fill="none"
+              stroke="url(#hero-swirl)"
+              strokeWidth="5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="motion-safe:animate-[swirl-draw_1.1s_cubic-bezier(0.65,0,0.35,1)_0.3s_both]"
+              style={{ strokeDasharray: 1 }}
+            />
+          </svg>
+        </span>{" "}
+        Really Works
+      </h1>
+      <p className="mt-9 max-w-xl text-base leading-[1.9] text-mauve sm:text-lg">
+        Africa Civic Commons offers free courses on mining, public money and local government. Short lessons
+        work on slow connections, with audio where available. Learn at your own pace and earn a verified
+        certificate.
+      </p>
+      <Link
+        href="/courses"
+        className="mt-10 inline-flex items-center rounded-xs bg-pine px-6 py-3 text-base font-medium text-white transition hover:bg-pine-hover"
+      >
+        Explore Courses
+      </Link>
+    </>
+  );
+}
+
+// Signed-in learners with a course in progress get a resume card instead of the pitch.
+function Resume({ enrollment, course, name }) {
+  const { data } = useNextLesson(enrollment, course);
+  const lesson = data?.lesson;
+  const total = data?.total || 0;
+  const done = Math.min(enrollment.completed_lesson_ids?.length || 0, total);
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  const href =
+    data && !lesson
+      ? `/courses/${course.id}/quiz`
+      : `/courses/${course.id}/learn${lesson ? `?lesson=${lesson.id}` : ""}`;
+
+  return (
+    <>
+      <p className="text-base text-steel">Welcome back{name ? `, ${name.split(" ")[0]}` : ""}</p>
+      <h1 className="mt-3 text-[2.6rem] font-medium leading-[1.1] tracking-[-0.01em] sm:text-[3.4rem]">
+        Pick up where you left off
+      </h1>
+      <div className="mt-8 max-w-xl rounded-xs border border-line-soft bg-white p-6 shadow-[0_8px_24px_rgba(16,36,26,0.08)]">
+        <p className="text-sm text-steel">Continue course</p>
+        <h2 className="mt-2 text-xl font-medium tracking-tight text-ink">{course.title}</h2>
+        {lesson && <p className="mt-1 text-base text-steel">Up next: {lesson.title}</p>}
+        <div
+          role="progressbar"
+          aria-label="Lessons completed"
+          aria-valuemin={0}
+          aria-valuemax={total}
+          aria-valuenow={done}
+          className="mt-5 h-1.5 bg-line-soft"
+        >
+          <div className="h-full bg-leaf transition-[width] duration-500" style={{ width: `${pct}%` }} />
+        </div>
+        <div className="mt-2 flex justify-between text-sm tabular-nums text-steel">
+          <span>{pct}% complete</span>
+          {total > 0 && (
+            <span>
+              {done}/{total} lessons
+            </span>
+          )}
+        </div>
+        <Link
+          href={href}
+          className="mt-5 inline-flex items-center rounded-xs bg-pine px-6 py-3 text-base font-medium text-white transition hover:bg-pine-hover"
+        >
+          {data && !lesson ? "Take the final quiz" : "Resume lesson"}
+        </Link>
+      </div>
+      <Link href="/courses" className="mt-6 inline-block text-base font-medium text-pine hover:underline">
+        Explore more courses
+      </Link>
+    </>
+  );
+}
+
 export default function Hero() {
+  const { isAuthenticated, user } = useAuth();
+  const summary = useLearnerSummary();
+  const enrollment = isAuthenticated ? summary.next : null;
+  const course = enrollment && summary.byId[enrollment.course_id];
+
   return (
     <section className="relative overflow-hidden bg-white text-pine-ink">
       {/* Desktop: bands run the full height of the hero */}
@@ -81,55 +191,15 @@ export default function Hero() {
         green="polygon(64% 0, 100% 0, 100% 100%, 38% 100%)"
         teal="polygon(88% 0, 100% 0, 100% 100%, 62.5% 100%)"
       />
-      <Doodles />
+      {!course && <Doodles />}
 
-      <div className="relative mx-auto grid max-w-7xl px-5 pt-12 md:px-8 lg:min-h-[40rem] lg:grid-cols-2 lg:pt-0">
-        <div className="self-center pb-12 lg:pb-0 lg:pr-10">
-          <h1 className="text-[2.6rem] font-medium leading-[1.15] tracking-[-0.01em] sm:text-[3.4rem]">
-            Learn How Your{" "}
-            <span className="relative inline-block">
-              Country
-              <svg
-                aria-hidden
-                viewBox="0 0 240 56"
-                className="pointer-events-none absolute left-[-2%] top-[80%] w-[106%] overflow-visible"
-              >
-                <defs>
-                  <linearGradient id="hero-swirl" x1="0" x2="1">
-                    <stop offset="0" style={{ stopColor: GREEN, stopOpacity: 0.35 }} />
-                    <stop offset="0.35" style={{ stopColor: "hsl(var(--fern))" }} />
-                    <stop offset="1" style={{ stopColor: "hsl(var(--moss))" }} />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M4 22 C 50 12, 110 8, 160 14 C 196 18, 214 30, 204 42 C 194 54, 168 46, 180 30 C 190 17, 214 12, 236 10"
-                  pathLength="1"
-                  fill="none"
-                  stroke="url(#hero-swirl)"
-                  strokeWidth="5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="motion-safe:animate-[swirl-draw_1.1s_cubic-bezier(0.65,0,0.35,1)_0.3s_both]"
-                  style={{ strokeDasharray: 1 }}
-                />
-              </svg>
-            </span>{" "}
-            Really Works
-          </h1>
-          <p className="mt-9 max-w-xl text-base leading-[1.9] text-mauve sm:text-lg">
-            Civic Africa Learn offers free video courses on mineral wealth, public money and local government.
-            Learn at your own pace and earn a verified certificate.
-          </p>
-          <Link
-            href="/courses"
-            className="mt-10 inline-flex items-center rounded-xs bg-pine px-6 py-3 text-base font-medium text-white transition hover:bg-pine-hover"
-          >
-            Explore Courses
-          </Link>
+      <div className="relative mx-auto grid max-w-7xl px-5 pt-12 md:px-8 lg:min-h-[32rem] lg:grid-cols-2 lg:pt-0">
+        <div className="self-center pb-8 lg:pb-0 lg:pr-10">
+          {course ? <Resume enrollment={enrollment} course={course} name={user?.full_name} /> : <Pitch />}
         </div>
 
         {/* Right: learner */}
-        <div className="relative -mx-5 h-[30rem] sm:h-[36rem] md:-mx-8 lg:static lg:mx-0 lg:h-auto">
+        <div className="relative -mx-5 h-[22rem] sm:h-[28rem] md:-mx-8 lg:static lg:mx-0 lg:h-auto">
           {/* Mobile: bands sit behind the photo only */}
           <Bands
             className="absolute inset-0 lg:hidden"

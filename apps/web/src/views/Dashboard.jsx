@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/api/client";
 import { useAuth } from "@/lib/AuthContext";
-import { getLessonCount, useLearnerSummary } from "@/hooks/useLearner";
+import { getLessonCount, useLearnerSummary, useNextLesson } from "@/hooks/useLearner";
 import { courseImage, isFullAccess, pillarOf } from "@/lib/civic";
 import CourseCard from "@/components/app/CourseCard";
 import { Meter, PillarTag } from "@/components/app/kit";
@@ -18,21 +18,6 @@ const greeting = () => {
   const h = new Date().getHours();
   return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 };
-
-function useNextLesson(enrollment, course) {
-  return useQuery({
-    queryKey: ["nextLesson", course?.id, enrollment?.completed_lesson_ids],
-    enabled: !!course && !!enrollment,
-    queryFn: async () => {
-      const { items } = await api.entities.Lesson.filter(
-        { course_id: course.id },
-        { sort: "order", limit: 100 },
-      );
-      const done = new Set(enrollment.completed_lesson_ids || []);
-      return { lesson: items.find((l) => !done.has(l.id)) || null, total: items.length };
-    },
-  });
-}
 
 // Featured block: the course in progress, or a starter course for someone who hasn't enrolled yet.
 function Hero({ enrollment, course, firstName, stats }) {

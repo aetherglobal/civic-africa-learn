@@ -231,7 +231,9 @@ export default function CourseDetail() {
           )}
 
           <Section
+            id="outline"
             title="Syllabus"
+            className="scroll-mt-20"
             count={`${modules.length} ${modules.length === 1 ? "module" : "modules"} · ${lessons.length} ${lessons.length === 1 ? "lesson" : "lessons"}`}
           >
             <div className="space-y-4">

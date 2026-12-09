@@ -24,7 +24,8 @@ export default function CtaFooter() {
                 />
               </Link>
               <p className="mt-5 max-w-sm text-base leading-7 text-steel">
-                Free civic learning about public resources, for Ghana and Africa.
+                Free civic learning on mining, public money and local government. Starting in Ghana, with
+                pilots in the DR Congo, Zambia and Zimbabwe.
               </p>
 
               <form action="/api/newsletter" method="post" className="mt-8 max-w-sm">

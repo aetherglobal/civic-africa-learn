@@ -44,6 +44,22 @@ export function useMyCertificates() {
 export async function getLessonCount(courseId) {
   return api.entities.Lesson.count({ course_id: courseId });
 }
+// The first lesson the learner hasn't completed, plus the course's lesson count.
+export function useNextLesson(enrollment, course) {
+  return useQuery({
+    queryKey: ["nextLesson", course?.id, enrollment?.completed_lesson_ids],
+    enabled: !!course && !!enrollment,
+    queryFn: async () => {
+      const { items } = await api.entities.Lesson.filter(
+        { course_id: course.id },
+        { sort: "order", limit: 100 },
+      );
+      const done = new Set(enrollment.completed_lesson_ids || []);
+      return { lesson: items.find((l) => !done.has(l.id)) || null, total: items.length };
+    },
+  });
+}
+
 export function useLearnerSummary() {
   const { user } = useAuth();
   const courses = usePublishedCourses();

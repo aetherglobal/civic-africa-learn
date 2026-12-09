@@ -63,9 +63,9 @@ export function PageTitle({ title, description, meta, actions, className }) {
   );
 }
 
-export function Section({ title, count, action, children, className }) {
+export function Section({ id, title, count, action, children, className }) {
   return (
-    <section className={cn("space-y-4", className)}>
+    <section id={id} className={cn("space-y-4", className)}>
       <div className="flex min-h-8 items-center justify-between gap-3">
         <h2 className="type-heading flex items-baseline gap-2">
           {title}
