@@ -36,6 +36,13 @@
       "when": 1796809304715,
       "tag": "0004_user_pillar",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796811132246,
+      "tag": "0005_course_foreign_keys",
+      "breakpoints": true
     }
   ]
 }

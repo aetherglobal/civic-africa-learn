@@ -24,6 +24,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { ArrowRight, Check, ChevronLeft, Loader2, X } from "@/components/icons";
+import * as RadioGroup from "@radix-ui/react-radio-group";
 
 const STEPS = ["country", "language", "topic", "name", "done"];
 
@@ -37,13 +38,12 @@ function resumeStep(user) {
 const TILE =
   "flex min-h-14 w-full items-center gap-3.5 rounded-xs px-4 py-3 text-left text-[0.9375rem] transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
 
-// Filled rows with a check box on the left, after MasterClass's goals step.
-function Tile({ on, onClick, children }) {
+// Filled rows with a check box on the left, after MasterClass's goals step. Radix gives the group
+// one tab stop and arrow-key selection (WAI-ARIA radio pattern).
+function Tile({ value, on, onClick, children }) {
   return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={on}
+    <RadioGroup.Item
+      value={value}
       onClick={onClick}
       className={cn(TILE, on ? "bg-primary/10" : "bg-muted hover:bg-secondary")}
     >
@@ -59,7 +59,7 @@ function Tile({ on, onClick, children }) {
         {on && <Check className="size-3.5" strokeWidth={3} />}
       </span>
       {children}
-    </button>
+    </RadioGroup.Item>
   );
 }
 
@@ -201,14 +201,19 @@ function OnboardingForm({ user }) {
           {key === "country" && (
             <>
               <Question>Where are you learning from?</Question>
-              <div role="radiogroup" aria-label="Country" className="mt-6 grid gap-2 sm:grid-cols-2">
+              <RadioGroup.Root
+                aria-label="Country"
+                value={country}
+                onValueChange={setCountry}
+                className="mt-6 grid gap-2 sm:grid-cols-2"
+              >
                 {COUNTRIES.map((c) => (
-                  <Tile key={c} on={country === c} onClick={() => setCountry(c)}>
+                  <Tile key={c} value={c} on={country === c}>
                     <Flag country={c} />
                     {c}
                   </Tile>
                 ))}
-              </div>
+              </RadioGroup.Root>
               <GuideTip>
                 {user?.onboarded
                   ? "Let's update your profile."
@@ -221,13 +226,18 @@ function OnboardingForm({ user }) {
           {key === "language" && (
             <>
               <Question>Which language do you learn best in?</Question>
-              <div role="radiogroup" aria-label="Language" className="mt-6 grid gap-2">
+              <RadioGroup.Root
+                aria-label="Language"
+                value={lang}
+                onValueChange={setLang}
+                className="mt-6 grid gap-2"
+              >
                 {LANGUAGES.map((l) => (
-                  <Tile key={l} on={lang === l} onClick={() => setLang(l)}>
+                  <Tile key={l} value={l} on={lang === l}>
                     {l}
                   </Tile>
                 ))}
-              </div>
+              </RadioGroup.Root>
               <GuideTip>
                 {country === "Other" ? "Got it." : `Nice, ${country}!`} You can change this any time.
               </GuideTip>
@@ -237,13 +247,19 @@ function OnboardingForm({ user }) {
           {key === "topic" && (
             <>
               <Question>What do you want to understand first?</Question>
-              <div role="radiogroup" aria-label="Topic to start with" className="mt-6 grid gap-2">
+              <RadioGroup.Root
+                aria-label="Topic to start with"
+                value={pillar}
+                onValueChange={setPillar}
+                className="mt-6 grid gap-2"
+              >
                 {Object.entries(PILLARS).map(([k, p]) => (
-                  <Tile key={k} on={pillar === k} onClick={() => setPillar(pillar === k ? "" : k)}>
+                  // Clicking the chosen topic again clears it, since the step is optional.
+                  <Tile key={k} value={k} on={pillar === k} onClick={() => pillar === k && setPillar("")}>
                     {p.label}
                   </Tile>
                 ))}
-              </div>
+              </RadioGroup.Root>
               <GuideTip>Pick one, or skip and browse everything.</GuideTip>
             </>
           )}

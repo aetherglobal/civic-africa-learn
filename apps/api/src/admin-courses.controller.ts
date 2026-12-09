@@ -167,14 +167,12 @@ export class AdminCoursesController {
   @Delete(':id')
   async remove(@SignedIn() user: User, @Param('id') id: string) {
     this.assertAdmin(user);
-    await this.db.transaction(async (tx) => {
-      const [course] = await tx.delete(s.courses).where(eq(s.courses.id, id)).returning({ id: s.courses.id });
-      if (!course) throw new NotFoundException();
-      // Certificates stay: they carry the course title and must keep verifying.
-      for (const t of [s.lessons, s.modules, s.quizzes, s.quizAttempts, s.enrollments, s.courseRatings]) {
-        await tx.delete(t).where(eq(t.course_id, id));
-      }
-    });
+    // Children cascade in the database. Certificates stay: they carry the course title and must keep verifying.
+    const [course] = await this.db
+      .delete(s.courses)
+      .where(eq(s.courses.id, id))
+      .returning({ id: s.courses.id });
+    if (!course) throw new NotFoundException();
     return { ok: true };
   }
 

@@ -10,7 +10,8 @@
     "db:seed": "node scripts/seed.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings=0",
-    "dev": "nest start --watch"
+    "dev": "nest start --watch",
+    "test": "nest build && node --test test/*.test.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
@@ -20,11 +21,12 @@
     "@nestjs/drizzle": "^0.0.2",
     "@nestjs/platform-node": "^12.6.3",
     "@nestjs/storage": "^0.0.5",
+    "@nestjs/throttler": "^6.8.0",
     "drizzle-orm": "^0.45.4",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
-    "zod": "^3.25.76"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@nestjs/cli": "^12.0.15",

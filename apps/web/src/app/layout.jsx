@@ -1,12 +1,15 @@
 import { ClerkProvider } from "@clerk/nextjs";
 import Providers from "./providers";
 import "@/index.css";
+import { SITE_URL } from "@/lib/server-api";
 
 export const metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Africa Civic Commons — Governance Literacy for Every African",
   description:
     "A free, open-access, Pan-African civic-learning platform on mineral governance, public finance and democratic accountability.",
   icons: { icon: "/media/logo-square.png" },
+  openGraph: { siteName: "Africa Civic Commons", images: ["/media/logo-wide.png"] },
 };
 
 export default function RootLayout({ children }) {

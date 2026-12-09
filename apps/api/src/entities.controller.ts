@@ -29,6 +29,7 @@ type Rule = {
 
 const own = (t: any, user: User | null) => eq(t.created_by_id, user?.id ?? '__none__');
 const ownOrAdmin = (t: any) => (user: User | null) => (isAdmin(user) ? undefined : own(t, user));
+const fullAccess = (user: User | null) => isAdmin(user) || user?.access_level === 'full';
 
 export const courseRead = (user: User | null) => {
   if (isAdmin(user)) return undefined;
@@ -36,7 +37,9 @@ export const courseRead = (user: User | null) => {
   const published = eq(c.status, 'published');
   return or(
     and(published, eq(c.scope, 'general')),
-    user?.country ? and(published, eq(c.scope, 'country_specific'), eq(c.country, user.country)) : undefined,
+    user?.country && fullAccess(user)
+      ? and(published, eq(c.scope, 'country_specific'), eq(c.country, user.country))
+      : undefined,
     user ? own(c, user) : undefined,
   );
 };
@@ -49,6 +52,12 @@ const redactQuiz = (row: any, user: User | null) =>
   isAdmin(user) || row.created_by_id === user?.id
     ? row
     : { ...row, questions: undefined, question_count: (row.questions ?? []).length };
+
+/** Answers and explanations are shown only once the learner has passed, so retakes can't harvest the answer key. */
+export const redactBreakdown = (breakdown: unknown, passed: boolean | null) =>
+  passed || !Array.isArray(breakdown)
+    ? breakdown
+    : breakdown.map((item) => ({ ...item, answer: undefined, explanation: undefined }));
 
 const RULES: Record<string, Rule> = {
   Course: { table: s.courses, read: courseRead, write: 'owner' },
@@ -65,7 +74,11 @@ const RULES: Record<string, Rule> = {
     table: s.quizAttempts,
     read: ownOrAdmin(s.quizAttempts),
     write: 'none',
-    redact: (row) => ({ ...row, question_indexes: undefined }),
+    redact: (row, user) => ({
+      ...row,
+      question_indexes: undefined,
+      breakdown: isAdmin(user) ? row.breakdown : redactBreakdown(row.breakdown, row.passed),
+    }),
   },
   CourseRating: { table: s.courseRatings, read: inVisibleCourse(s.courseRatings), write: 'none' },
   Enrollment: { table: s.enrollments, read: ownOrAdmin(s.enrollments), write: 'none' },
@@ -113,8 +126,15 @@ function rule(name: string) {
   return { ...r, cols, clean, canWrite, show };
 }
 
+// Postgres error codes -> messages that don't leak schema details.
+const PG_ERRORS: Record<string, string> = {
+  '23502': 'A required field is missing',
+  '23505': 'That already exists',
+  '22P02': 'A field has the wrong type',
+};
 const badRequest = (err: any): never => {
-  throw new BadRequestException(err?.cause?.message ?? err?.message);
+  const code = err?.cause?.code ?? err?.code;
+  throw new BadRequestException(PG_ERRORS[code] ?? 'Could not save that');
 };
 
 @Controller('entities/:entity')
@@ -171,6 +191,11 @@ export class EntitiesController {
         rows.map((r: Record<string, unknown>) => r.course_id),
       );
     const created = await this.db.insert(e.table).values(rows).returning().catch(badRequest);
+    if (e.child)
+      await this.reReview(
+        user,
+        rows.map((r: Record<string, unknown>) => r.course_id),
+      );
     return Array.isArray(body) ? created.map((r) => e.show(r, user)) : e.show(created[0], user);
   }
 
@@ -192,13 +217,9 @@ export class EntitiesController {
     const data = e.clean(body, user);
     if (!Object.keys(data).length) return e.show(row, user);
     if (e.child && data.course_id !== undefined) await this.assertCourseWritable(user, [data.course_id]);
-    const [updated] = await this.db
-      .update(e.table)
-      .set(data)
-      .where(eq(e.cols.id, id))
-      .returning()
-      .catch(badRequest);
-    return e.show(updated, user);
+    await this.db.update(e.table).set(data).where(eq(e.cols.id, id)).returning().catch(badRequest);
+    await this.reReview(user, e.child ? [row.course_id, data.course_id] : e.table === s.courses ? [id] : []);
+    return e.show((await this.load(name, id, user)).row, user);
   }
 
   @Delete(':id')
@@ -206,7 +227,19 @@ export class EntitiesController {
     const { e, row } = await this.load(name, id, user);
     if (!e.canWrite(user, row)) throw new ForbiddenException();
     await this.db.delete(e.table).where(eq(e.cols.id, id));
+    if (e.child) await this.reReview(user, [row.course_id]);
     return { ok: true };
+  }
+
+  /** A non-admin edit to a published course sends it back to the review queue. */
+  private async reReview(user: User, ids: unknown[]) {
+    if (isAdmin(user)) return;
+    const wanted = [...new Set(ids.filter((id): id is string => typeof id === 'string'))];
+    if (!wanted.length) return;
+    await this.db
+      .update(s.courses)
+      .set({ status: 'pending_review' })
+      .where(and(inArray(s.courses.id, wanted), eq(s.courses.status, 'published')));
   }
 
   private async assertCourseWritable(user: User, ids: unknown[]) {

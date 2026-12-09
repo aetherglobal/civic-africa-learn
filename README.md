@@ -33,6 +33,17 @@ pnpm dev                              # api + web; open http://localhost:3000
 
 After changing `apps/api/src/db/schema.ts`: `pnpm db:generate`, then `pnpm db:migrate`.
 
+### Tests
+
+The API's integration tests (`apps/api/test`) run the compiled controllers against a throwaway database, which they migrate and wipe on every run:
+
+```bash
+docker exec civic-africa-learn-db createdb -U civic civic_africa_learn_test   # once
+TEST_DATABASE_URL=postgresql://civic:civic@localhost:5434/civic_africa_learn_test pnpm test
+```
+
+CI runs them against a Postgres service on every push.
+
 ## Environment
 
 | Variable                            | Used by  | Purpose                                                                                |
@@ -47,16 +58,20 @@ After changing `apps/api/src/db/schema.ts`: `pnpm db:generate`, then `pnpm db:mi
 | `API_URL`                           | web      | Where `/api` is proxied (default `http://localhost:8000`). Must be set at `next build` |
 | `WEB_ORIGIN`                        | api      | Allowed origins for Clerk tokens in production                                         |
 | `R2_*`                              | api      | Media storage; see `apps/api/.env.example`                                             |
+| `MEDIA_URL`                         | api      | Optional public R2 custom domain; media is served from it instead of through the API   |
+| `SITE_URL`                          | web      | Public site address for canonical URLs, the sitemap and share images                   |
 
-In production, set these as platform secrets (Vercel for web, Fly.io for api). The API's `.env` loading is for local dev only, and real environment variables always win.
+With `NODE_ENV=production` the API refuses to start unless `WEB_ORIGIN`, `ADMIN_EMAILS`, `ANTHROPIC_API_KEY` and all `R2_*` are set (`apps/api/src/env.ts`). `GET /api/health` checks the database. In production, set these as platform secrets (Vercel for web, Fly.io for api). The API's `.env` loading is for local dev only, and real environment variables always win.
 
 ## Roles
 
 - **Learner** (default): basic access means reading lessons. An admin can upgrade a learner to full access, which unlocks quizzes, certificates, and country-specific courses.
 - **Admin**: reviews and publishes submitted courses (`/steward`) and manages access (`/admin/access`).
 
+Certificates come only from published courses. A non-admin edit to a published course, or to its lessons or quiz, sends it back to the review queue. Failed quiz attempts don't reveal the answers, and a learner waits 10 minutes before retaking.
+
 To make an existing user an admin: `UPDATE users SET role = 'admin' WHERE email = '…';`
 
 ## Uploads
 
-Lesson videos go through `POST /api/uploads`. The file type is checked from the file bytes, and files are stored in Cloudflare R2 (`R2_BUCKET`) and served through `/api/uploads/:key` with Range support.
+Lesson videos go through `POST /api/uploads`, which is open to admins, full-access learners and course authors, and limited to 20 uploads an hour per account. The file type is checked from the file bytes, and files are stored in Cloudflare R2 (`R2_BUCKET`) and served through `/api/uploads/:key` with Range support, or straight from R2 when `MEDIA_URL` is set.

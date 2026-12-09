@@ -91,7 +91,16 @@ export default function QuizPage() {
   if (!ready || attemptError) {
     return (
       <Page crumbs={crumbs} width="narrow">
-        <Notice title={attemptError ? "The quiz couldn't load" : "Finish every lesson first"} action={back}>
+        <Notice
+          title={
+            attemptError?.status === 429
+              ? "Take a short break"
+              : attemptError
+                ? "The quiz couldn't load"
+                : "Finish every lesson first"
+          }
+          action={back}
+        >
           {attemptError ? attemptError.message : "The final quiz unlocks once all lessons are complete."}
         </Notice>
       </Page>
@@ -114,10 +123,23 @@ export default function QuizPage() {
         qc.invalidateQueries({ queryKey: ["cert"] });
       }
     } catch (e) {
-      toast.error(e.message);
+      // 409: the server already graded this attempt (e.g. the first response was lost), so show that result.
+      const saved = e.status === 409 ? await recover().catch(() => null) : null;
+      if (saved) setResult(saved);
+      else toast.error(e.message);
     } finally {
       setBusy(false);
     }
+  };
+
+  const recover = async () => {
+    const row = await api.entities.QuizAttempt.get(attempt.id);
+    if (!row.submitted_date) return null;
+    const cert = row.passed
+      ? (await api.entities.Certificate.filter({ course_id: id, created_by_id: user.id }, { limit: 1 }))
+          .items[0]
+      : null;
+    return { ...row, pass_mark: passMark, pool_size: attempt.pool_size, certificate_id: cert?.id ?? null };
   };
 
   const retake = () => {
@@ -147,7 +169,7 @@ export default function QuizPage() {
             <h1 className="text-2xl font-semibold tracking-tight">
               {result.passed
                 ? "You passed. Your certificate is ready."
-                : "Not quite yet. Review the lessons and try again."}
+                : "Not quite yet. Review the lessons, then try again in 10 minutes."}
             </h1>
             <p className="text-sm text-muted-foreground">
               You answered {result.total} of {result.pool_size} questions, shuffled for this attempt.
@@ -192,13 +214,17 @@ export default function QuizPage() {
                     {b.type === "open_ended" ? (
                       <>
                         <p className="text-sm">Your answer: {b.given || "—"}</p>
-                        <p className="text-sm text-muted-foreground">Model answer: {b.answer}</p>
+                        {b.answer && (
+                          <p className="text-sm text-muted-foreground">Model answer: {b.answer}</p>
+                        )}
                         {b.feedback && <p className="text-sm text-muted-foreground">{b.feedback}</p>}
                       </>
                     ) : (
-                      <p className="text-sm text-muted-foreground">
-                        Answer: <span className="text-foreground">{b.answer}</span>
-                      </p>
+                      b.answer && (
+                        <p className="text-sm text-muted-foreground">
+                          Answer: <span className="text-foreground">{b.answer}</span>
+                        </p>
+                      )
                     )}
                     {b.explanation && (
                       <p className="border-l-2 pl-3 text-sm text-muted-foreground">{b.explanation}</p>

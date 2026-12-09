@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { boolean, index, integer, jsonb, pgTable, text, timestamp, unique } from 'drizzle-orm/pg-core';
+import { boolean, date, index, integer, jsonb, pgTable, text, timestamp, unique } from 'drizzle-orm/pg-core';
 
 const base = {
   id: text()
@@ -12,6 +12,11 @@ const base = {
     .$onUpdate(() => new Date()),
 };
 const owned = { ...base, created_by_id: text() };
+// Course content and learner records go with their course; certificates deliberately don't.
+const courseId = () =>
+  text()
+    .notNull()
+    .references(() => courses.id, { onDelete: 'cascade' });
 
 export const users = pgTable('users', {
   ...base,
@@ -52,7 +57,7 @@ export const modules = pgTable(
   'modules',
   {
     ...owned,
-    course_id: text().notNull(),
+    course_id: courseId(),
     title: text().notNull(),
     description: text(),
     order: integer(),
@@ -64,8 +69,10 @@ export const lessons = pgTable(
   'lessons',
   {
     ...owned,
-    course_id: text().notNull(),
-    module_id: text().notNull(),
+    course_id: courseId(),
+    module_id: text()
+      .notNull()
+      .references(() => modules.id, { onDelete: 'cascade' }),
     title: text().notNull(),
     order: integer(),
     video_url: text(),
@@ -79,7 +86,7 @@ export const quizzes = pgTable(
   'quizzes',
   {
     ...owned,
-    course_id: text().notNull(),
+    course_id: courseId(),
     title: text(),
     questions: jsonb().notNull().default([]),
   },
@@ -90,7 +97,7 @@ export const quizAttempts = pgTable(
   'quiz_attempts',
   {
     ...owned,
-    course_id: text().notNull(),
+    course_id: courseId(),
     quiz_id: text(),
     question_indexes: integer().array().notNull().default([]),
     breakdown: jsonb(),
@@ -107,7 +114,7 @@ export const enrollments = pgTable(
   'enrollments',
   {
     ...owned,
-    course_id: text().notNull(),
+    course_id: courseId(),
     status: text().notNull().default('active'),
     completed_lesson_ids: text().array().notNull().default([]),
     last_lesson_id: text(),
@@ -122,7 +129,7 @@ export const certificates = pgTable(
     course_id: text().notNull(),
     course_title: text(),
     learner_name: text(),
-    issued_on: text(),
+    issued_on: date(),
     verification_code: text().notNull().unique(),
     score: integer(),
   },
@@ -133,7 +140,7 @@ export const courseRatings = pgTable(
   'course_ratings',
   {
     ...owned,
-    course_id: text().notNull(),
+    course_id: courseId(),
     rating: integer().notNull(),
     review: text(),
     learner_name: text(),

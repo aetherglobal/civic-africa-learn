@@ -13,7 +13,8 @@ let client: Anthropic | undefined;
 
 export async function gradeOpenAnswers(items: OpenItem[]): Promise<OpenResult[]> {
   if (!items.length) return [];
-  client ??= new Anthropic();
+  // Fail well inside the web proxy's 120 s timeout so the learner sees a real error, not a dropped request.
+  client ??= new Anthropic({ timeout: 45_000, maxRetries: 1 });
   const response = await client.beta.messages.parse({
     model: 'claude-opus-5-5',
     max_tokens: 4000,

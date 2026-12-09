@@ -1,0 +1,170 @@
+// Integration tests for the rules that protect certificates and course access.
+// Runs the compiled controllers against a throwaway Postgres: TEST_DATABASE_URL (never DATABASE_URL).
+import assert from 'node:assert/strict';
+import { after, before, beforeEach, describe, test } from 'node:test';
+import { sql } from 'drizzle-orm';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { migrate } from 'drizzle-orm/node-postgres/migrator';
+import * as s from '../dist/db/schema.js';
+import { EntitiesController } from '../dist/entities.controller.js';
+import { LearningController } from '../dist/learning.controller.js';
+
+const url = process.env.TEST_DATABASE_URL;
+if (!url || url === process.env.DATABASE_URL) {
+  throw new Error('Set TEST_DATABASE_URL to a throwaway database (it is wiped on every run).');
+}
+const db = drizzle(url);
+const entities = new EntitiesController(db);
+const learning = new LearningController(db);
+
+const rejects = (promise, status) => assert.rejects(promise, (err) => err.getStatus?.() === status);
+
+let n = 0;
+async function makeUser(fields = {}) {
+  n += 1;
+  const [user] = await db
+    .insert(s.users)
+    .values({ clerk_id: `test_${n}`, email: `u${n}@example.com`, full_name: `User ${n}`, ...fields })
+    .returning();
+  return user;
+}
+
+/** A course with one lesson and a two-question multiple-choice quiz (no AI grading needed). */
+async function makeCourse(owner, fields = {}) {
+  const [course] = await db
+    .insert(s.courses)
+    .values({
+      title: 'Budgets 101',
+      pillar: 'public_finance',
+      created_by_id: owner.id,
+      pass_mark: 50,
+      ...fields,
+    })
+    .returning();
+  const [mod] = await db
+    .insert(s.modules)
+    .values({ course_id: course.id, title: 'M1', order: 1, created_by_id: owner.id })
+    .returning();
+  const [lesson] = await db
+    .insert(s.lessons)
+    .values({ course_id: course.id, module_id: mod.id, title: 'L1', order: 1, created_by_id: owner.id })
+    .returning();
+  const questions = [0, 1].map((i) => ({
+    type: 'multiple_choice',
+    question: `Q${i}`,
+    options: ['right', 'wrong'],
+    correct_index: 0,
+    explanation: 'because',
+  }));
+  await db.insert(s.quizzes).values({ course_id: course.id, questions, created_by_id: owner.id });
+  return { course, lesson };
+}
+
+async function finishLessons(user, courseId, lessonId) {
+  await learning.enroll(user, courseId);
+  await learning.completeLesson(user, lessonId);
+}
+
+before(async () => {
+  await migrate(db, { migrationsFolder: new URL('../drizzle', import.meta.url).pathname });
+});
+beforeEach(async () => {
+  await db.execute(
+    sql`truncate users, courses, modules, lessons, quizzes, quiz_attempts, enrollments, certificates, course_ratings, contact_messages cascade`,
+  );
+});
+after(() => db.$client.end());
+
+describe('course visibility', () => {
+  test('anonymous visitors see published courses only', async () => {
+    const admin = await makeUser({ role: 'admin' });
+    await makeCourse(admin, { status: 'published' });
+    await makeCourse(admin, { status: 'draft', title: 'Draft' });
+    const { items } = await entities.list('Course', null);
+    assert.deepEqual(
+      items.map((c) => c.status),
+      ['published'],
+    );
+  });
+
+  test('country courses need full access', async () => {
+    const admin = await makeUser({ role: 'admin' });
+    const { course } = await makeCourse(admin, {
+      status: 'published',
+      scope: 'country_specific',
+      country: 'Ghana',
+    });
+    const basic = await makeUser({ country: 'Ghana' });
+    const full = await makeUser({ country: 'Ghana', access_level: 'full' });
+    await rejects(entities.get('Course', course.id, basic), 404);
+    assert.equal((await entities.get('Course', course.id, full)).id, course.id);
+  });
+
+  test('learners never receive quiz questions', async () => {
+    const admin = await makeUser({ role: 'admin' });
+    const { course } = await makeCourse(admin, { status: 'published' });
+    const learner = await makeUser();
+    const [quiz] = (await entities.list('Quiz', learner, JSON.stringify({ course_id: course.id }))).items;
+    assert.equal(quiz.questions, undefined);
+    assert.equal(quiz.question_count, 2);
+  });
+});
+
+describe('course authoring', () => {
+  test('a non-admin cannot publish', async () => {
+    const author = await makeUser();
+    const course = await entities.create('Course', author, { title: 'Mine', pillar: 'public_finance' });
+    await rejects(entities.update('Course', course.id, author, { status: 'published' }), 403);
+  });
+
+  test("editing a published course's lessons sends it back to review", async () => {
+    const author = await makeUser();
+    const { course, lesson } = await makeCourse(author, { status: 'published' });
+    await entities.update('Lesson', lesson.id, author, { title: 'Swapped' });
+    assert.equal((await entities.get('Course', course.id, author)).status, 'pending_review');
+  });
+});
+
+describe('quizzes and certificates', () => {
+  test('no learning, and so no certificate, on an unpublished course, even for its author', async () => {
+    const author = await makeUser({ access_level: 'full' });
+    const { course } = await makeCourse(author, { status: 'draft', pass_mark: 0 });
+    await rejects(learning.enroll(author, course.id), 404);
+  });
+
+  test('a pass issues one verifiable certificate; a second submit is refused', async () => {
+    const admin = await makeUser({ role: 'admin' });
+    const { course, lesson } = await makeCourse(admin, { status: 'published' });
+    const learner = await makeUser({ access_level: 'full' });
+    await finishLessons(learner, course.id, lesson.id);
+
+    const attempt = await learning.startQuiz(learner, course.id);
+    assert.equal(attempt.questions[0].correct_index, undefined);
+    const result = await learning.submitQuiz(learner, attempt.id, [0, 0]);
+    assert.equal(result.passed, true);
+    assert.equal(result.breakdown[0].answer, 'right');
+    await rejects(learning.submitQuiz(learner, attempt.id, [0, 0]), 409);
+
+    const [cert] = await db.select().from(s.certificates);
+    const verified = await learning.verify(cert.verification_code.toLowerCase());
+    assert.equal(verified.learner_name, learner.full_name);
+  });
+
+  test('a fail hides the answer key and starts a retake cooldown', async () => {
+    const admin = await makeUser({ role: 'admin' });
+    const { course, lesson } = await makeCourse(admin, { status: 'published' });
+    const learner = await makeUser({ access_level: 'full' });
+    await finishLessons(learner, course.id, lesson.id);
+
+    const attempt = await learning.startQuiz(learner, course.id);
+    const result = await learning.submitQuiz(learner, attempt.id, [1, 1]);
+    assert.equal(result.passed, false);
+    assert.equal(result.breakdown[0].answer, undefined);
+    assert.equal(result.breakdown[0].explanation, undefined);
+    const [stored] = (await entities.list('QuizAttempt', learner)).items;
+    assert.equal(stored.breakdown[0].answer, undefined);
+
+    await rejects(learning.startQuiz(learner, course.id), 429);
+    assert.equal(await db.$count(s.certificates), 0);
+  });
+});

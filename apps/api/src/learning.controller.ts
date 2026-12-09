@@ -1,6 +1,9 @@
 import { randomBytes, randomInt } from 'node:crypto';
 import {
   BadGatewayException,
+  HttpException,
+  HttpStatus,
+  Logger,
   BadRequestException,
   Body,
   ConflictException,
@@ -13,10 +16,11 @@ import {
   Post,
 } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, asc, eq, isNull, sql } from 'drizzle-orm';
+import { Throttle } from '@nestjs/throttler';
+import { and, asc, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { isAdmin, SignedIn } from './auth.js';
-import { courseRead } from './entities.controller.js';
+import { courseRead, redactBreakdown } from './entities.controller.js';
 import { gradeOpenAnswers, type OpenResult } from './grade.js';
 import * as s from './db/schema.js';
 import type { User } from './db/schema.js';
@@ -31,6 +35,8 @@ type Question = {
 };
 
 const QUESTIONS_PER_ATTEMPT = 5;
+const RETAKE_COOLDOWN_MS = 10 * 60 * 1000;
+const log = new Logger('Learning');
 const fullAccess = (user: User) => isAdmin(user) || user.access_level === 'full';
 const verificationCode = () =>
   `ACC-${randomBytes(6).toString('hex').toUpperCase().match(/.{4}/g)!.join('-')}`;
@@ -79,6 +85,7 @@ export class LearningController {
   }
 
   @Post('courses/:id/quiz/attempts')
+  @Throttle({ default: { limit: 10, ttl: 60 * 60 * 1000 } })
   async startQuiz(@SignedIn() user: User, @Param('id') courseId: string) {
     if (!fullAccess(user)) throw new ForbiddenException('Quizzes are part of full access');
     const course = await this.course(courseId, user);
@@ -87,6 +94,7 @@ export class LearningController {
     if (!enrollment || !(await this.lessonIds(courseId)).every((id) => done.has(id))) {
       throw new ForbiddenException('Finish all lessons to unlock the final quiz');
     }
+    await this.assertCooledDown(courseId, user);
     const quiz = await this.quiz(courseId);
     const pool = quiz.questions as Question[];
     if (!pool.length) throw new NotFoundException('This course has no quiz yet');
@@ -116,6 +124,7 @@ export class LearningController {
   }
 
   @Post('quiz-attempts/:id/submit')
+  @Throttle({ default: { limit: 10, ttl: 60 * 60 * 1000 } })
   @HttpCode(200)
   async submitQuiz(@SignedIn() user: User, @Param('id') attemptId: string, @Body('answers') raw: unknown) {
     const [attempt] = await this.db
@@ -148,7 +157,8 @@ export class LearningController {
     let graded: OpenResult[];
     try {
       graded = await gradeOpenAnswers(open.map((o) => o.item));
-    } catch {
+    } catch (err) {
+      log.error(`Grading failed for attempt ${attempt.id}: ${(err as Error)?.message ?? err}`);
       throw new BadGatewayException('We could not grade your written answers. Please try submitting again.');
     }
     const openResults = new Map(open.map((o, k) => [o.i, graded[k]]));
@@ -188,13 +198,14 @@ export class LearningController {
     if (!saved) throw new ConflictException('This attempt was already submitted');
 
     let certificate_id: string | null = null;
-    if (passed) {
+    // Only reviewed courses issue certificates; admins may still take drafts to preview them.
+    if (passed && course.status === 'published') {
       await this.db
         .insert(s.certificates)
         .values({
           course_id: course.id,
           course_title: course.title,
-          learner_name: user.full_name || user.email,
+          learner_name: user.full_name || 'Learner',
           issued_on: new Date().toISOString().slice(0, 10),
           verification_code: verificationCode(),
           score,
@@ -215,7 +226,7 @@ export class LearningController {
       pass_mark: course.pass_mark,
       pool_size: pool.length,
       certificate_id,
-      breakdown,
+      breakdown: redactBreakdown(breakdown, passed),
     };
   }
 
@@ -241,7 +252,7 @@ export class LearningController {
           course_id: courseId,
           rating,
           review,
-          learner_name: user.full_name || user.email.split('@')[0],
+          learner_name: user.full_name || 'Learner',
           created_by_id: user.id,
         })
         .onConflictDoUpdate({ target: [r.created_by_id, r.course_id], set: { rating, review } })
@@ -281,13 +292,39 @@ export class LearningController {
     return cert;
   }
 
+  /** Courses a user can learn from: visible to them and published (admins can also preview drafts). */
   private async course(id: string, user: User) {
     const [course] = await this.db
       .select()
       .from(s.courses)
-      .where(and(eq(s.courses.id, id), courseRead(user)));
+      .where(
+        and(
+          eq(s.courses.id, id),
+          courseRead(user),
+          isAdmin(user) ? undefined : eq(s.courses.status, 'published'),
+        ),
+      );
     if (!course) throw new NotFoundException('Course not found');
     return course;
+  }
+
+  private async assertCooledDown(courseId: string, user: User) {
+    if (isAdmin(user)) return;
+    const a = s.quizAttempts;
+    const [last] = await this.db
+      .select({ passed: a.passed, submitted_date: a.submitted_date })
+      .from(a)
+      .where(and(eq(a.course_id, courseId), eq(a.created_by_id, user.id), isNotNull(a.submitted_date)))
+      .orderBy(desc(a.submitted_date))
+      .limit(1);
+    const wait = last && !last.passed ? last.submitted_date!.getTime() + RETAKE_COOLDOWN_MS - Date.now() : 0;
+    if (wait > 0) {
+      const minutes = Math.ceil(wait / 60_000);
+      throw new HttpException(
+        `Take a moment to review the lessons. You can retake the quiz in ${minutes} minute${minutes === 1 ? '' : 's'}.`,
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
   }
 
   private async enrollment(courseId: string, user: User) {

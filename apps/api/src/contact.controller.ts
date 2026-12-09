@@ -1,5 +1,6 @@
 import { BadRequestException, Body, Controller, HttpCode, Logger, Post } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
+import { Throttle } from '@nestjs/throttler';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { z } from 'zod/v4';
 import { contactMessages } from './db/schema.js';
@@ -45,12 +46,12 @@ async function notify(d: Data) {
   if (!res.ok) log.error(`Resend failed (${res.status}): ${await res.text()}`);
 }
 
-// ponytail: no rate limit; add one at the proxy if spam shows up.
 @Controller('contact')
 export class ContactController {
   constructor(@InjectDrizzle() private readonly db: NodePgDatabase) {}
 
   @Post()
+  @Throttle({ default: { limit: 5, ttl: 60 * 60 * 1000 } })
   @HttpCode(204)
   async create(@Body() body: unknown) {
     const parsed = Message.safeParse(body);

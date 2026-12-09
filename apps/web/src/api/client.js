@@ -64,6 +64,6 @@ export const api = {
   upload: (file) => {
     const body = new FormData();
     body.append("file", file);
-    return request("/api/upload", { method: "POST", body });
+    return request("/api/uploads", { method: "POST", body });
   },
 };
