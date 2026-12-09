@@ -18,8 +18,8 @@ export default function Landing() {
     <div className="bg-white font-landing">
       <SiteNav />
       <Hero />
-      {/* One gap above, between and below every section (also used on the footer). Sections carry no outer vertical padding of their own. */}
-      <div className="flex flex-col gap-20 pt-12 md:gap-32 md:pt-16">
+      {/* One gap between and below every section (also used on the footer); the partner strip sits flush under the hero. Sections carry no outer vertical padding of their own. */}
+      <div className="flex flex-col gap-20 md:gap-32">
         <PartnerStrip />
         <CoursesSection />
         <PillarsSection />
