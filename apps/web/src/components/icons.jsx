@@ -10,14 +10,12 @@ import {
   Award01Icon,
   BankIcon,
   BookOpen01Icon,
-  CancelCircleIcon,
   Cancel01Icon,
   CircleIcon,
   Delete02Icon,
   Download01Icon,
   Key01Icon,
   Link02Icon,
-  Loading03Icon,
   Logout01Icon,
   MinusSignIcon,
   PencilEdit02Icon,
@@ -43,6 +41,7 @@ import {
   NewTwitterIcon,
   Linkedin01Icon,
   YoutubeIcon,
+  EarthIcon,
 } from "@hugeicons/core-free-icons";
 
 const icon = (svg) => {
@@ -62,11 +61,27 @@ export const ChevronUp = icon(ArrowUp01Icon);
 export const ArrowUpRight = icon(ArrowUpRight01Icon);
 export const Circle = icon(CircleIcon);
 export const Download = icon(Download01Icon);
+export const Earth = icon(EarthIcon);
 export const Eye = icon(ViewIcon);
 export const KeyRound = icon(Key01Icon);
 export const Landmark = icon(BankIcon);
 export const Link2 = icon(Link02Icon);
-export const Loader2 = icon(Loading03Icon);
+// Plain circular arc; spin it with `animate-spin`.
+export const Loader2 = ({ size = 24, strokeWidth = 2, ...props }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={strokeWidth}
+    strokeLinecap="round"
+    {...props}
+  >
+    <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+  </svg>
+);
 export const Lock = icon(SquareLock02Icon);
 export const LogOut = icon(Logout01Icon);
 export const Minus = icon(MinusSignIcon);
@@ -83,7 +98,6 @@ export const Trash2 = icon(Delete02Icon);
 export const Upload = icon(Upload01Icon);
 export const Video = icon(Video01Icon);
 export const X = icon(Cancel01Icon);
-export const XCircle = icon(CancelCircleIcon);
 export const User = icon(UserIcon);
 export const Home = icon(Home03Icon);
 export const Verified = icon(CheckmarkBadge02Icon);

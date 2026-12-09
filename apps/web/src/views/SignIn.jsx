@@ -15,8 +15,11 @@ import {
   GoogleButton,
   OrDivider,
   PasswordInput,
+  ResendCode,
   SubmitButton,
 } from "@/components/auth/AuthShell";
+import { useZodForm } from "@/hooks/use-zod-form";
+import { forgotPasswordSchema, loginSchema, resetPasswordSchema } from "@/lib/schemas";
 
 export default function SignIn() {
   const { signIn, fetchStatus } = useSignIn();
@@ -24,13 +27,15 @@ export default function SignIn() {
   const [step, setStep] = useState("password");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
-  const busy = fetchStatus === "fetching";
 
   const go = (next) => {
     setError("");
     setCode("");
+    setPassword("");
+    setConfirmPassword("");
     setStep(next);
   };
 
@@ -66,31 +71,33 @@ export default function SignIn() {
     if (err) setError(clerkMessage(err));
   };
 
-  const withPassword = async (e) => {
-    e.preventDefault();
+  const login = useZodForm(loginSchema, async (data) => {
     setError("");
-    await after(await signIn.password({ emailAddress: email, password }));
-  };
+    await after(await signIn.password({ emailAddress: data.email, password: data.password }));
+  });
 
-  const startReset = async (e) => {
-    e.preventDefault();
+  const forgot = useZodForm(forgotPasswordSchema, async (data) => {
     setError("");
-    const { error: createErr } = await signIn.create({ identifier: email });
+    const { error: createErr } = await signIn.create({ identifier: data.email });
     if (createErr) return setError(clerkMessage(createErr));
     const { error: err } = await signIn.resetPasswordEmailCode.sendCode();
     if (err) return setError(clerkMessage(err));
     go("reset");
-  };
+  });
 
-  const reset = async (e) => {
-    e.preventDefault();
+  const reset = useZodForm(resetPasswordSchema, async (data) => {
     setError("");
     const { error: codeErr } = await signIn.resetPasswordEmailCode.verifyCode({ code });
     if (codeErr) return setError(clerkMessage(codeErr));
     await after(
-      await signIn.resetPasswordEmailCode.submitPassword({ password, signOutOfOtherSessions: true }),
+      await signIn.resetPasswordEmailCode.submitPassword({
+        password: data.password,
+        signOutOfOtherSessions: true,
+      }),
     );
-  };
+  });
+
+  const busy = login.submitting || forgot.submitting || reset.submitting || fetchStatus === "fetching";
 
   const backToSignIn = () => {
     signIn.reset();
@@ -113,10 +120,14 @@ export default function SignIn() {
   );
 
   if (step === "code" || step === "trust") {
-    const verify = (value = code) =>
-      step === "code"
-        ? signIn.emailCode.verifyCode({ code: value }).then(after)
-        : signIn.mfa.verifyEmailCode({ code: value }).then(after);
+    const verify = (value = code) => {
+      setError("");
+      return (
+        step === "code"
+          ? signIn.emailCode.verifyCode({ code: value })
+          : signIn.mfa.verifyEmailCode({ code: value })
+      ).then(after);
+    };
     return (
       <AuthShell
         aside={notYou}
@@ -134,20 +145,17 @@ export default function SignIn() {
             verify();
           }}
         >
-          <CodeInput value={code} onChange={setCode} onComplete={verify} />
+          <CodeInput value={code} onChange={setCode} onComplete={verify} invalid={!!error} />
           <FormError>{error}</FormError>
           <SubmitButton busy={busy} disabled={code.length < 6 || busy}>
             Verify and sign in
           </SubmitButton>
         </form>
         <AuthLinks>
-          <button
-            type="button"
-            className={TEXT_BUTTON}
-            onClick={() => (step === "code" ? signIn.emailCode.sendCode() : signIn.mfa.sendEmailCode())}
-          >
-            Send a new code
-          </button>
+          <ResendCode
+            send={() => (step === "code" ? signIn.emailCode.sendCode() : signIn.mfa.sendEmailCode())}
+            onError={setError}
+          />
           <p>Not there? Check your spam folder.</p>
         </AuthLinks>
       </AuthShell>
@@ -157,21 +165,24 @@ export default function SignIn() {
   if (step === "forgot") {
     return (
       <AuthShell title="Reset your password" description="We'll email you a code to set a new password.">
-        <form className="flex flex-col gap-4" onSubmit={startReset}>
+        <form noValidate className="flex flex-col gap-4" onSubmit={forgot.onSubmit} onInput={forgot.onInput}>
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
             <Input
               id="email"
+              name="email"
               type="email"
               autoComplete="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
+              aria-invalid={!!forgot.errors.email}
             />
+            <FormError>{forgot.errors.email?.[0]}</FormError>
           </div>
-          <FormError>{error}</FormError>
           <SubmitButton busy={busy}>Send reset code</SubmitButton>
+          <FormError>{error}</FormError>
         </form>
         {back}
       </AuthShell>
@@ -184,25 +195,46 @@ export default function SignIn() {
         title="Choose a new password"
         description={`Enter the code we sent to ${email} and your new password.`}
       >
-        <form className="flex flex-col gap-4" onSubmit={reset}>
+        <form noValidate className="flex flex-col gap-4" onSubmit={reset.onSubmit} onInput={reset.onInput}>
           <CodeInput value={code} onChange={setCode} />
           <div className="space-y-2">
             <Label htmlFor="password">New password</Label>
             <PasswordInput
               id="password"
+              name="password"
               autoComplete="new-password"
               required
+              maxLength={72}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              aria-invalid={!!reset.errors.password}
             />
-            <p className="text-xs text-muted-foreground">
-              At least 15 characters. A short phrase is easiest to remember.
-            </p>
+            {reset.errors.password ? (
+              <FormError>{reset.errors.password[0]}</FormError>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                At least 15 characters. A short phrase is easiest to remember.
+              </p>
+            )}
           </div>
-          <FormError>{error}</FormError>
+          <div className="space-y-2">
+            <Label htmlFor="confirm-password">Confirm new password</Label>
+            <PasswordInput
+              id="confirm-password"
+              name="confirmPassword"
+              autoComplete="new-password"
+              required
+              maxLength={72}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              aria-invalid={!!reset.errors.confirmPassword}
+            />
+            <FormError>{reset.errors.confirmPassword?.[0]}</FormError>
+          </div>
           <SubmitButton busy={busy} disabled={code.length < 6 || busy}>
             Reset password and sign in
           </SubmitButton>
+          <FormError>{error}</FormError>
         </form>
         {back}
       </AuthShell>
@@ -211,37 +243,43 @@ export default function SignIn() {
 
   return (
     <AuthShell title="Sign in to Africa Civic Commons">
-      <form className="flex flex-col gap-4" onSubmit={withPassword}>
+      <form noValidate className="flex flex-col gap-4" onSubmit={login.onSubmit} onInput={login.onInput}>
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
           <Input
             id="email"
+            name="email"
             type="email"
             autoComplete="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="name@example.com"
+            aria-invalid={!!login.errors.email}
           />
+          <FormError>{login.errors.email?.[0]}</FormError>
         </div>
         <div className="space-y-2">
           <Label htmlFor="password">Password</Label>
           <PasswordInput
             id="password"
+            name="password"
             autoComplete="current-password"
             required
             placeholder="Enter your password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            aria-invalid={!!login.errors.password}
           />
+          <FormError>{login.errors.password?.[0]}</FormError>
           <div className="flex justify-end">
             <button type="button" className={`${TEXT_BUTTON} text-sm`} onClick={() => go("forgot")}>
               Forgot password?
             </button>
           </div>
         </div>
-        <FormError>{error}</FormError>
         <SubmitButton busy={busy}>Sign in</SubmitButton>
+        <FormError>{error}</FormError>
       </form>
       <OrDivider />
       <GoogleButton onClick={google} disabled={busy} />

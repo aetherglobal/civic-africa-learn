@@ -134,6 +134,12 @@ module.exports = {
         15: ["15px", "24px"],
       },
       keyframes: {
+        shake: {
+          "20%,80%": { translate: "-2px 0" },
+          "40%,60%": { translate: "4px 0" },
+          "50%": { translate: "-4px 0" },
+        },
+        "fade-up": { from: { opacity: "0", translate: "0 0.75rem" } },
         "caret-blink": {
           "0%,70%,100%": { opacity: "1" },
           "20%,50%": { opacity: "0" },
@@ -156,6 +162,8 @@ module.exports = {
         },
       },
       animation: {
+        shake: "shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both",
+        "fade-up": "fade-up 0.35s cubic-bezier(0.23, 1, 0.32, 1) both",
         "caret-blink": "caret-blink 1.1s ease-out infinite",
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",

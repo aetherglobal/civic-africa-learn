@@ -64,14 +64,14 @@ export default function CtaFooter() {
                   </Link>
                 </li>
                 <li>
-                  <a href="#how" className="transition-colors hover:text-forest">
+                  <Link href="/#how" className="transition-colors hover:text-forest">
                     How it works
-                  </a>
+                  </Link>
                 </li>
                 <li>
-                  <a href="#impact" className="transition-colors hover:text-forest">
+                  <Link href="/#impact" className="transition-colors hover:text-forest">
                     About
-                  </a>
+                  </Link>
                 </li>
                 <li>
                   <Link href="/register" className="transition-colors hover:text-forest">
@@ -135,6 +135,12 @@ export default function CtaFooter() {
           <div className="mt-14 flex flex-col gap-4 border-t border-line-soft py-6 text-sm text-steel-muted md:mt-16 md:flex-row md:items-center md:justify-between">
             <p>© {new Date().getFullYear()} Africa Civic Commons. All rights reserved.</p>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <Link href="/terms" className="transition-colors hover:text-forest">
+                Terms of Service
+              </Link>
+              <Link href="/privacy" className="transition-colors hover:text-forest">
+                Privacy Policy
+              </Link>
               <a
                 href="#top"
                 className="inline-flex items-center gap-1.5 font-medium text-ink transition-colors hover:text-forest"

@@ -1,21 +1,59 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 import { Image } from "@/components/ui/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Loader2, XCircle } from "@/components/icons";
+import { Loader2 } from "@/components/icons";
+import { cn } from "@/lib/utils";
 
 const JOURNEY = ["Account", "Verify email", "Profile"];
 
-export const clerkMessage = (error) =>
-  error?.errors?.[0]?.longMessage ||
-  error?.errors?.[0]?.message ||
-  error?.longMessage ||
-  error?.message ||
-  "Something went wrong. Please try again.";
+const credentials = "Incorrect email or password.";
+const tooManyAttempts = "Too many attempts. Request a new code and try again.";
+
+// Friendly copy for the Clerk error codes people actually hit; anything else falls back to Clerk's own text.
+const MESSAGES = {
+  form_identifier_not_found: credentials,
+  form_password_incorrect: credentials,
+  form_password_or_identifier_incorrect: credentials,
+  strategy_for_user_invalid: credentials,
+  form_password_compromised: "For your security, reset your password before signing in.",
+  user_locked: "Your account is locked after too many attempts. Try again later, or reset your password.",
+  account_lockout_warning:
+    "One attempt left before your account is locked. Reset your password if you're unsure.",
+  too_many_requests: "Too many attempts. Wait a few minutes and try again.",
+  form_identifier_exists: "An account with this email may already exist. Try signing in instead.",
+  sign_up_mode_restricted: "New sign-ups are closed right now.",
+  form_password_pwned: "This password has appeared in a data breach. Choose a different one.",
+  form_password_not_strong_enough: "This password is too easy to guess. Choose a stronger one.",
+  form_password_size_in_bytes_exceeded: "This password is too long. Use a shorter one.",
+  form_password_length_too_short: "Use at least 15 characters.",
+  form_password_validation_failed: "Incorrect password. Try again.",
+  form_new_password_matches_current: "Choose a password that's different from your current one.",
+  form_code_incorrect: "That code is incorrect. Check it and try again.",
+  verification_expired: "That code has expired. Request a new one.",
+  verification_failed: tooManyAttempts,
+  verification_code_too_many_attempts: tooManyAttempts,
+  verification_code_too_many_requests: "Wait 30 seconds before requesting another code.",
+  verification_code_rate_limit_exceeded: "Too many code requests. Try again later.",
+  verification_not_sent: "Request a new code to continue.",
+  session_exists: "You're already signed in.",
+  identifier_already_signed_in: "You're already signed in.",
+};
+
+export const clerkMessage = (error) => {
+  const e = error?.errors?.[0] ?? error;
+  return MESSAGES[e?.code] || e?.longMessage || e?.message || "Something went wrong. Please try again.";
+};
+
+// Which form field a Clerk error belongs to ("email" | "password"), if any.
+export const clerkField = (error) =>
+  ({ email_address: "email", identifier: "email", password: "password" })[
+    error?.errors?.[0]?.meta?.paramName
+  ];
 
 export const TEXT_BUTTON =
   "relative rounded-xs font-medium text-brand underline underline-offset-4 outline-none after:absolute after:inset-x-0 after:-inset-y-1.5 focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:text-muted-foreground disabled:no-underline";
@@ -148,37 +186,63 @@ export function PasswordInput(props) {
 
 const SLOT = "h-12 w-10 text-lg font-medium tabular-nums";
 
-export function CodeInput({ value, onChange, onComplete }) {
+export function CodeInput({ value, onChange, onComplete, invalid }) {
   return (
-    <InputOTP
-      maxLength={6}
-      value={value}
-      onChange={onChange}
-      onComplete={onComplete}
-      autoFocus
-      inputMode="numeric"
-      autoComplete="one-time-code"
-      aria-label="6-digit code"
-      containerClassName="gap-4"
-    >
-      {[0, 3].map((start) => (
-        <InputOTPGroup key={start}>
-          {[start, start + 1, start + 2].map((i) => (
-            <InputOTPSlot key={i} index={i} className={SLOT} />
-          ))}
-        </InputOTPGroup>
-      ))}
-    </InputOTP>
+    <div className={cn("w-fit", invalid && "motion-safe:animate-shake")}>
+      <InputOTP
+        maxLength={6}
+        value={value}
+        onChange={onChange}
+        onComplete={onComplete}
+        autoFocus
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        aria-label="6-digit code"
+        aria-invalid={invalid || undefined}
+        containerClassName="gap-4"
+      >
+        {[0, 3].map((start) => (
+          <InputOTPGroup key={start}>
+            {[start, start + 1, start + 2].map((i) => (
+              <InputOTPSlot key={i} index={i} className={cn(SLOT, invalid && "border-destructive")} />
+            ))}
+          </InputOTPGroup>
+        ))}
+      </InputOTP>
+    </div>
   );
 }
 
-export function FormError({ children }) {
+export function FormError({ children, className }) {
   if (!children) return null;
   return (
-    <Alert variant="destructive">
-      <XCircle className="size-4" />
-      <AlertDescription>{children}</AlertDescription>
-    </Alert>
+    <div
+      role="alert"
+      className={cn("text-sm font-light text-destructive motion-safe:animate-fade-up", className)}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function ResendCode({ send, onError }) {
+  const [sending, setSending] = useState(false);
+  return (
+    <button
+      type="button"
+      className={TEXT_BUTTON}
+      disabled={sending}
+      onClick={async () => {
+        setSending(true);
+        onError("");
+        const { error } = await send();
+        setSending(false);
+        if (error) onError(clerkMessage(error));
+        else toast.success("We've sent you a new code");
+      }}
+    >
+      Send a new code
+    </button>
   );
 }
 

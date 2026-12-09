@@ -1,7 +1,6 @@
 "use client";
 import React, { useRef, useState } from "react";
 import { useSize } from "@/hooks/use-size";
-import Link from "next/link";
 import { api } from "@/api/client";
 import { useAuth } from "@/lib/AuthContext";
 import { LANGUAGES, COUNTRIES, PILLARS, PILLAR_IMAGES } from "@/lib/civic";
@@ -10,71 +9,66 @@ import { Properties } from "@/components/app/kit";
 import CertificateView from "@/components/certificates/CertificateView";
 import { FormError, LogoMark } from "@/components/auth/AuthShell";
 import { Image } from "@/components/ui/image";
+import { Flag } from "@/components/Flag";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@/components/ui/command";
-import { ArrowRight, Check, ChevronDown, Loader2 } from "@/components/icons";
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { ArrowRight, Check, ChevronLeft, Loader2, X } from "@/components/icons";
 
-const STEPS = [
-  { key: "welcome", title: "Welcome" },
-  { key: "name", title: "Your name" },
-  { key: "place", title: "Country and language" },
-  { key: "topic", title: "First topic" },
-  { key: "done", title: "All set" },
-];
+const STEPS = ["country", "language", "topic", "name", "done"];
 
-function CountryPicker({ value, onChange }) {
-  const [open, setOpen] = useState(false);
+// Resume at the first unanswered question. Topic is optional, so anyone without one lands there before the name.
+function resumeStep(user) {
+  if (!user || user.onboarded || !user.country) return 0;
+  if (!user.preferred_language) return 1;
+  return user.pillar ? 3 : 2;
+}
+
+const TILE =
+  "flex min-h-11 w-full items-center gap-3 rounded-xs border px-4 py-2.5 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
+
+function Tile({ on, onClick, children }) {
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button
-          id="country"
-          type="button"
-          role="combobox"
-          aria-expanded={open}
-          aria-controls="country-options"
-          className="flex h-10 w-full items-center gap-3 rounded-xs border border-input bg-transparent px-3 text-left text-sm outline-none transition-colors focus-visible:border-primary"
-        >
-          <span className={cn("flex-1", !value && "text-muted-foreground")}>
-            {value || "Search for your country"}
-          </span>
-          <ChevronDown className="size-4 text-muted-foreground" />
-        </button>
-      </PopoverTrigger>
-      <PopoverContent id="country-options" className="w-[--radix-popover-trigger-width] p-0" align="start">
-        <Command>
-          <CommandInput placeholder="Search countries…" />
-          <CommandList>
-            <CommandEmpty>No country found. Choose “Other”.</CommandEmpty>
-            <CommandGroup>
-              {COUNTRIES.map((c) => (
-                <CommandItem
-                  key={c}
-                  value={c}
-                  onSelect={() => {
-                    onChange(c);
-                    setOpen(false);
-                  }}
-                >
-                  {c}
-                  <Check className={cn("ml-auto size-4", value === c ? "opacity-100" : "opacity-0")} />
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          </CommandList>
-        </Command>
-      </PopoverContent>
-    </Popover>
+    <button
+      type="button"
+      role="radio"
+      aria-checked={on}
+      onClick={onClick}
+      className={cn(TILE, on ? "border-primary bg-primary/10" : "border-input hover:bg-muted")}
+    >
+      {children}
+      {on && <Check className="ml-auto size-4 shrink-0" strokeWidth={2.5} />}
+    </button>
+  );
+}
+
+function Question({ children }) {
+  return <h1 className="text-2xl font-semibold tracking-tight">{children}</h1>;
+}
+
+// The guide: our logo mark with a short tip under the options, explaining why we ask.
+function GuideTip({ children }) {
+  return (
+    <div className="mt-6 flex items-center gap-3">
+      <LogoMark className="size-10 shrink-0" />
+      <p
+        aria-live="polite"
+        className="relative rounded-xl border bg-card px-3.5 py-2.5 text-sm text-muted-foreground before:absolute before:-left-[6px] before:top-1/2 before:size-2.5 before:-translate-y-1/2 before:rotate-45 before:border-b before:border-l before:bg-card"
+      >
+        {children}
+      </p>
+    </div>
   );
 }
 
@@ -91,22 +85,17 @@ export default function Onboarding() {
 }
 
 function OnboardingForm({ user }) {
-  const [step, setStep] = useState(0);
+  const { logout } = useAuth();
+  const [step, setStep] = useState(() => resumeStep(user));
   const [name, setName] = useState(user?.full_name || "");
   const [country, setCountry] = useState(user?.country || "");
   const [lang, setLang] = useState(user?.preferred_language || "English");
-  const [pillar, setPillar] = useState("");
+  const [pillar, setPillar] = useState(user?.pillar || "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const key = STEPS[step].key;
-  const canContinue = {
-    welcome: true,
-    name: name.trim().length > 1,
-    place: !!country,
-    topic: true,
-    done: true,
-  }[key];
+  const key = STEPS[step];
+  const ready = { country: !!country, name: name.trim().length > 1 }[key] ?? true;
   const firstName = name.trim().split(" ")[0];
   const destination = pillar ? `/courses?pillar=${pillar}` : "/dashboard";
 
@@ -114,7 +103,13 @@ function OnboardingForm({ user }) {
     setSaving(true);
     setError("");
     try {
-      await api.updateMe({ full_name: name.trim(), country, preferred_language: lang, onboarded: true });
+      await api.updateMe({
+        full_name: name.trim(),
+        country,
+        preferred_language: lang,
+        pillar: pillar || null,
+        onboarded: true,
+      });
       setStep(STEPS.length - 1);
     } catch (e) {
       setError(e.message || "We couldn't save your profile. Check your connection and try again.");
@@ -125,95 +120,144 @@ function OnboardingForm({ user }) {
 
   const next = (e) => {
     e.preventDefault();
-    if (!canContinue || saving) return;
+    if (!ready || saving) return;
     if (key === "done") window.location.href = destination;
-    else if (key === "topic") save();
-    else setStep(step + 1);
+    else if (key === "name") save();
+    else {
+      // Best effort, so a returning learner resumes here. The final save resends everything.
+      const answer = {
+        country: { country },
+        language: { preferred_language: lang },
+        topic: { pillar: pillar || null },
+      }[key];
+      api.updateMe(answer).catch(() => {});
+      setStep(step + 1);
+    }
   };
 
   const cta = {
-    welcome: "Let's begin",
-    name: "Continue",
-    place: "Continue",
-    topic: pillar ? "Save and continue" : "Skip for now",
+    country: "Continue",
+    language: "Continue",
+    topic: pillar ? "Continue" : "Skip for now",
+    name: "Save my profile",
     done: pillar ? `Start with ${PILLARS[pillar].short}` : "Go to my dashboard",
   }[key];
 
-  const back = step > 0 && key !== "done" && (
-    <Button
-      type="button"
-      variant="outline"
-      className="min-w-32"
-      onClick={() => setStep(step - 1)}
-      disabled={saving}
-    >
-      Back
-    </Button>
-  );
+  const questions = STEPS.length - 1;
 
   return (
     <div className="flex min-h-svh flex-col text-sm">
-      <header className="flex items-center justify-between gap-4 border-b px-6 py-4">
-        <Link href="/" aria-label="Africa Civic Commons home">
-          <LogoMark className="size-11" />
-        </Link>
-        <p className="text-sm text-muted-foreground">
-          Step {step + 1} of {STEPS.length} · {STEPS[step].title}
-        </p>
-      </header>
-      <div
-        className="h-1 bg-border"
-        role="progressbar"
-        aria-label="Profile setup progress"
-        aria-valuemin={1}
-        aria-valuemax={STEPS.length}
-        aria-valuenow={step + 1}
-      >
+      <header className="mx-auto flex w-full max-w-xl items-center gap-4 px-6 pt-6">
+        <AlertDialog>
+          <AlertDialogTrigger
+            disabled={saving}
+            aria-label="Exit and log out"
+            className="-m-2 rounded-xs p-2 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          >
+            <X className="size-5" />
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Log out and exit setup?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Your answers so far are saved. You can pick up where you left off next time you sign in.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel className="rounded-xs">Keep going</AlertDialogCancel>
+              <AlertDialogAction className="rounded-xs" onClick={() => logout()}>
+                Log out
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+        {step > 0 && key !== "done" ? (
+          <button
+            type="button"
+            onClick={() => setStep(step - 1)}
+            disabled={saving}
+            aria-label="Back"
+            className="-m-2 rounded-xs p-2 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          >
+            <ChevronLeft className="size-5" />
+          </button>
+        ) : (
+          <span className="block size-5" />
+        )}
         <div
-          className="h-full bg-brand transition-[width] duration-500"
-          style={{ width: `${((step + 1) / STEPS.length) * 100}%` }}
-        />
-      </div>
+          className="h-2 flex-1 overflow-hidden rounded-full bg-border"
+          role="progressbar"
+          aria-label="Profile setup progress"
+          aria-valuemin={0}
+          aria-valuemax={questions}
+          aria-valuenow={Math.min(step, questions)}
+        >
+          <div
+            className="h-full rounded-full bg-brand transition-[width] duration-500"
+            style={{ width: `${(Math.min(step + 1, questions) / questions) * 100}%` }}
+          />
+        </div>
+      </header>
 
-      <form onSubmit={next} className="flex flex-1 justify-center px-6 py-16">
-        <div key={key} className="animate-rise w-full max-w-md">
-          {key === "welcome" && (
+      <form onSubmit={next} className="mx-auto flex w-full max-w-xl flex-1 flex-col px-6 pb-8 pt-10">
+        <div key={key} className="animate-rise flex-1">
+          {key === "country" && (
             <>
-              <div>
-                <p className="text-sm font-medium text-brand">Akwaaba{firstName ? `, ${firstName}` : ""}</p>
-                <h1 className="mt-2 text-3xl font-bold tracking-tight">
-                  {user?.onboarded ? "Update your learning profile" : "Set up your learning profile"}
-                </h1>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  Three questions, about a minute. You can change every answer later.
-                </p>
-              </div>
-              <ol className="mt-10 divide-y rounded-xs border">
-                {[
-                  ["Your name", "As it should appear on certificates"],
-                  ["Country and language", "Decides which country courses you see"],
-                  ["A first topic", "Optional. Where you'd like to start"],
-                ].map(([t, d], i) => (
-                  <li key={t} className="flex items-baseline gap-4 px-4 py-3">
-                    <span className="w-4 shrink-0 tabular-nums text-muted-foreground">{i + 1}</span>
-                    <span className="flex-1 font-medium">{t}</span>
-                    <span className="hidden text-sm text-muted-foreground sm:block">{d}</span>
-                  </li>
+              <Question>Where are you learning from?</Question>
+              <div role="radiogroup" aria-label="Country" className="mt-6 grid gap-2 sm:grid-cols-2">
+                {COUNTRIES.map((c) => (
+                  <Tile key={c} on={country === c} onClick={() => setCountry(c)}>
+                    <Flag country={c} />
+                    {c}
+                  </Tile>
                 ))}
-              </ol>
+              </div>
+              <GuideTip>
+                {user?.onboarded
+                  ? "Let's update your profile."
+                  : `Akwaaba${firstName ? `, ${firstName}` : ""}!`}{" "}
+                Some courses cover laws and funds for one country only.
+              </GuideTip>
+            </>
+          )}
+
+          {key === "language" && (
+            <>
+              <Question>Which language do you learn best in?</Question>
+              <div role="radiogroup" aria-label="Language" className="mt-6 grid gap-2">
+                {LANGUAGES.map((l) => (
+                  <Tile key={l} on={lang === l} onClick={() => setLang(l)}>
+                    {l}
+                  </Tile>
+                ))}
+              </div>
+              <GuideTip>
+                {country === "Other" ? "Got it." : `Nice, ${country}!`} You can change this any time.
+              </GuideTip>
+            </>
+          )}
+
+          {key === "topic" && (
+            <>
+              <Question>What do you want to understand first?</Question>
+              <div role="radiogroup" aria-label="Topic to start with" className="mt-6 grid gap-2">
+                {Object.entries(PILLARS).map(([k, p]) => (
+                  <Tile key={k} on={pillar === k} onClick={() => setPillar(pillar === k ? "" : k)}>
+                    <Image src={PILLAR_IMAGES[k]} alt="" className="-my-1 -ml-2 size-9 shrink-0 rounded-xs" />
+                    <span className="size-2 shrink-0 rounded-full" style={{ background: p.color }} />
+                    {p.label}
+                  </Tile>
+                ))}
+              </div>
+              <GuideTip>Pick one, or skip and browse everything.</GuideTip>
             </>
           )}
 
           {key === "name" && (
             <>
-              <StepTitle
-                title="What name should your certificates show?"
-                text="Use your full name, spelled the way you want it on an official record."
-              />
-              <div className="space-y-1.5">
-                <Label htmlFor="name" className="text-sm">
-                  Full name
-                </Label>
+              <Question>What name should your certificates show?</Question>
+              <div className="mt-6 space-y-1.5">
+                <Label htmlFor="name">Full name</Label>
                 <Input
                   id="name"
                   autoFocus
@@ -223,114 +267,17 @@ function OnboardingForm({ user }) {
                   onChange={(e) => setName(e.target.value)}
                 />
               </div>
+              <GuideTip>Last one. Spell it the way you want it on an official record.</GuideTip>
               <CertificatePreview name={name.trim()} />
-            </>
-          )}
-
-          {key === "place" && (
-            <>
-              <StepTitle
-                title="Where are you learning from?"
-                text="Some courses cover laws and funds that apply in one country only."
-              />
-              <div className="space-y-1.5">
-                <Label htmlFor="country" className="text-sm">
-                  Country
-                </Label>
-                <CountryPicker value={country} onChange={setCountry} />
-              </div>
-              <fieldset className="mt-5 space-y-1.5">
-                <legend className="mb-1.5 text-sm font-medium">Language you learn best in</legend>
-                <div
-                  role="radiogroup"
-                  aria-label="Language"
-                  className="grid grid-cols-2 gap-1.5 sm:grid-cols-4"
-                >
-                  {LANGUAGES.map((l) => (
-                    <button
-                      key={l}
-                      type="button"
-                      role="radio"
-                      aria-checked={lang === l}
-                      onClick={() => setLang(l)}
-                      className={cn(
-                        "flex h-10 items-center justify-between gap-1.5 rounded-xs border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                        lang === l
-                          ? "border-primary bg-primary/15 text-brand"
-                          : "border-input text-muted-foreground hover:bg-muted hover:text-foreground",
-                      )}
-                    >
-                      {l}
-                      {lang === l && <Check className="size-3.5" strokeWidth={2.5} />}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-            </>
-          )}
-
-          {key === "topic" && (
-            <>
-              <StepTitle
-                title="What do you want to understand first?"
-                text="Pick the topic that matters most to your community right now. You can skip this."
-              />
-              <div role="radiogroup" aria-label="Topic to start with" className="mt-10 space-y-2">
-                {Object.entries(PILLARS).map(([k, p]) => {
-                  const on = pillar === k;
-                  return (
-                    <button
-                      key={k}
-                      type="button"
-                      role="radio"
-                      aria-checked={on}
-                      onClick={() => setPillar(on ? "" : k)}
-                      className={cn(
-                        "flex w-full items-center gap-3 rounded-xs border p-2 pr-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                        on ? "border-primary bg-primary/10" : "border-input hover:bg-muted/50",
-                      )}
-                    >
-                      <Image src={PILLAR_IMAGES[k]} alt="" className="size-10 shrink-0 rounded-xs" />
-                      <span className="min-w-0 flex-1">
-                        <span className="flex items-center gap-2 font-medium">
-                          <span className="size-2 shrink-0 rounded-full" style={{ background: p.color }} />
-                          {p.label}
-                        </span>
-                        {on && (
-                          <span className="mt-0.5 block text-sm leading-snug text-muted-foreground">
-                            {p.description}
-                          </span>
-                        )}
-                      </span>
-                      <span
-                        className={cn(
-                          "grid size-4 shrink-0 place-items-center rounded-full border",
-                          on ? "border-brand bg-brand text-brand-foreground" : "border-input",
-                        )}
-                      >
-                        {on && <Check className="size-2.5" strokeWidth={3} />}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-              <FormError>{error}</FormError>
+              <FormError className="mt-4">{error}</FormError>
             </>
           )}
 
           {key === "done" && (
             <>
-              <div>
-                <span className="grid size-10 place-items-center rounded-full bg-primary/15 text-brand">
-                  <Check className="size-5" strokeWidth={2.5} />
-                </span>
-                <h1 className="mt-6 text-3xl font-bold tracking-tight">You&apos;re set, {firstName}</h1>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  Your profile is saved. You can change it any time from the account menu.
-                </p>
-              </div>
+              <Question>You&apos;re all set, {firstName}</Question>
               <Properties
-                className="mt-10 rounded-xs border px-4"
+                className="mt-6 rounded-xs border px-4"
                 items={[
                   ["Certificate name", name.trim()],
                   ["Country", country],
@@ -338,29 +285,28 @@ function OnboardingForm({ user }) {
                   ["Starting with", pillar ? PILLARS[pillar].label : "Your dashboard"],
                 ]}
               />
+              <GuideTip>Here&apos;s what I saved. You can change it any time from the account menu.</GuideTip>
             </>
           )}
+        </div>
 
-          <div className="mt-9 flex flex-wrap items-center justify-between gap-3">
-            {back ||
-              (key === "done" && pillar ? (
-                <Button asChild variant="outline" className="min-w-32">
-                  <a href="/dashboard">Go to dashboard</a>
-                </Button>
-              ) : (
-                <span />
-              ))}
-            <Button
-              type="submit"
-              disabled={!canContinue || saving}
-              variant={key === "topic" && !pillar ? "outline" : "default"}
-              className="min-w-32"
-            >
-              {saving && <Loader2 className="animate-spin" />}
-              {saving ? "Saving…" : cta}
-              {!saving && <ArrowRight />}
+        <div className="mt-10 flex flex-col gap-2">
+          <Button
+            type="submit"
+            size="lg"
+            disabled={!ready || saving}
+            variant={key === "topic" && !pillar ? "outline" : "default"}
+            className="w-full rounded-xs"
+          >
+            {saving && <Loader2 className="animate-spin" />}
+            {saving ? "Saving…" : cta}
+            {!saving && key === "done" && <ArrowRight />}
+          </Button>
+          {key === "done" && pillar && (
+            <Button asChild variant="ghost" className="w-full rounded-xs">
+              <a href="/dashboard">Go to dashboard instead</a>
             </Button>
-          </div>
+          )}
         </div>
       </form>
     </div>
@@ -388,15 +334,6 @@ function CertificatePreview({ name }) {
           </div>
         )}
       </div>
-    </div>
-  );
-}
-
-function StepTitle({ title, text }) {
-  return (
-    <div className="mb-10">
-      <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
-      <p className="mt-2 text-sm text-muted-foreground">{text}</p>
     </div>
   );
 }

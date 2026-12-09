@@ -9,21 +9,18 @@ import {
   AuthLinks,
   AuthShell,
   TEXT_BUTTON,
+  clerkField,
   clerkMessage,
   CodeInput,
   FormError,
   GoogleButton,
   OrDivider,
   PasswordInput,
+  ResendCode,
   SubmitButton,
 } from "@/components/auth/AuthShell";
-import { Check } from "@/components/icons";
-
-const PERKS = [
-  "Free courses on minerals, money and local government",
-  "Lessons in English, Twi, Ewe and more",
-  "Certificates anyone can verify",
-];
+import { useZodForm } from "@/hooks/use-zod-form";
+import { signupSchema } from "@/lib/schemas";
 
 export default function SignUp() {
   const { signUp, fetchStatus } = useSignUp();
@@ -31,9 +28,27 @@ export default function SignUp() {
   const [step, setStep] = useState("details");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
-  const busy = fetchStatus === "fetching";
+  const [fieldErrors, setFieldErrors] = useState({});
+
+  const form = useZodForm(signupSchema, async (data) => {
+    setError("");
+    setFieldErrors({});
+    const { error: err } = await signUp.password({ emailAddress: data.email, password: data.password });
+    if (err) {
+      const field = clerkField(err);
+      return field ? setFieldErrors({ [field]: clerkMessage(err) }) : setError(clerkMessage(err));
+    }
+    const { error: sendErr } = await signUp.verifications.sendEmailCode();
+    if (sendErr) return setError(clerkMessage(sendErr));
+    setStep("verify");
+  });
+  const busy = form.submitting || fetchStatus === "fetching";
+  const emailError = form.errors.email?.[0] ?? fieldErrors.email;
+  const passwordError = form.errors.password?.[0] ?? fieldErrors.password;
+  const confirmError = form.errors.confirmPassword?.[0];
 
   const google = async () => {
     setError("");
@@ -43,16 +58,6 @@ export default function SignUp() {
       redirectUrl: "/onboarding",
     });
     if (err) setError(clerkMessage(err));
-  };
-
-  const create = async (e) => {
-    e.preventDefault();
-    setError("");
-    const { error: err } = await signUp.password({ emailAddress: email, password });
-    if (err) return setError(clerkMessage(err));
-    const { error: sendErr } = await signUp.verifications.sendEmailCode();
-    if (sendErr) return setError(clerkMessage(sendErr));
-    setStep("verify");
   };
 
   const verify = async (value = code) => {
@@ -74,6 +79,7 @@ export default function SignUp() {
   const changeEmail = () => {
     setCode("");
     setError("");
+    setFieldErrors({});
     setStep("details");
   };
 
@@ -95,16 +101,14 @@ export default function SignUp() {
             verify();
           }}
         >
-          <CodeInput value={code} onChange={setCode} onComplete={verify} />
+          <CodeInput value={code} onChange={setCode} onComplete={verify} invalid={!!error} />
           <FormError>{error}</FormError>
           <SubmitButton busy={busy} disabled={code.length < 6 || busy}>
             Verify and continue
           </SubmitButton>
         </form>
         <AuthLinks>
-          <button type="button" className={TEXT_BUTTON} onClick={() => signUp.verifications.sendEmailCode()}>
-            Send a new code
-          </button>
+          <ResendCode send={() => signUp.verifications.sendEmailCode()} onError={setError} />
           <button type="button" className={TEXT_BUTTON} onClick={changeEmail}>
             Use a different email
           </button>
@@ -116,43 +120,67 @@ export default function SignUp() {
 
   return (
     <AuthShell journey={0} title="Join the commons" description="Free forever. Takes about a minute.">
-      <ul className="flex flex-col gap-1 text-sm text-muted-foreground">
-        {PERKS.map((p) => (
-          <li key={p} className="flex items-center gap-2">
-            <Check className="size-4 text-brand" /> {p}
-          </li>
-        ))}
-      </ul>
-      <form className="flex flex-col gap-4" onSubmit={create}>
+      <form
+        noValidate
+        className="flex flex-col gap-4"
+        onSubmit={form.onSubmit}
+        onInput={(e) => {
+          setFieldErrors({});
+          form.onInput(e);
+        }}
+      >
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
           <Input
             id="email"
+            name="email"
             type="email"
             autoComplete="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="name@example.com"
+            aria-invalid={!!emailError}
           />
+          <FormError>{emailError}</FormError>
         </div>
         <div className="space-y-2">
           <Label htmlFor="password">Password</Label>
           <PasswordInput
             id="password"
+            name="password"
             autoComplete="new-password"
             required
-            minLength={15}
             maxLength={72}
             placeholder="At least 15 characters"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            aria-invalid={!!passwordError}
           />
-          <p className="text-sm text-muted-foreground">A short phrase is easiest to remember.</p>
+          {passwordError ? (
+            <FormError>{passwordError}</FormError>
+          ) : (
+            <p className="text-sm text-muted-foreground">A short phrase is easiest to remember.</p>
+          )}
         </div>
-        <FormError>{error}</FormError>
-        <div id="clerk-captcha" />
+        <div className="space-y-2">
+          <Label htmlFor="confirm-password">Confirm password</Label>
+          <PasswordInput
+            id="confirm-password"
+            name="confirmPassword"
+            autoComplete="new-password"
+            required
+            maxLength={72}
+            placeholder="Type it again"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            aria-invalid={!!confirmError}
+          />
+          <FormError>{confirmError}</FormError>
+        </div>
         <SubmitButton busy={busy}>Create account</SubmitButton>
+        <div id="clerk-captcha" />
+        <FormError>{error}</FormError>
       </form>
       <OrDivider />
       <GoogleButton onClick={google} disabled={busy}>
