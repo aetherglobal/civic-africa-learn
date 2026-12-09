@@ -68,10 +68,6 @@ const COURSE_IMAGES = {
   access_to_information: photos("information", 2),
 };
 
-export const PILLAR_IMAGES = Object.fromEntries(
-  Object.entries(COURSE_IMAGES).map(([k, list]) => [k, list[0]]),
-);
-
 export function pillarOf(key) {
   return PILLARS[key] || PILLARS.subnational_governance;
 }
