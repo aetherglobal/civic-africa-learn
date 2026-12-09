@@ -3,6 +3,7 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { PgColumn } from 'drizzle-orm/pg-core';
 import * as s from './db/schema.js';
 
+/** @public used by test/access.test.mjs via dist/, which knip cannot follow */
 export const DELETED_POST = 'This post was removed when its author deleted their account.';
 
 /**
