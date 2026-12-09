@@ -42,3 +42,6 @@ docs/audit/
 # Claude Code (local only)
 CLAUDE.md
 .claude/
+
+# Vercel CLI link
+.vercel
