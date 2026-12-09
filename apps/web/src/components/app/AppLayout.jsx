@@ -13,6 +13,17 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
+import { toast } from "sonner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import {
   CommandDialog,
   CommandEmpty,
@@ -56,8 +67,10 @@ import {
   Landmark,
   LogOut,
   ArrowRight,
+  Loader2,
   Search,
   Stamp,
+  Trash2,
   User,
   Flag,
   Verified,
@@ -233,8 +246,55 @@ function CategoryNav() {
   );
 }
 
+function DeleteAccountDialog({ open, onOpenChange }) {
+  const { logout } = useAuth();
+  const router = useRouter();
+  const [deleting, setDeleting] = useState(false);
+  const remove = async (e) => {
+    e.preventDefault(); // keep the dialog open until the request finishes
+    setDeleting(true);
+    try {
+      await api.deleteMe();
+    } catch (err) {
+      setDeleting(false);
+      toast.error(err.message || "We couldn't delete your account. Try again.");
+      return;
+    }
+    // logout() redirects home. The Clerk session is already gone, so it may fail; leave either way.
+    await logout().catch(() => router.replace("/"));
+  };
+  return (
+    <AlertDialog open={open} onOpenChange={(o) => !deleting && onOpenChange(o)}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Delete your account?</AlertDialogTitle>
+          <AlertDialogDescription>
+            This permanently removes your profile, course progress, quiz results, ratings and certificates.
+            Certificate links you have shared will stop verifying. Your discussion posts will show as removed.
+            This can&apos;t be undone.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel className="rounded-xs" disabled={deleting}>
+            Keep my account
+          </AlertDialogCancel>
+          <AlertDialogAction
+            className="rounded-xs bg-destructive text-white hover:bg-destructive/90"
+            disabled={deleting}
+            onClick={remove}
+          >
+            {deleting && <Loader2 className="animate-spin" />}
+            {deleting ? "Deleting…" : "Delete account"}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
 function UserMenu() {
   const { user, logout, isAuthenticated, isLoadingAuth } = useAuth();
+  const [confirmDelete, setConfirmDelete] = useState(false);
   if (isLoadingAuth) return <Skeleton className="size-8 rounded-full" />;
   if (!isAuthenticated) {
     return (
@@ -251,50 +311,59 @@ function UserMenu() {
   const full = user?.role === "admin" || user?.access_level === "full";
   const role = user?.role === "admin" ? "Steward" : full ? "Full access" : "Basic access";
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        className="flex items-center gap-1 rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-        aria-label="Account menu"
-      >
-        <Avatar className="size-8">
-          <AvatarFallback className="bg-brand text-xs font-medium text-brand-foreground">
-            {initials(user?.full_name)}
-          </AvatarFallback>
-        </Avatar>
-        <ChevronDown className="size-4 opacity-60" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" sideOffset={8} className="w-64 max-w-[calc(100vw-2rem)]">
-        <DropdownMenuLabel className="flex items-center gap-3 font-normal">
-          <Avatar className="size-9">
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          className="flex items-center gap-1 rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          aria-label="Account menu"
+        >
+          <Avatar className="size-8">
             <AvatarFallback className="bg-brand text-xs font-medium text-brand-foreground">
               {initials(user?.full_name)}
             </AvatarFallback>
           </Avatar>
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="truncate text-sm font-medium">{user?.full_name || "Learner"}</span>
-            <span className="truncate text-xs text-muted-foreground">{user?.email}</span>
-            <Badge variant="brand" className="mt-1 rounded-xs">
-              {role}
-            </Badge>
-          </span>
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link href="/onboarding">
-            <User /> Edit profile
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link href="/verify">
-            <Verified /> Verify a certificate
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => logout()}>
-          <LogOut /> Log out
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+          <ChevronDown className="size-4 opacity-60" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" sideOffset={8} className="w-64 max-w-[calc(100vw-2rem)]">
+          <DropdownMenuLabel className="flex items-center gap-3 font-normal">
+            <Avatar className="size-9">
+              <AvatarFallback className="bg-brand text-xs font-medium text-brand-foreground">
+                {initials(user?.full_name)}
+              </AvatarFallback>
+            </Avatar>
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="truncate text-sm font-medium">{user?.full_name || "Learner"}</span>
+              <span className="truncate text-xs text-muted-foreground">{user?.email}</span>
+              <Badge variant="brand" className="mt-1 rounded-xs">
+                {role}
+              </Badge>
+            </span>
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem asChild>
+            <Link href="/onboarding">
+              <User /> Edit profile
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/verify">
+              <Verified /> Verify a certificate
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={() => logout()}>
+            <LogOut /> Log out
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            className="text-destructive focus:text-destructive"
+            onSelect={() => setConfirmDelete(true)}
+          >
+            <Trash2 /> Delete account
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <DeleteAccountDialog open={confirmDelete} onOpenChange={setConfirmDelete} />
+    </>
   );
 }
 

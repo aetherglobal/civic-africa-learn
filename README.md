@@ -46,20 +46,20 @@ CI runs them against a Postgres service on every push.
 
 ## Environment
 
-| Variable                            | Used by  | Purpose                                                                                |
-| ----------------------------------- | -------- | -------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | web      | Clerk, from dashboard.clerk.com → API keys                                             |
-| `CLERK_SECRET_KEY`                  | web, api | Clerk server key; the API verifies session tokens with it                              |
-| `DATABASE_URL`                      | api      | Postgres connection string                                                             |
-| `ADMIN_EMAILS`                      | api      | Comma-separated emails that become admins (stewards) when they sign in                 |
-| `ANTHROPIC_API_KEY`                 | api      | AI grading of open-ended quiz answers                                                  |
-| `RESEND_API_KEY`                    | api      | Emails the team about contact messages, fellowship applications and reported posts     |
-| `CONTACT_EMAIL`, `CONTACT_FROM`     | api      | Team inbox for those emails (defaults to `ADMIN_EMAILS`) and the verified sender       |
-| `API_URL`                           | web      | Where `/api` is proxied (default `http://localhost:8000`). Must be set at `next build` |
-| `WEB_ORIGIN`                        | api      | Allowed origins for Clerk tokens in production                                         |
-| `R2_*`                              | api      | Media storage; see `apps/api/.env.example`                                             |
-| `MEDIA_URL`                         | api      | Optional public R2 custom domain; media is served from it instead of through the API   |
-| `SITE_URL`                          | web      | Public site address for canonical URLs, the sitemap and share images                   |
+| Variable                            | Used by  | Purpose                                                                                           |
+| ----------------------------------- | -------- | ------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | web      | Clerk, from dashboard.clerk.com → API keys                                                        |
+| `CLERK_SECRET_KEY`                  | web, api | Clerk server key; the API verifies session tokens with it                                         |
+| `DATABASE_URL`                      | api      | Postgres connection string                                                                        |
+| `ADMIN_EMAILS`                      | api      | Comma-separated emails that become admins (stewards) when they sign in                            |
+| `ANTHROPIC_API_KEY`                 | api      | AI grading of open-ended quiz answers                                                             |
+| `RESEND_API_KEY`                    | api      | Emails the team about contact messages, fellowship applications and reported posts                |
+| `CONTACT_EMAIL`, `CONTACT_FROM`     | api      | Team inbox for those emails (defaults to support@centerforgovernance.org) and the verified sender |
+| `API_URL`                           | web      | Where `/api` is proxied (default `http://localhost:8000`). Must be set at `next build`            |
+| `WEB_ORIGIN`                        | api      | Allowed origins for Clerk tokens in production                                                    |
+| `R2_*`                              | api      | Media storage; see `apps/api/.env.example`                                                        |
+| `MEDIA_URL`                         | api      | Optional public R2 custom domain; media is served from it instead of through the API              |
+| `SITE_URL`                          | web      | Public site address for canonical URLs, the sitemap and share images                              |
 
 With `NODE_ENV=production` the API refuses to start unless `WEB_ORIGIN`, `ADMIN_EMAILS`, `ANTHROPIC_API_KEY` and all `R2_*` are set (`apps/api/src/env.ts`). `GET /api/health` checks the database. In production, set these as platform secrets (Vercel for web, Fly.io for api). The API's `.env` loading is for local dev only, and real environment variables always win.
 

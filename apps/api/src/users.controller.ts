@@ -2,8 +2,10 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Delete,
   ForbiddenException,
   Get,
+  HttpCode,
   Logger,
   NotFoundException,
   Param,
@@ -13,7 +15,8 @@ import { InjectDrizzle } from '@nestjs/drizzle';
 import { desc, eq } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { z } from 'zod/v4';
-import { isAdmin, SignedIn } from './auth.js';
+import { purgeUser } from './account.js';
+import { clerk, isAdmin, SignedIn } from './auth.js';
 import { users, type User } from './db/schema.js';
 
 // ponytail: copies of the lists in apps/web/src/lib/civic.js; move to a shared package if they start drifting.
@@ -79,6 +82,17 @@ export class UsersController {
     if (!Object.keys(data).length) return user;
     const [updated] = await this.db.update(users).set(data).where(eq(users.id, user.id)).returning();
     return updated;
+  }
+
+  /** Deletes the Clerk account first: if our purge then fails, the user.deleted webhook retries it. */
+  @Delete('me')
+  @HttpCode(204)
+  async deleteMe(@SignedIn() user: User) {
+    await clerk.users.deleteUser(user.clerk_id).catch((err: { status?: number }) => {
+      if (err.status !== 404) throw err;
+    });
+    await purgeUser(this.db, user.clerk_id);
+    log.log(`User ${user.id} deleted their account`);
   }
 
   @Get('users')

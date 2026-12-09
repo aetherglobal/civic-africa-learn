@@ -6,6 +6,7 @@ import { sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import * as s from '../dist/db/schema.js';
+import { DELETED_POST, purgeUser } from '../dist/account.js';
 import { AdminCoursesController } from '../dist/admin-courses.controller.js';
 import { EntitiesController } from '../dist/entities.controller.js';
 import { LearningController } from '../dist/learning.controller.js';
@@ -72,7 +73,7 @@ before(async () => {
 });
 beforeEach(async () => {
   await db.execute(
-    sql`truncate users, courses, modules, lessons, quizzes, quiz_attempts, enrollments, certificates, course_ratings, contact_messages cascade`,
+    sql`truncate users, courses, modules, lessons, quizzes, quiz_attempts, enrollments, certificates, course_ratings, discussion_posts, post_reports, contact_messages cascade`,
   );
 });
 after(() => db.$client.end());
@@ -190,5 +191,52 @@ describe('admin course editor', () => {
     assert.equal(saved.course.pass_mark, 60);
     assert.equal(saved.modules[0].lessons.length, 1);
     await rejects(adminCourses.create(await makeUser(), tree({ title: 'T' })), 403);
+  });
+});
+
+describe('account deletion', () => {
+  test("purging a member removes their records but keeps their courses and others' replies", async () => {
+    const author = await makeUser();
+    const { course, lesson } = await makeCourse(author, { status: 'published' });
+    const other = await makeUser();
+    await finishLessons(author, course.id, lesson.id);
+    await finishLessons(other, course.id, lesson.id);
+    await learning.rate(author, course.id, { rating: 1 });
+    await learning.rate(other, course.id, { rating: 5 });
+    await db
+      .insert(s.certificates)
+      .values({ course_id: course.id, verification_code: 'ACC-X', created_by_id: author.id });
+    const [post] = await db
+      .insert(s.discussionPosts)
+      .values({
+        course_id: course.id,
+        body: 'my phone is 024…',
+        author_name: author.full_name,
+        created_by_id: author.id,
+      })
+      .returning();
+    await db
+      .insert(s.discussionPosts)
+      .values({ course_id: course.id, parent_id: post.id, body: 'reply', created_by_id: other.id });
+
+    await purgeUser(db, author.clerk_id);
+    await purgeUser(db, author.clerk_id); // the webhook may repeat it
+
+    const [kept] = await db.select().from(s.courses);
+    assert.equal(kept.created_by_id, null);
+    assert.deepEqual([kept.rating_total, kept.rating_count], [5, 1]);
+    assert.equal((await db.select().from(s.users)).length, 1);
+    assert.equal((await db.select().from(s.certificates)).length, 0);
+    assert.deepEqual(
+      (await db.select().from(s.enrollments)).map((e) => e.created_by_id),
+      [other.id],
+    );
+    const posts = await db.select().from(s.discussionPosts);
+    assert.equal(posts.length, 2);
+    const blanked = posts.find((p) => p.id === post.id);
+    assert.deepEqual(
+      [blanked.body, blanked.created_by_id, blanked.author_name],
+      [DELETED_POST, null, 'Deleted account'],
+    );
   });
 });

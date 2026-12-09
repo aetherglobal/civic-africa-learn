@@ -12,7 +12,7 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { users, type User } from './db/schema.js';
 
 const secretKey = process.env.CLERK_SECRET_KEY;
-const clerk = createClerkClient({ secretKey });
+export const clerk = createClerkClient({ secretKey });
 const authorizedParties = process.env.WEB_ORIGIN?.split(',').map((o) => o.trim());
 const adminEmails = () =>
   (process.env.ADMIN_EMAILS ?? '')
