@@ -22,6 +22,7 @@ export const users = pgTable('users', {
   access_level: text().notNull().default('basic'),
   country: text(),
   preferred_language: text(),
+  pillar: text(),
   onboarded: boolean().notNull().default(false),
 });
 
