@@ -3,12 +3,11 @@ import React, { useRef, useState } from "react";
 import { useSize } from "@/hooks/use-size";
 import { api } from "@/api/client";
 import { useAuth } from "@/lib/AuthContext";
-import { LANGUAGES, COUNTRIES, PILLARS, PILLAR_IMAGES } from "@/lib/civic";
+import { LANGUAGES, COUNTRIES, PILLARS } from "@/lib/civic";
 import { cn } from "@/lib/utils";
 import { Properties } from "@/components/app/kit";
 import CertificateView from "@/components/certificates/CertificateView";
 import { FormError, LogoMark } from "@/components/auth/AuthShell";
-import { Image } from "@/components/ui/image";
 import { Flag } from "@/components/Flag";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,8 +35,9 @@ function resumeStep(user) {
 }
 
 const TILE =
-  "flex min-h-11 w-full items-center gap-3 rounded-xs border px-4 py-2.5 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
+  "flex min-h-14 w-full items-center gap-3.5 rounded-xs px-4 py-3 text-left text-[0.9375rem] transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
 
+// Filled rows with a check box on the left, after MasterClass's goals step.
 function Tile({ on, onClick, children }) {
   return (
     <button
@@ -45,10 +45,20 @@ function Tile({ on, onClick, children }) {
       role="radio"
       aria-checked={on}
       onClick={onClick}
-      className={cn(TILE, on ? "border-primary bg-primary/10" : "border-input hover:bg-muted")}
+      className={cn(TILE, on ? "bg-primary/10" : "bg-muted hover:bg-secondary")}
     >
+      <span
+        aria-hidden
+        className={cn(
+          "grid size-5 shrink-0 place-items-center rounded-xs border-[1.5px] transition-colors",
+          on
+            ? "border-primary bg-primary text-primary-foreground"
+            : "border-muted-foreground/50 bg-background",
+        )}
+      >
+        {on && <Check className="size-3.5" strokeWidth={3} />}
+      </span>
       {children}
-      {on && <Check className="ml-auto size-4 shrink-0" strokeWidth={2.5} />}
     </button>
   );
 }
@@ -95,7 +105,7 @@ function OnboardingForm({ user }) {
   const [error, setError] = useState("");
 
   const key = STEPS[step];
-  const ready = { country: !!country, name: name.trim().length > 1 }[key] ?? true;
+  const ready = { country: !!country, topic: !!pillar, name: name.trim().length > 1 }[key] ?? true;
   const firstName = name.trim().split(" ")[0];
   const destination = pillar ? `/courses?pillar=${pillar}` : "/dashboard";
 
@@ -138,7 +148,7 @@ function OnboardingForm({ user }) {
   const cta = {
     country: "Continue",
     language: "Continue",
-    topic: pillar ? "Continue" : "Skip for now",
+    topic: "Continue",
     name: "Save my profile",
     done: pillar ? `Start with ${PILLARS[pillar].short}` : "Go to my dashboard",
   }[key];
@@ -171,19 +181,6 @@ function OnboardingForm({ user }) {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
-        {step > 0 && key !== "done" ? (
-          <button
-            type="button"
-            onClick={() => setStep(step - 1)}
-            disabled={saving}
-            aria-label="Back"
-            className="-m-2 rounded-xs p-2 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
-          >
-            <ChevronLeft className="size-5" />
-          </button>
-        ) : (
-          <span className="block size-5" />
-        )}
         <div
           className="h-2 flex-1 overflow-hidden rounded-full bg-border"
           role="progressbar"
@@ -243,8 +240,6 @@ function OnboardingForm({ user }) {
               <div role="radiogroup" aria-label="Topic to start with" className="mt-6 grid gap-2">
                 {Object.entries(PILLARS).map(([k, p]) => (
                   <Tile key={k} on={pillar === k} onClick={() => setPillar(pillar === k ? "" : k)}>
-                    <Image src={PILLAR_IMAGES[k]} alt="" className="-my-1 -ml-2 size-9 shrink-0 rounded-xs" />
-                    <span className="size-2 shrink-0 rounded-full" style={{ background: p.color }} />
                     {p.label}
                   </Tile>
                 ))}
@@ -291,17 +286,40 @@ function OnboardingForm({ user }) {
         </div>
 
         <div className="mt-10 flex flex-col gap-2">
-          <Button
-            type="submit"
-            size="lg"
-            disabled={!ready || saving}
-            variant={key === "topic" && !pillar ? "outline" : "default"}
-            className="w-full rounded-xs"
-          >
-            {saving && <Loader2 className="animate-spin" />}
-            {saving ? "Saving…" : cta}
-            {!saving && key === "done" && <ArrowRight />}
-          </Button>
+          {key === "topic" && (
+            <Button
+              type="button"
+              variant="ghost"
+              className="mx-auto mb-1 rounded-xs text-muted-foreground"
+              onClick={() => {
+                setPillar("");
+                api.updateMe({ pillar: null }).catch(() => {});
+                setStep(step + 1);
+              }}
+            >
+              Skip for now
+            </Button>
+          )}
+          <div className="flex gap-2">
+            {step > 0 && key !== "done" && (
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={() => setStep(step - 1)}
+                disabled={saving}
+                aria-label="Back"
+                className="w-11 shrink-0 rounded-xs px-0"
+              >
+                <ChevronLeft className="size-5" />
+              </Button>
+            )}
+            <Button type="submit" size="lg" disabled={!ready || saving} className="flex-1 rounded-xs">
+              {saving && <Loader2 className="animate-spin" />}
+              {saving ? "Saving…" : cta}
+              {!saving && key === "done" && <ArrowRight />}
+            </Button>
+          </div>
           {key === "done" && pillar && (
             <Button asChild variant="ghost" className="w-full rounded-xs">
               <a href="/dashboard">Go to dashboard instead</a>
