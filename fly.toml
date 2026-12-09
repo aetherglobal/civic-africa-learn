@@ -1,6 +1,6 @@
 # UAT API (apps/api). Deploy from the repo root: fly deploy
 app = "civic-africa-learn-api-uat"
-primary_region = "fra"
+primary_region = "lhr"
 
 [build]
   dockerfile = "apps/api/Dockerfile"

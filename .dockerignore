@@ -1,12 +1,12 @@
-**/node_modules
-**/.env
-**/.env.*
-!**/.env.example
-**/dist
-**/.next
-**/storage
-.git
-apps/web/src
-apps/web/public
-apps/mobile/src
-apps/mobile/assets
+# Allowlist: only what the API image needs (the repo root holds a multi-GB .turbo cache).
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!apps/*/package.json
+!apps/api
+apps/api/node_modules
+apps/api/dist
+apps/api/storage
+apps/api/.env
+apps/api/.turbo
