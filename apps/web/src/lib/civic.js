@@ -42,7 +42,7 @@ export const LANGUAGES = ["English", "Twi", "Ewe", "Dagbani", "Yoruba", "Igbo", 
 export const COUNTRIES = [
   // The Y-PEG pilot countries first.
   "Ghana",
-  "Democratic Republic of the Congo",
+  "DR Congo",
   "Zambia",
   "Zimbabwe",
   "Nigeria",

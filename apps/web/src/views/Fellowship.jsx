@@ -42,7 +42,7 @@ export default function Fellowship() {
         <h1 className="section-heading text-ink">Y-PEG Fellowship</h1>
         <p className="mt-6 text-lg leading-8 text-steel">
           Power to the Community is a fellowship for young people working on mining accountability and public
-          financial management in Ghana, the Democratic Republic of the Congo, Zambia and Zimbabwe.
+          financial management in Ghana, DR Congo, Zambia and Zimbabwe.
         </p>
         <p className="mt-4 text-base leading-7 text-steel">
           You don&rsquo;t need to apply to learn: every{" "}

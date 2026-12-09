@@ -19,7 +19,7 @@ import { users, type User } from './db/schema.js';
 // ponytail: copies of the lists in apps/web/src/lib/civic.js; move to a shared package if they start drifting.
 const COUNTRIES = [
   'Ghana',
-  'Democratic Republic of the Congo',
+  'DR Congo',
   'Zambia',
   'Zimbabwe',
   'Nigeria',

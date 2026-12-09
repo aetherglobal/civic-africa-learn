@@ -40,7 +40,12 @@ function Stars({ value = 0, className, starClassName = "size-3.5" }) {
 /** "4.8 ★★★★★ (124)", or "New" before anyone has rated. */
 export function RatingSummary({ course, className, starClassName, showCount = true }) {
   const avg = averageRating(course);
-  if (!course?.rating_count) return <Badge variant="brand">New</Badge>;
+  if (!course?.rating_count)
+    return (
+      <Badge variant="brand" className="h-6 rounded-xs">
+        New
+      </Badge>
+    );
   return (
     <span
       className={cn("inline-flex items-center gap-1.5 text-sm tabular-nums", className)}

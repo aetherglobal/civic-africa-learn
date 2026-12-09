@@ -90,7 +90,7 @@ export default function Onboarding() {
       <div className="flex min-h-svh flex-col" aria-busy="true" aria-label="Loading">
         <div className="mx-auto flex w-full max-w-xl items-center gap-4 px-4 pt-6 sm:px-6">
           <Skeleton className="size-4" />
-          <Skeleton className="h-2 flex-1 rounded-full" />
+          <Skeleton className="h-2 flex-1 rounded-xs" />
         </div>
         <div className="mx-auto w-full max-w-xl space-y-2 px-4 pt-8 sm:px-6">
           <Skeleton className="mb-6 h-8 w-3/4" />
@@ -192,7 +192,7 @@ function OnboardingForm({ user }) {
           </AlertDialogContent>
         </AlertDialog>
         <div
-          className="h-2 flex-1 overflow-hidden rounded-full bg-border"
+          className="h-2 flex-1 overflow-hidden rounded-xs bg-border"
           role="progressbar"
           aria-label="Profile setup progress"
           aria-valuemin={0}
@@ -200,7 +200,7 @@ function OnboardingForm({ user }) {
           aria-valuenow={Math.min(step, questions)}
         >
           <div
-            className="h-full rounded-full bg-brand transition-[width] duration-500"
+            className="h-full rounded-xs bg-brand transition-[width] duration-500"
             style={{ width: `${(Math.min(step + 1, questions) / questions) * 100}%` }}
           />
         </div>

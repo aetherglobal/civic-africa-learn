@@ -172,12 +172,12 @@ export function PillarTag({ pillar, long = false, badge = false, className }) {
     <span
       className={cn(
         "inline-flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground",
-        badge && "h-6 rounded-full px-2.5 text-xs font-medium text-foreground",
+        badge && "h-6 rounded-xs px-2 text-xs font-medium text-foreground",
         className,
       )}
       style={badge ? { background: `color-mix(in oklab, ${p.color} 16%, transparent)` } : undefined}
     >
-      <span className="size-2 shrink-0 rounded-full" style={{ background: p.color }} />
+      {!badge && <span className="size-2 shrink-0 rounded-full" style={{ background: p.color }} />}
       <span className="truncate">{long ? p.label : p.short}</span>
     </span>
   );
@@ -251,14 +251,18 @@ export function FilterChip({ on, count, color, children, className, ...props }) 
       type="button"
       className={cn(
         "inline-flex h-8 shrink-0 items-center gap-2 rounded-xs border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-        on
-          ? "border-primary bg-primary/15 text-brand"
-          : "bg-background text-muted-foreground hover:bg-muted hover:text-foreground",
+        color
+          ? on
+            ? "border-[--chip] bg-[--chip] text-white"
+            : "border-transparent text-[--chip] [background:color-mix(in_srgb,var(--chip)_12%,transparent)] hover:[background:color-mix(in_srgb,var(--chip)_20%,transparent)]"
+          : on
+            ? "border-primary bg-primary/15 text-brand"
+            : "bg-background text-muted-foreground hover:bg-muted hover:text-foreground",
         className,
       )}
+      style={color ? { "--chip": color } : undefined}
       {...props}
     >
-      {color && <span aria-hidden className="size-2 rounded-full" style={{ background: color }} />}
       {children}
       {count != null && <span className="text-xs tabular-nums opacity-70">{count}</span>}
     </button>

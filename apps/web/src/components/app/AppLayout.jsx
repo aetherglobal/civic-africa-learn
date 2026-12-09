@@ -275,7 +275,7 @@ function UserMenu() {
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="truncate text-sm font-medium">{user?.full_name || "Learner"}</span>
             <span className="truncate text-xs text-muted-foreground">{user?.email}</span>
-            <Badge variant="brand" className="mt-1">
+            <Badge variant="brand" className="mt-1 rounded-xs">
               {role}
             </Badge>
           </span>

@@ -27,7 +27,7 @@ const FLAGS = {
       <polygon points={star(15, 10, 3.2)} fill="#000" />
     </>
   ),
-  "Democratic Republic of the Congo": (
+  "DR Congo": (
     <>
       <rect width="30" height="20" fill="#007FFF" />
       <polygon points="0,16 24,0 30,0 30,4 6,20 0,20" fill="#F7D618" />
