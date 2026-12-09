@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { pillarOf } from "@/lib/civic";
 import { ChevronRight, Search, X } from "@/components/icons";
@@ -166,20 +167,15 @@ export function Meter({ done = 0, total = 0, className, label = "Progress" }) {
   );
 }
 
-export function PillarTag({ pillar, long = false, badge = false, className }) {
+export function PillarTag({ pillar, long = false, className }) {
   const p = pillarOf(pillar);
   return (
-    <span
-      className={cn(
-        "inline-flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground",
-        badge && "h-6 rounded-xs px-2 text-xs font-medium text-foreground",
-        className,
-      )}
-      style={badge ? { background: `color-mix(in oklab, ${p.color} 16%, transparent)` } : undefined}
+    <Badge
+      className={cn("min-w-0 max-w-full", className)}
+      style={{ color: p.color, background: `color-mix(in oklab, ${p.color} 12%, transparent)` }}
     >
-      {!badge && <span className="size-2 shrink-0 rounded-full" style={{ background: p.color }} />}
       <span className="truncate">{long ? p.label : p.short}</span>
-    </span>
+    </Badge>
   );
 }
 

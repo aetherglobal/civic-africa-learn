@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/api/client";
@@ -41,19 +42,16 @@ function CourseTile({ course, className }) {
       </div>
       <div className="flex flex-1 flex-col p-4">
         <div className="flex flex-wrap gap-1.5">
-          <span
-            className="rounded-xs px-2 py-1 text-xs font-semibold"
+          <Badge
             style={{
               color: pillar?.color,
               background: `color-mix(in srgb, ${pillar?.color} 12%, transparent)`,
             }}
           >
             {pillar?.short || "Course"}
-          </span>
+          </Badge>
           {/* "New" until the first learner rates it; after that the stars take over. */}
-          {!course.rating_count && (
-            <span className="rounded-xs bg-pine px-2 py-1 text-xs font-semibold text-white">New</span>
-          )}
+          {!course.rating_count && <Badge className="bg-pine text-white">New</Badge>}
         </div>
         <h3 className="mb-4 mt-3 line-clamp-2 text-lg font-semibold leading-snug tracking-tight">
           {course.title}

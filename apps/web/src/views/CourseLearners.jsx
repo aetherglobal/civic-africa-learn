@@ -28,7 +28,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Award, Loader2, MessageCircle, MoreHorizontal, Plus, Trash2 } from "@/components/icons";
+import { Award, Loader2, MessageCircle, MoreHorizontal, Plus, UserMinus } from "@/components/icons";
 
 function RemoveDialog({ courseId, learner, onOpenChange }) {
   const qc = useQueryClient();
@@ -300,7 +300,7 @@ export default function CourseLearners() {
                                 className="text-destructive focus:text-destructive"
                                 onSelect={() => setRemoving(l)}
                               >
-                                <Trash2 /> Unenrol
+                                <UserMinus /> Unenrol
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>

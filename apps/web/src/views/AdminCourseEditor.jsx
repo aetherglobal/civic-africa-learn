@@ -1,4 +1,5 @@
 "use client";
+import { Badge } from "@/components/ui/badge";
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -89,9 +90,9 @@ function CoverPicker({ course, onChange }) {
           className="size-full object-cover"
         />
         {!course.cover_image && (
-          <span className="absolute left-2 top-2 rounded-xs bg-background/90 px-2 py-0.5 text-xs text-muted-foreground">
+          <Badge variant="outline" className="absolute left-2 top-2 bg-background/90 text-muted-foreground">
             Pillar default
-          </span>
+          </Badge>
         )}
       </div>
       <div className="flex gap-2">
@@ -299,10 +300,7 @@ export default function AdminCourseEditor() {
                     <SelectContent>
                       {Object.entries(PILLARS).map(([k, p]) => (
                         <SelectItem key={k} value={k}>
-                          <span className="flex items-center gap-2">
-                            <span className="size-2 rounded-full" style={{ background: p.color }} />
-                            {p.label}
-                          </span>
+                          {p.label}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -422,9 +420,7 @@ export default function AdminCourseEditor() {
                   <SelectContent>
                     {Object.entries(COURSE_STATUS).map(([k, s]) => (
                       <SelectItem key={k} value={k}>
-                        <span className="flex items-center gap-2">
-                          <span className={cn("size-1.5 rounded-full", s.dot)} /> {s.label}
-                        </span>
+                        {s.label}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -527,9 +523,8 @@ export default function AdminCourseEditor() {
         </div>
 
         <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-3 border-t bg-background/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6">
-          <p className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
-            <span className={cn("size-1.5 shrink-0 rounded-full", dirty ? "bg-warning" : "bg-brand")} />
-            <span className="truncate">{dirty ? "Unsaved changes" : "All changes saved"}</span>
+          <p className="min-w-0 text-sm text-muted-foreground">
+            <span className="block truncate">{dirty ? "Unsaved changes" : "All changes saved"}</span>
           </p>
           <div className="flex shrink-0 gap-2">
             <Button variant="ghost" asChild>

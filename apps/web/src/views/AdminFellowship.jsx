@@ -13,10 +13,10 @@ import { ChevronDown } from "@/components/icons";
 
 // Keep in sync with STATUSES in apps/api/src/fellowship.controller.ts.
 const STATUSES = {
-  new: { label: "New", dot: "bg-brand" },
-  reviewing: { label: "Reviewing", dot: "bg-warning" },
-  shortlisted: { label: "Shortlisted", dot: "bg-primary" },
-  declined: { label: "Declined", dot: "border border-subtle" },
+  new: { label: "New" },
+  reviewing: { label: "Reviewing" },
+  shortlisted: { label: "Shortlisted" },
+  declined: { label: "Declined" },
 };
 
 function StatusSelect({ app }) {
@@ -37,9 +37,7 @@ function StatusSelect({ app }) {
       <SelectContent>
         {Object.entries(STATUSES).map(([key, s]) => (
           <SelectItem key={key} value={key}>
-            <span className="inline-flex items-center gap-1.5">
-              <span className={cn("size-1.5 rounded-full", s.dot)} /> {s.label}
-            </span>
+            {s.label}
           </SelectItem>
         ))}
       </SelectContent>

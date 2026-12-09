@@ -8,6 +8,7 @@ import { api } from "@/api/client";
 import { useAuth } from "@/lib/AuthContext";
 import { courseImage } from "@/lib/civic";
 import { cn, timeAgo } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
 import { AdminsOnly } from "@/views/StewardReview";
 import { RatingSummary } from "@/components/app/Rating";
 import {
@@ -41,18 +42,18 @@ import {
 import { Eye, Loader2, MoreHorizontal, PenSquare, Plus, Trash2, Users } from "@/components/icons";
 
 export const COURSE_STATUS = {
-  published: { label: "Published", dot: "bg-brand" },
-  pending_review: { label: "In review", dot: "bg-warning" },
-  draft: { label: "Draft", dot: "border border-subtle" },
-  rejected: { label: "Changes requested", dot: "bg-destructive" },
+  published: { label: "Published", variant: "success" },
+  pending_review: { label: "In review", variant: "warning" },
+  draft: { label: "Draft", variant: "secondary" },
+  rejected: { label: "Changes requested", variant: "destructive" },
 };
 
 function CourseStatus({ status, className }) {
-  const s = COURSE_STATUS[status] || { label: status, dot: "border border-subtle" };
+  const s = COURSE_STATUS[status] || { label: status, variant: "secondary" };
   return (
-    <span className={cn("inline-flex shrink-0 items-center gap-1.5 text-sm", className)}>
-      <span className={cn("size-1.5 rounded-full", s.dot)} /> {s.label}
-    </span>
+    <Badge variant={s.variant} className={className}>
+      {s.label}
+    </Badge>
   );
 }
 

@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { api } from "@/api/client";
 import { useAuth } from "@/lib/AuthContext";
 import { courseImage } from "@/lib/civic";
-import { ArrowRight, Award, KeyRound, Lock, MessageCircle } from "@/components/icons";
+import { ArrowRight, Award, Lock, MessageCircle } from "@/components/icons";
 import { Dial, Meter, Notice, Page, PillarTag, Properties, Section } from "@/components/app/kit";
 import { cn } from "@/lib/utils";
 import { RateCourse, RatingSummary, Reviews } from "@/components/app/Rating";
@@ -102,7 +102,7 @@ export default function CourseDetail() {
 
   const primaryAction = lockedCourse ? (
     <Button variant="secondary" disabled className="w-full">
-      <KeyRound /> Full access needed
+      <Lock /> Full access needed
     </Button>
   ) : !enrollment ? (
     <Button className="w-full" onClick={enroll}>
@@ -186,7 +186,7 @@ export default function CourseDetail() {
           <Properties
             className="border-t"
             items={[
-              ["Topic", <PillarTag key="p" pillar={course.pillar} className="text-foreground" />],
+              ["Topic", <PillarTag key="p" pillar={course.pillar} />],
               [
                 "Lessons",
                 <span key="l" className="tabular-nums">
@@ -221,7 +221,7 @@ export default function CourseDetail() {
         <div className="min-w-0 space-y-8 lg:col-start-1 lg:row-start-2">
           {lockedCourse && (
             <Alert variant="info">
-              <KeyRound />
+              <Lock />
               <AlertTitle>Country-specific course</AlertTitle>
               <AlertDescription>
                 This course covers {course.country} and is open to learners with full access in{" "}

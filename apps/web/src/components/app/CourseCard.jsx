@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
 import { PillarTag } from "@/components/app/kit";
 import { courseImage } from "@/lib/civic";
 import { RatingSummary } from "@/components/app/Rating";
@@ -18,14 +19,14 @@ export default function CourseCard({ course, badge }) {
           className="card-zoom size-full object-cover group-hover:brightness-[0.92]"
         />
         {badge && (
-          <span className="absolute right-3 top-3 rounded-full bg-background px-2.5 py-0.5 text-xs font-medium">
+          <Badge variant="outline" className="absolute right-3 top-3 bg-background">
             {badge}
-          </span>
+          </Badge>
         )}
       </div>
       <div className="space-y-1">
         <div className="flex items-center justify-between gap-3">
-          <PillarTag pillar={course.pillar} badge />
+          <PillarTag pillar={course.pillar} />
           {course.is_starter && <span className="shrink-0 text-xs text-brand">Start here</span>}
         </div>
         <h3 className="type-subhead line-clamp-2 leading-snug underline-offset-[3px] group-hover:underline">

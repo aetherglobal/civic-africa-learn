@@ -1,4 +1,5 @@
 "use client";
+import { Badge } from "@/components/ui/badge";
 import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -103,7 +104,7 @@ function Hero({ enrollment, course, firstName, stats }) {
           </span>
         </span>
         <span className="absolute bottom-3 left-3 rounded-xs bg-background/90 px-2.5 py-1">
-          <PillarTag pillar={course.pillar} long className="text-foreground" />
+          <PillarTag pillar={course.pillar} long />
         </span>
       </Link>
     </section>
@@ -126,9 +127,9 @@ function ContinueCard({ enrollment, course }) {
           alt=""
           className="card-zoom size-full object-cover"
         />
-        <span className="absolute bottom-3 right-3 rounded-xs bg-foreground/85 px-2 py-1 text-xs font-medium tabular-nums text-background">
+        <Badge className="absolute bottom-3 right-3 bg-foreground/85 tabular-nums text-background">
           {done}/{total} lessons
-        </span>
+        </Badge>
         <Meter
           total={total}
           done={done}

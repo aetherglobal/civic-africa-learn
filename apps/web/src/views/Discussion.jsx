@@ -22,7 +22,17 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Eye, EyeOff, Flag, Loader2, MessageCircle, PenSquare, Trash2, Users } from "@/components/icons";
+import {
+  Eye,
+  EyeOff,
+  Flag,
+  Loader2,
+  MessageCircle,
+  PenSquare,
+  Reply,
+  Trash2,
+  Users,
+} from "@/components/icons";
 
 function Composer({ courseId, parentId, placeholder, autoFocus, onDone }) {
   const qc = useQueryClient();
@@ -253,7 +263,7 @@ function Post({ post, courseId, moderator, mine, onReply, onReport, onDelete }) 
         <div className={cn("-ml-2 mt-1 flex flex-wrap items-center", editing && "hidden")}>
           {onReply && (
             <Button variant="ghost" size="xs" className={action} onClick={onReply}>
-              <MessageCircle /> Reply
+              <Reply /> Reply
             </Button>
           )}
           {!mine && !moderator && (

@@ -47,37 +47,35 @@ import {
 } from "@/components/ui/sidebar";
 import {
   Award,
-  BookOpen,
+  FilePlus,
+  Fellowship,
   CoursesNav,
   ChevronDown,
-  Home,
   HomeNav,
   KeyRound,
   Landmark,
   LogOut,
   ArrowRight,
-  PenSquare,
   Search,
-  ShieldCheck,
+  Stamp,
   User,
   Flag,
-  Users,
   Verified,
 } from "@/components/icons";
 
-const HOME = [{ to: "/dashboard", label: "Home", icon: Home }];
+const HOME = [{ to: "/dashboard", label: "Home", icon: HomeNav }];
 const LEARN = [
-  { to: "/courses", label: "Courses", icon: BookOpen },
+  { to: "/courses", label: "Courses", icon: CoursesNav },
   { to: "/certificates", label: "Certificates", icon: Award, count: "certs" },
 ];
-const CONTRIBUTE = [{ to: "/create", label: "Create a course", icon: PenSquare }];
+const CONTRIBUTE = [{ to: "/create", label: "Create a course", icon: FilePlus }];
 const MAIN = [...HOME, ...LEARN, ...CONTRIBUTE];
 const STEWARD = [
   { to: "/admin/courses", label: "Manage courses", icon: Landmark },
-  { to: "/steward", label: "Review queue", icon: ShieldCheck, count: "pending" },
+  { to: "/steward", label: "Review queue", icon: Stamp, count: "pending" },
   { to: "/admin/access", label: "Access control", icon: KeyRound },
   { to: "/moderation", label: "Reported posts", icon: Flag, count: "reports" },
-  { to: "/admin/fellowship", label: "Fellowship applications", icon: Users },
+  { to: "/admin/fellowship", label: "Fellowship applications", icon: Fellowship },
 ];
 
 export const initials = (name) =>
@@ -343,10 +341,6 @@ function SearchCommand({ isAdmin }) {
                 value={`${c.title} ${pillarOf(c.pillar).label}`}
                 onSelect={() => go(`/courses/${c.id}`)}
               >
-                <span
-                  className="size-2 shrink-0 rounded-full"
-                  style={{ background: pillarOf(c.pillar).color }}
-                />
                 <span className="truncate">{c.title}</span>
                 <span className="ml-auto shrink-0 text-xs text-muted-foreground">
                   {pillarOf(c.pillar).short}
@@ -447,7 +441,7 @@ export default function AppLayout({ children }) {
           <HeaderLink href="/certificates" icon={Award}>
             Certificates
           </HeaderLink>
-          <HeaderLink href="/create" icon={PenSquare}>
+          <HeaderLink href="/create" icon={FilePlus}>
             Create
           </HeaderLink>
         </nav>

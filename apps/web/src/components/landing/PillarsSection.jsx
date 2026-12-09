@@ -1,4 +1,5 @@
 import React, { useRef } from "react";
+import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "@/components/icons";
 import { PILLARS } from "@/lib/civic";
@@ -60,9 +61,7 @@ export default function PillarsSection() {
               className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-forest-deep/90 via-forest-deep/20 to-transparent" />
-            <span className="absolute left-4 top-4 rounded-xs bg-black/35 px-3 py-1 text-xs font-medium text-white backdrop-blur-md">
-              {p.short}
-            </span>
+            <Badge className="absolute left-4 top-4 bg-black/35 text-white backdrop-blur-md">{p.short}</Badge>
             <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-3">
               <h3 className="text-2xl font-medium leading-tight tracking-tight text-white">{p.label}</h3>
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xs bg-white text-forest transition-transform group-hover:translate-x-1">

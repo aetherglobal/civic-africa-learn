@@ -8,6 +8,8 @@ import { PILLARS, COUNTRIES } from "@/lib/civic";
 import { Button } from "@/components/ui/button";
 import { List, Page, PageTitle, PillarTag, Section } from "@/components/app/kit";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+import { COURSE_STATUS } from "@/views/AdminCourses";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -20,19 +22,9 @@ import { toast } from "sonner";
 const blankLesson = () => ({ title: "", video_url: "", content: "" });
 const blankModule = () => ({ title: "", lessons: [blankLesson()] });
 
-const STATUS = {
-  draft: ["border border-subtle", "Draft"],
-  pending_review: ["bg-warning", "In review"],
-  published: ["bg-brand", "Published"],
-  rejected: ["bg-destructive", "Changes requested"],
-};
 function StatusLabel({ s }) {
-  const [dot, label] = STATUS[s] || ["border border-subtle", s.replace("_", " ")];
-  return (
-    <span className="inline-flex shrink-0 items-center gap-1.5 text-sm text-muted-foreground">
-      <span className={cn("size-1.5 rounded-full", dot)} /> {label}
-    </span>
-  );
+  const { label, variant } = COURSE_STATUS[s] || { label: s.replace("_", " "), variant: "secondary" };
+  return <Badge variant={variant}>{label}</Badge>;
 }
 
 function FormSection({ title, description, children }) {
@@ -139,7 +131,7 @@ export default function CreateCourse() {
               {mine.map((c) => (
                 <li key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">{c.title}</span>
-                  <PillarTag pillar={c.pillar} className="hidden w-32 md:inline-flex" />
+                  <PillarTag pillar={c.pillar} className="hidden md:inline-flex" />
                   <StatusLabel s={c.status} />
                   {c.status === "rejected" && c.review_feedback && (
                     <p className="w-full border-l-2 border-destructive pl-3 text-sm text-muted-foreground">
@@ -183,10 +175,7 @@ export default function CreateCourse() {
                 <SelectContent>
                   {Object.entries(PILLARS).map(([k, p]) => (
                     <SelectItem key={k} value={k}>
-                      <span className="flex items-center gap-2">
-                        <span className="size-2 rounded-full" style={{ background: p.color }} />
-                        {p.label}
-                      </span>
+                      {p.label}
                     </SelectItem>
                   ))}
                 </SelectContent>

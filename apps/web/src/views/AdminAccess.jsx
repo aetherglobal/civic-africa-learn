@@ -1,4 +1,5 @@
 "use client";
+import { Badge } from "@/components/ui/badge";
 import React, { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/api/client";
@@ -175,18 +176,9 @@ export default function AdminAccess() {
                         {u.country || "—"}
                       </TableCell>
                       <TableCell>
-                        <span className="inline-flex items-center gap-1.5 text-sm">
-                          <span
-                            className={
-                              u.role === "admin"
-                                ? "size-1.5 rounded-full bg-brand"
-                                : full
-                                  ? "size-1.5 rounded-full bg-primary"
-                                  : "size-1.5 rounded-full border border-subtle"
-                            }
-                          />
+                        <Badge variant={u.role === "admin" ? "brand" : full ? "success" : "secondary"}>
                           {u.role === "admin" ? "Steward" : full ? "Full" : "Basic"}
-                        </span>
+                        </Badge>
                       </TableCell>
                       <TableCell className="hidden text-right sm:table-cell">
                         <div className="flex flex-wrap items-center justify-end gap-2">
