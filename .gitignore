@@ -38,3 +38,7 @@ storage
 docs/audit/
 
 .turbo
+
+# Claude Code (local only)
+CLAUDE.md
+.claude/
