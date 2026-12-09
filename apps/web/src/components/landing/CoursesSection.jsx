@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/api/client";
@@ -68,17 +69,70 @@ function CourseTile({ course, className }) {
   );
 }
 
+// Same box as CourseTile, so the grid doesn't jump when courses arrive.
+function CourseTileSkeleton() {
+  return (
+    <div aria-hidden className="flex flex-col overflow-hidden rounded-xs border border-line-soft">
+      <Skeleton className="aspect-[16/10] rounded-none" />
+      <div className="flex flex-1 flex-col p-4">
+        <Skeleton className="h-5 w-20" />
+        <Skeleton className="mt-3 h-5 w-11/12" />
+        <Skeleton className="mb-4 mt-2 h-5 w-2/3" />
+        <div className="mt-auto border-t border-line-soft pt-3">
+          <Skeleton className="h-4 w-16" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const OUTLINE = 5;
+
+function OutlineSkeleton() {
+  return (
+    <div aria-hidden className="min-w-0 self-start border border-line-soft bg-surface px-5 py-1">
+      {Array.from({ length: OUTLINE }, (_, i) => (
+        <div key={i} className="flex gap-4 border-b border-line-soft py-3 last:border-0">
+          <Skeleton className="h-4 w-6" />
+          <Skeleton className="h-4 flex-1" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Same frame as Spotlight, shown while the catalogue loads.
+function SpotlightSkeleton() {
+  return (
+    <div
+      aria-hidden
+      className="mt-6 grid gap-8 border border-line-soft p-6 md:mt-8 md:p-9 lg:grid-cols-2 lg:gap-10"
+    >
+      <div className="min-w-0">
+        <Skeleton className="h-4 w-20" />
+        <Skeleton className="mt-3 h-8 w-4/5 md:h-10" />
+        <Skeleton className="mt-5 h-4 w-full" />
+        <Skeleton className="mt-2 h-4 w-5/6" />
+        <Skeleton className="mt-4 h-4 w-3/4" />
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Skeleton className="h-[52px] w-40" />
+          <Skeleton className="h-[52px] w-48" />
+        </div>
+      </div>
+      <OutlineSkeleton />
+    </div>
+  );
+}
 
 // The Featured tab leads with one course: its pitch, enrol button and the start of its outline.
 function Spotlight({ course }) {
   // Same queries and keys as the course page, so opening it next is instant.
-  const { data: modules = [] } = useQuery({
+  const { data: modules = [], isLoading: modulesLoading } = useQuery({
     queryKey: ["modules", course.id],
     queryFn: async () =>
       (await api.entities.Module.filter({ course_id: course.id }, { sort: "order", limit: 50 })).items,
   });
-  const { data: lessons = [] } = useQuery({
+  const { data: lessons = [], isLoading: lessonsLoading } = useQuery({
     queryKey: ["lessons", course.id],
     queryFn: async () =>
       (await api.entities.Lesson.filter({ course_id: course.id }, { sort: "order", limit: 200 })).items,
@@ -117,22 +171,29 @@ function Spotlight({ course }) {
           </Link>
         </div>
       </div>
-      {outline.length > 0 && (
-        <ol className="min-w-0 self-start border border-line-soft bg-surface px-5 py-1">
-          {outline.slice(0, OUTLINE).map((l, i) => (
-            <li key={l.id} className="flex gap-4 border-b border-line-soft py-2.5 text-[15px] last:border-0">
-              <span className="w-6 shrink-0 text-sm font-medium tabular-nums text-leaf">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <span className="min-w-0">{l.title}</span>
-            </li>
-          ))}
-          {outline.length > OUTLINE && (
-            <li className="py-2.5 text-sm text-steel">
-              + {outline.length - OUTLINE} more {unit}
-            </li>
-          )}
-        </ol>
+      {modulesLoading || lessonsLoading ? (
+        <OutlineSkeleton />
+      ) : (
+        outline.length > 0 && (
+          <ol className="min-w-0 self-start border border-line-soft bg-surface px-5 py-1">
+            {outline.slice(0, OUTLINE).map((l, i) => (
+              <li
+                key={l.id}
+                className="flex gap-4 border-b border-line-soft py-2.5 text-[15px] last:border-0"
+              >
+                <span className="w-6 shrink-0 text-sm font-medium tabular-nums text-leaf">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="min-w-0">{l.title}</span>
+              </li>
+            ))}
+            {outline.length > OUTLINE && (
+              <li className="py-2.5 text-sm text-steel">
+                + {outline.length - OUTLINE} more {unit}
+              </li>
+            )}
+          </ol>
+        )
       )}
     </div>
   );
@@ -190,13 +251,11 @@ export default function CoursesSection() {
               {pillars.map(([k, p]) => chip(k, p.short, courses.filter((c) => c.pillar === k).length))}
             </div>
 
-            {spotlight && <Spotlight course={spotlight} />}
+            {isLoading ? <SpotlightSkeleton /> : spotlight && <Spotlight course={spotlight} />}
 
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {isLoading
-                ? Array.from({ length: 4 }, (_, i) => (
-                    <div key={i} className="aspect-[4/5] animate-pulse rounded-xs bg-surface-green" />
-                  ))
+                ? Array.from({ length: 4 }, (_, i) => <CourseTileSkeleton key={i} />)
                 : shown.map((c, i) => (
                     // Phones get four cards; the rest are one tap away in the catalogue.
                     <CourseTile key={c.id} course={c} className={cn(i >= 4 && "hidden sm:flex")} />
