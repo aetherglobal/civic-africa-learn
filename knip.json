@@ -3,6 +3,7 @@
   "workspaces": {
     ".": {},
     "apps/web": {
+      "entry": ["scripts/*.mjs"],
       "paths": {
         "@/*": ["./src/*"]
       },
