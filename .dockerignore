@@ -1,0 +1,12 @@
+**/node_modules
+**/.env
+**/.env.*
+!**/.env.example
+**/dist
+**/.next
+**/storage
+.git
+apps/web/src
+apps/web/public
+apps/mobile/src
+apps/mobile/assets
