@@ -3,7 +3,7 @@ import Link from "next/link";
 import CtaFooter from "@/components/landing/CtaFooter";
 
 const UPDATED = "9 December 2026";
-const EMAIL = "hello@africacivic.org";
+const EMAIL = "support@centerforgovernance.org";
 
 function LegalPage({ title, sections }) {
   return (

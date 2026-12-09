@@ -2,9 +2,9 @@ import { Logger } from '@nestjs/common';
 
 const log = new Logger('Email');
 
-/** The team inbox: CONTACT_EMAIL, else the admins. */
+/** The team inbox for the contact form, fellowship applications and post reports. */
 export const teamInbox = () =>
-  (process.env.CONTACT_EMAIL || process.env.ADMIN_EMAILS || '')
+  (process.env.CONTACT_EMAIL || 'support@centerforgovernance.org')
     .split(',')
     .map((e) => e.trim())
     .filter(Boolean);

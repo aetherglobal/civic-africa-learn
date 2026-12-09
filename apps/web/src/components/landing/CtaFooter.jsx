@@ -96,8 +96,11 @@ export default function CtaFooter() {
               <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-steel-muted">Connect</h2>
               <ul className="mt-5 space-y-3 text-base">
                 <li>
-                  <a href="mailto:hello@africacivic.org" className="transition-colors hover:text-forest">
-                    hello@africacivic.org
+                  <a
+                    href="mailto:support@centerforgovernance.org"
+                    className="transition-colors hover:text-forest"
+                  >
+                    support@centerforgovernance.org
                   </a>
                 </li>
                 <li>
