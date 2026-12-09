@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/api/client";
+import { usePublishedCourses } from "@/hooks/useLearner";
 import { PILLARS, courseImage } from "@/lib/civic";
 import { cn } from "@/lib/utils";
 import { ArrowRight, Clock } from "@/components/icons";
@@ -27,7 +28,7 @@ function CourseTile({ course, className }) {
     <Link
       href={`/courses/${course.id}`}
       className={cn(
-        "group flex flex-col overflow-hidden rounded-xs bg-white text-ink outline-none transition hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-volt focus-visible:ring-offset-2 focus-visible:ring-offset-forest",
+        "group flex flex-col overflow-hidden rounded-xs border border-line-soft bg-white text-ink outline-none transition hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-volt focus-visible:ring-offset-2 focus-visible:ring-offset-white",
         className,
       )}
     >
@@ -67,21 +68,89 @@ function CourseTile({ course, className }) {
   );
 }
 
+const OUTLINE = 5;
+
+// The Featured tab leads with one course: its pitch, enrol button and the start of its outline.
+function Spotlight({ course }) {
+  // Same queries and keys as the course page, so opening it next is instant.
+  const { data: modules = [] } = useQuery({
+    queryKey: ["modules", course.id],
+    queryFn: async () =>
+      (await api.entities.Module.filter({ course_id: course.id }, { sort: "order", limit: 50 })).items,
+  });
+  const { data: lessons = [] } = useQuery({
+    queryKey: ["lessons", course.id],
+    queryFn: async () =>
+      (await api.entities.Lesson.filter({ course_id: course.id }, { sort: "order", limit: 200 })).items,
+  });
+  const outline = modules.length ? modules : lessons;
+  const unit = modules.length ? "modules" : "lessons";
+  const facts = [
+    modules.length > 0 && `${modules.length} modules`,
+    lessons.length > 0 && `${lessons.length} lessons`,
+    course.duration_minutes && `about ${hours(course.duration_minutes)}`,
+    "free, with a certificate",
+    lessons.some((l) => l.audio_url) && "audio available",
+  ].filter(Boolean);
+
+  return (
+    <div className="mt-6 grid gap-8 border border-line-soft p-6 md:mt-8 md:p-9 lg:grid-cols-2 lg:gap-10">
+      <div className="min-w-0">
+        <p className="text-sm font-medium text-leaf">Start here</p>
+        <h3 className="mt-2 text-2xl font-medium leading-tight tracking-tight md:text-[2rem]">
+          {course.title}
+        </h3>
+        {course.summary && <p className="mt-4 text-base leading-relaxed text-steel">{course.summary}</p>}
+        <p className="mt-3 text-base text-steel first-letter:uppercase">{facts.join(", ")}.</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link
+            href={`/courses/${course.id}`}
+            className="inline-flex items-center rounded-xs bg-pine px-6 py-3.5 text-base font-medium text-white transition hover:bg-pine-hover"
+          >
+            Enroll for free
+          </Link>
+          <Link
+            href={`/courses/${course.id}#outline`}
+            className="inline-flex items-center rounded-xs border border-ink px-6 py-3.5 text-base font-medium transition hover:bg-ink hover:text-white"
+          >
+            View course outline
+          </Link>
+        </div>
+      </div>
+      {outline.length > 0 && (
+        <ol className="min-w-0 self-start border border-line-soft bg-surface px-5 py-1">
+          {outline.slice(0, OUTLINE).map((l, i) => (
+            <li key={l.id} className="flex gap-4 border-b border-line-soft py-2.5 text-[15px] last:border-0">
+              <span className="w-6 shrink-0 text-sm font-medium tabular-nums text-leaf">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span className="min-w-0">{l.title}</span>
+            </li>
+          ))}
+          {outline.length > OUTLINE && (
+            <li className="py-2.5 text-sm text-steel">
+              + {outline.length - OUTLINE} more {unit}
+            </li>
+          )}
+        </ol>
+      )}
+    </div>
+  );
+}
+
 export default function CoursesSection() {
   const [filter, setFilter] = useState("featured");
-  const { data: courses = [], isLoading } = useQuery({
-    queryKey: ["courses", "landing"],
-    queryFn: async () =>
-      (await api.entities.Course.filter({ status: "published" }, { sort: "-created_date", limit: 200 }))
-        .items,
-  });
+  // Same query as the hero's learner summary, so the page fetches the catalogue once.
+  const { data: courses = [], isLoading } = usePublishedCourses();
 
   const pillars = Object.entries(PILLARS).filter(([k]) => courses.some((c) => c.pillar === k));
-  const shown = (
-    filter === "featured"
-      ? [...courses].sort((a, b) => featuredScore(b) - featuredScore(a))
-      : courses.filter((c) => c.pillar === filter)
-  ).slice(0, SHOWN);
+  const featured = filter === "featured";
+  const ranked = featured
+    ? [...courses].sort((a, b) => featuredScore(b) - featuredScore(a))
+    : courses.filter((c) => c.pillar === filter);
+  const spotlight = featured ? ranked[0] : null;
+  // Under the spotlight, one row of four; a pillar tab shows two rows.
+  const shown = spotlight ? ranked.slice(1, 5) : ranked.slice(0, SHOWN);
 
   const chip = (key, label, count) => (
     <button
@@ -91,10 +160,8 @@ export default function CoursesSection() {
       aria-selected={filter === key}
       onClick={() => setFilter(key)}
       className={cn(
-        "inline-flex h-10 items-center gap-2 rounded-xs border px-4 text-sm font-medium transition-colors",
-        filter === key
-          ? "border-volt bg-volt text-ink"
-          : "border-white/20 text-white/80 hover:border-white/50 hover:text-white",
+        "-mb-px inline-flex h-12 shrink-0 items-center gap-2 border-b-2 px-1 text-base font-semibold transition-colors",
+        filter === key ? "border-ink text-ink" : "border-transparent text-steel hover:text-ink",
       )}
     >
       {label}
@@ -103,40 +170,32 @@ export default function CoursesSection() {
   );
 
   return (
-    <section
-      id="courses"
-      className="mx-3 rounded-xs bg-forest px-5 py-20 text-white md:mx-4 md:px-8 md:py-28"
-    >
-      <div className="mx-auto max-w-7xl">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <div>
-            <h2 className="section-heading">Start here</h2>
-            <p className="mt-4 max-w-lg text-lg text-white/70">
-              {courses.length > 0
-                ? `${courses.length} short courses, free to start. Rated by the learners who took them.`
-                : "Short courses, free to start. Rated by the learners who took them."}
-            </p>
-          </div>
-          <Link
-            href="/courses"
-            className="inline-flex min-h-14 items-center justify-center gap-3 self-start rounded-xs bg-volt px-6 py-4 text-lg font-medium text-ink transition hover:bg-volt-hover md:self-auto"
-          >
-            Browse all courses
-            <ArrowRight className="size-5" />
-          </Link>
-        </div>
+    <section id="courses" className="bg-white text-ink">
+      <div className="mx-auto max-w-7xl px-5 md:px-8">
+        <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">
+          Free courses on mining, money and local government
+        </h2>
+        <p className="mt-3 max-w-2xl text-lg text-steel">
+          Begin with our pilot course, then explore by topic as new courses open.
+        </p>
 
         {(isLoading || courses.length > 0) && (
           <>
-            <div role="tablist" aria-label="Filter courses by pillar" className="mt-12 flex flex-wrap gap-2">
+            <div
+              role="tablist"
+              aria-label="Filter courses by pillar"
+              className="mt-8 flex gap-6 overflow-x-auto border-b border-line-soft"
+            >
               {chip("featured", "Featured")}
               {pillars.map(([k, p]) => chip(k, p.short, courses.filter((c) => c.pillar === k).length))}
             </div>
 
+            {spotlight && <Spotlight course={spotlight} />}
+
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {isLoading
-                ? Array.from({ length: SHOWN }, (_, i) => (
-                    <div key={i} className="aspect-[4/5] animate-pulse rounded-xs bg-white/10" />
+                ? Array.from({ length: 4 }, (_, i) => (
+                    <div key={i} className="aspect-[4/5] animate-pulse rounded-xs bg-surface-green" />
                   ))
                 : shown.map((c, i) => (
                     // Phones get four cards; the rest are one tap away in the catalogue.
@@ -145,6 +204,14 @@ export default function CoursesSection() {
             </div>
           </>
         )}
+
+        <Link
+          href="/courses"
+          className="mt-10 inline-flex items-center gap-2 rounded-xs border border-ink px-5 py-3 text-base font-semibold transition hover:bg-ink hover:text-white"
+        >
+          Browse all courses
+          <ArrowRight className="size-5" />
+        </Link>
       </div>
     </section>
   );

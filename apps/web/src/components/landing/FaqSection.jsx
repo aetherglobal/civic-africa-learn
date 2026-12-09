@@ -27,12 +27,16 @@ const FAQS = [
     ),
   },
   {
+    q: "Is a course certificate the same as the Y-PEG Fellowship certificate?",
+    a: "No. A course certificate shows you completed one course. The Y-PEG Fellowship certificate is awarded separately by the Africa Center for Governance Studies to selected fellows who meet its requirements, such as plenary attendance and a community output.",
+  },
+  {
     q: "Which languages are the courses in?",
     a: "You choose your preferred language when you sign up. Lessons are being adapted to local languages and examples country by country.",
   },
   {
-    q: "Can I create a course?",
-    a: "Yes. Course creators draft their course on the platform, and a steward reviews it before it is published.",
+    q: "Who writes the courses?",
+    a: "Courses are prepared with the Africa Center for Governance Studies, which approves every lesson before it is published. If you'd like to contribute material, use the contact form below.",
   },
 ];
 

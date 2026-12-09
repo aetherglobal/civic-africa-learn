@@ -22,8 +22,8 @@ export default function IntroVideo() {
           Join the Africa Civic Commons community today.
         </h2>
         <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-neutral-500 md:text-lg">
-          See how learners, organisers and partners are using open civic knowledge to hold power to account
-          across the continent.
+          See how learners, organisers and partners use civic knowledge to follow mining revenue from the
+          national budget to their own district.
         </p>
 
         <div className="relative mt-12 overflow-hidden rounded-xs bg-night shadow-[0_40px_80px_-40px_rgba(13,59,41,0.55)]">

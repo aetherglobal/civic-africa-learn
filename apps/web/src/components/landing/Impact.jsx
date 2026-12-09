@@ -2,24 +2,25 @@ import React from "react";
 
 const STATS = [
   { v: "5", l: "Foundational governance pillars" },
-  { v: "7", l: "Languages, with more on the way" },
-  { v: "100%", l: "Free and openly licensed" },
+  { v: "4", l: "Pilot countries, starting in Ghana" },
+  { v: "Free", l: "Cost to learn, certificate included" },
 ];
 
 const PARTNERS = [
-  "Africa Center for Governance Studies",
-  "NCOM",
-  "GHEITI",
-  "Community Radio",
-  "Unit Committees",
-  "Zonal Councils",
-  "District Assemblies",
-  "Civil Society",
+  { name: "Africa Center for Governance Studies", logo: "/media/partners/acgs.png", h: "h-14 md:h-[4.5rem]" },
+  {
+    name: "National Commission for Civic Education",
+    logo: "/media/partners/ncce.png",
+    h: "h-14 md:h-[4.5rem]",
+  },
+  { name: "GHEITI", logo: "/media/partners/gheiti.png", h: "h-9 md:h-10" },
+  { name: "Ghana Community Radio Network", logo: "/media/partners/gcrn.svg", h: "h-10 md:h-11" },
+  { name: "Local Government Service", logo: "/media/partners/lgs.png", h: "h-14 md:h-[4.5rem]" },
 ];
 
 export default function Impact() {
   return (
-    <section id="impact" className="flex flex-col gap-20 bg-white md:gap-32">
+    <section id="impact" className="bg-white">
       <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 md:px-8 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
         <div>
           <h2 className="section-heading text-ink">
@@ -27,8 +28,8 @@ export default function Impact() {
           </h2>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-steel">
             Stewarded by the Africa Center for Governance Studies, our content is co-created with civil
-            society and made for communities with limited literacy or disabilities — audiovisual first, local
-            languages next.
+            society and made for communities with limited literacy or disabilities: readable text first, with
+            audio in local languages.
           </p>
         </div>
 
@@ -45,21 +46,33 @@ export default function Impact() {
           </dl>
         </div>
       </div>
+    </section>
+  );
+}
 
-      <div className="mx-3 rounded-xs bg-surface px-5 py-20 md:mx-4 md:px-8 md:py-28">
-        <div className="mx-auto max-w-7xl">
-          <p className="text-center text-sm text-quiet">Co-created with</p>
-          <ul className="mt-6 grid grid-cols-2 border-l border-t border-line md:grid-cols-4">
-            {PARTNERS.map((p) => (
-              <li
-                key={p}
-                className="flex min-h-24 items-center justify-center border-b border-r border-line px-4 py-6 text-center text-base font-medium text-ink md:text-lg"
-              >
-                {p}
-              </li>
-            ))}
-          </ul>
-        </div>
+// Trust strip that sits under the hero, like a course marketplace's "trusted by" row.
+export function PartnerStrip() {
+  return (
+    <section
+      id="partners"
+      aria-label="Partners"
+      className="mx-3 rounded-xs bg-surface px-5 py-12 md:mx-4 md:px-8 md:py-16"
+    >
+      <div className="mx-auto max-w-6xl">
+        <p className="text-center text-base text-steel md:text-lg">
+          Co-created with civil society, community radio, and local assemblies across Ghana
+        </p>
+        <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-12 gap-y-8 md:justify-between">
+          {PARTNERS.map((p) => (
+            <li key={p.name}>
+              <img
+                src={p.logo}
+                alt={p.name}
+                className={`${p.h} w-auto object-contain opacity-80 mix-blend-multiply contrast-125 grayscale transition duration-300 hover:opacity-100 hover:contrast-100 hover:grayscale-0`}
+              />
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
