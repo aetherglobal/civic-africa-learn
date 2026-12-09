@@ -1,22 +1,18 @@
 "use client";
-import React, { useRef, useState } from "react";
+import React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import html2canvas from "html2canvas";
-import { jsPDF } from "jspdf";
 import { api } from "@/api/client";
 import CertificateView from "@/components/certificates/CertificateView";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Download, Link2, Loader2, Printer } from "@/components/icons";
+import { Download, Link2 } from "@/components/icons";
 import { Notice, Page } from "@/components/app/kit";
 import { toast } from "sonner";
 
 export default function CertificateDetail() {
   const { id } = useParams();
-  const ref = useRef(null);
-  const [busy, setBusy] = useState(false);
   const { data: cert, isLoading } = useQuery({
     queryKey: ["certificate", id],
     queryFn: () => api.entities.Certificate.get(id),
@@ -49,15 +45,6 @@ export default function CertificateDetail() {
     );
   }
 
-  const download = async () => {
-    setBusy(true);
-    const canvas = await html2canvas(ref.current, { scale: 2, backgroundColor: null });
-    const pdf = new jsPDF({ orientation: "landscape", unit: "px", format: [1000, 707] });
-    pdf.addImage(canvas.toDataURL("image/png"), "PNG", 0, 0, 1000, 707);
-    pdf.save(`certificate-${cert.verification_code}.pdf`);
-    setBusy(false);
-  };
-
   const share = async () => {
     const url = `${window.location.origin}/verify?code=${cert.verification_code}`;
     await navigator.clipboard.writeText(url);
@@ -73,12 +60,9 @@ export default function CertificateDetail() {
           <Button variant="ghost" size="sm" onClick={share}>
             <Link2 /> <span className="hidden sm:inline">Copy link</span>
           </Button>
-          <Button variant="ghost" size="sm" onClick={() => window.print()}>
-            <Printer /> <span className="hidden sm:inline">Print</span>
-          </Button>
-          <Button size="sm" onClick={download} disabled={busy}>
-            {busy ? <Loader2 className="animate-spin" /> : <Download />}{" "}
-            {busy ? "Preparing…" : "Download PDF"}
+          {/* The print dialog's "Save as PDF" gives a sharper, text-selectable PDF than rasterising the page. */}
+          <Button size="sm" onClick={() => window.print()}>
+            <Download /> Print or save PDF
           </Button>
         </div>
       }
@@ -89,7 +73,7 @@ export default function CertificateDetail() {
             className="mx-auto shadow-[0_0_0_1px_hsl(var(--border)),0_12px_32px_-12px_hsl(150_8%_9%/0.18)] print:shadow-none"
             style={{ width: 1000 }}
           >
-            <CertificateView ref={ref} cert={cert} />
+            <CertificateView cert={cert} />
           </div>
         </div>
       </div>

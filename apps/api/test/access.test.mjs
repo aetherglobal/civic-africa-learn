@@ -6,6 +6,7 @@ import { sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import * as s from '../dist/db/schema.js';
+import { AdminCoursesController } from '../dist/admin-courses.controller.js';
 import { EntitiesController } from '../dist/entities.controller.js';
 import { LearningController } from '../dist/learning.controller.js';
 
@@ -16,6 +17,7 @@ if (!url || url === process.env.DATABASE_URL) {
 const db = drizzle(url);
 const entities = new EntitiesController(db);
 const learning = new LearningController(db);
+const adminCourses = new AdminCoursesController(db);
 
 const rejects = (promise, status) => assert.rejects(promise, (err) => err.getStatus?.() === status);
 
@@ -166,5 +168,27 @@ describe('quizzes and certificates', () => {
 
     await rejects(learning.startQuiz(learner, course.id), 429);
     assert.equal(await db.$count(s.certificates), 0);
+  });
+});
+
+describe('admin course editor', () => {
+  test('validates the course and saves the tree in one go', async () => {
+    const admin = await makeUser({ role: 'admin' });
+    const tree = (course) => ({
+      course: { pillar: 'public_finance', ...course },
+      modules: [{ title: 'M1', lessons: [{ title: 'L1' }, { title: '  ' }] }],
+    });
+    await assert.rejects(adminCourses.create(admin, tree({ title: ' ' })), /Course title is required/);
+    await assert.rejects(
+      adminCourses.create(admin, tree({ title: 'T', scope: 'country_specific' })),
+      /Pick a country/,
+    );
+    await assert.rejects(adminCourses.create(admin, tree({ title: 'T', pass_mark: 101 })), /Pass mark/);
+
+    const saved = await adminCourses.create(admin, tree({ title: ' Budgets ', pass_mark: '60', extra: 'x' }));
+    assert.equal(saved.course.title, 'Budgets');
+    assert.equal(saved.course.pass_mark, 60);
+    assert.equal(saved.modules[0].lessons.length, 1);
+    await rejects(adminCourses.create(await makeUser(), tree({ title: 'T' })), 403);
   });
 });

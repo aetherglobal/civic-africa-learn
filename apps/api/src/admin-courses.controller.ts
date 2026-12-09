@@ -13,27 +13,41 @@ import {
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { asc, desc, eq, getTableColumns, inArray, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { z } from 'zod/v4';
 import { isAdmin, SignedIn } from './auth.js';
 import * as s from './db/schema.js';
 import type { User } from './db/schema.js';
 
-const COURSE_FIELDS = [
-  'title',
-  'code',
-  'pillar',
-  'summary',
-  'objective',
-  'cover_image',
-  'language',
-  'status',
-  'review_feedback',
-  'is_starter',
-  'pass_mark',
-  'scope',
-  'country',
-] as const;
-const STATUSES = ['draft', 'pending_review', 'published', 'rejected'];
-const SCOPES = ['general', 'country_specific'];
+const text = z.string().nullish();
+const passMark = 'Pass mark must be 0–100';
+// The columns an admin may set; unknown keys are dropped and absent ones left untouched.
+const CourseIn = z
+  .object({
+    title: z.string().trim().min(1, 'Course title is required'),
+    pillar: z.string().trim().min(1, 'Pillar is required'),
+    code: text,
+    summary: text,
+    objective: text,
+    cover_image: text,
+    language: z.string().optional(),
+    status: z
+      .enum(['draft', 'pending_review', 'published', 'rejected'], { error: 'Invalid status' })
+      .optional(),
+    review_feedback: text,
+    is_starter: z.boolean().optional(),
+    pass_mark: z.coerce
+      .number({ error: passMark })
+      .int(passMark)
+      .min(0, passMark)
+      .max(100, passMark)
+      .optional(),
+    scope: z.enum(['general', 'country_specific'], { error: 'Invalid scope' }).optional(),
+    country: text,
+  })
+  .refine(
+    (c) => c.scope !== 'country_specific' || c.country?.trim(),
+    'Pick a country for a country-specific course',
+  );
 
 type LessonIn = {
   id?: string;
@@ -49,24 +63,10 @@ const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 
 /** Validates the editor payload and returns only the columns an admin may set. */
 function parseTree(body: any): CourseTree {
-  const c = body?.course ?? {};
-  const course: Record<string, unknown> = Object.fromEntries(
-    COURSE_FIELDS.filter((k) => c[k] !== undefined).map((k) => [k, c[k]]),
-  );
-  if (!str(course.title)) throw new BadRequestException('Course title is required');
-  if (!str(course.pillar)) throw new BadRequestException('Pillar is required');
-  if (course.status !== undefined && !STATUSES.includes(course.status as string))
-    throw new BadRequestException('Invalid status');
-  if (course.scope !== undefined && !SCOPES.includes(course.scope as string))
-    throw new BadRequestException('Invalid scope');
-  if (course.scope === 'country_specific' && !str(course.country))
-    throw new BadRequestException('Pick a country for a country-specific course');
+  const parsed = CourseIn.safeParse(body?.course ?? {});
+  if (!parsed.success) throw new BadRequestException(parsed.error.issues[0].message);
+  const course: Record<string, unknown> = parsed.data;
   if (course.scope === 'general') course.country = null;
-  if (course.pass_mark !== undefined) {
-    const p = Number(course.pass_mark);
-    if (!Number.isInteger(p) || p < 0 || p > 100) throw new BadRequestException('Pass mark must be 0–100');
-    course.pass_mark = p;
-  }
 
   if (!Array.isArray(body?.modules)) throw new BadRequestException('modules must be an array');
   const modules: ModuleIn[] = body.modules

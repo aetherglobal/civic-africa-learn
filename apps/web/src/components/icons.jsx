@@ -21,7 +21,6 @@ import {
   PencilEdit02Icon,
   PlayIcon,
   PlusSignIcon,
-  PrinterIcon,
   RotateLeft01Icon,
   Search01Icon,
   SecurityBlockIcon,
@@ -89,7 +88,6 @@ export const PanelLeft = icon(SidebarLeftIcon);
 export const PenSquare = icon(PencilEdit02Icon);
 export const Play = icon(PlayIcon);
 export const Plus = icon(PlusSignIcon);
-export const Printer = icon(PrinterIcon);
 export const RotateCcw = icon(RotateLeft01Icon);
 export const Search = icon(Search01Icon);
 export const ShieldCheck = icon(SecurityCheckIcon);
