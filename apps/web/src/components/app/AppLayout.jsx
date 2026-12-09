@@ -8,7 +8,6 @@ import { useAuth } from "@/lib/AuthContext";
 import { getLessonCount, useLearnerSummary, usePublishedCourses } from "@/hooks/useLearner";
 import { PILLARS, isFullAccess, pillarOf } from "@/lib/civic";
 import { Dial, Kbd } from "@/components/app/kit";
-import { Image } from "@/components/ui/image";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -377,13 +376,14 @@ function SearchCommand({ isAdmin }) {
 function Logo({ className }) {
   return (
     <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-full bg-brand", className)}>
-      <Image
+      <img
+        loading="lazy"
+        decoding="async"
         src="/media/logo-square.png"
         alt=""
-        fittingType="fit"
-        originWidth={1080}
-        originHeight={1080}
-        className="size-[18px] rounded-full"
+        width={1080}
+        height={1080}
+        className="size-[18px] rounded-full object-contain"
       />
     </span>
   );

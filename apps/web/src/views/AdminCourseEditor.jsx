@@ -18,7 +18,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
-import { Image } from "@/components/ui/image";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ChevronDown, ChevronUp, Eye, ImageIcon, Loader2, Plus, Trash2, Upload } from "@/components/icons";
 
@@ -82,7 +81,13 @@ function CoverPicker({ course, onChange }) {
   return (
     <div className="space-y-2">
       <div className="relative aspect-[16/10] overflow-hidden rounded-xs border bg-muted">
-        <Image src={courseImage(course)} alt="" className="size-full" />
+        <img
+          loading="lazy"
+          decoding="async"
+          src={courseImage(course)}
+          alt=""
+          className="size-full object-cover"
+        />
         {!course.cover_image && (
           <span className="absolute left-2 top-2 rounded-xs bg-background/90 px-2 py-0.5 text-xs text-muted-foreground">
             Pillar default

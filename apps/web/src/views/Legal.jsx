@@ -1,7 +1,6 @@
 import React from "react";
 import Link from "next/link";
 import CtaFooter from "@/components/landing/CtaFooter";
-import { Image } from "@/components/ui/image";
 
 const UPDATED = "9 December 2026";
 const EMAIL = "hello@africacivic.org";
@@ -11,13 +10,14 @@ function LegalPage({ title, sections }) {
     <div className="bg-white font-landing">
       <header className="mx-auto flex max-w-7xl items-center px-5 py-4 md:px-8">
         <Link href="/" aria-label="Africa Civic Commons home">
-          <Image
+          <img
+            loading="lazy"
+            decoding="async"
             src="/media/logo-wide.png"
             alt="Africa Civic Commons"
-            fittingType="fit"
-            originWidth={1024}
-            originHeight={495}
-            className="h-14 w-32 brightness-0"
+            width={1024}
+            height={495}
+            className="h-14 w-32 object-contain brightness-0"
           />
         </Link>
       </header>

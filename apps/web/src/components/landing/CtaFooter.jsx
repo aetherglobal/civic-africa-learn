@@ -1,7 +1,6 @@
 import React from "react";
 import Link from "next/link";
 import { LinkedIn, XTwitter, YouTube } from "@/components/icons";
-import { Image } from "@/components/ui/image";
 
 export default function CtaFooter() {
   return (
@@ -14,13 +13,14 @@ export default function CtaFooter() {
             {/* Brand + newsletter */}
             <div>
               <Link href="/" className="inline-flex items-center" aria-label="Africa Civic Commons home">
-                <Image
+                <img
+                  loading="lazy"
+                  decoding="async"
                   src="/media/logo-wide.png"
                   alt="Africa Civic Commons"
-                  fittingType="fit"
-                  originWidth={1024}
-                  originHeight={495}
-                  className="h-16 w-40 brightness-0"
+                  width={1024}
+                  height={495}
+                  className="h-16 w-40 object-contain brightness-0"
                 />
               </Link>
               <p className="mt-5 max-w-sm text-base leading-7 text-steel">

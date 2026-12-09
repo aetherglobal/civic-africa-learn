@@ -6,7 +6,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { api } from "@/api/client";
 import { useAuth } from "@/lib/AuthContext";
-import { Image } from "@/components/ui/image";
 import { courseImage } from "@/lib/civic";
 import { ArrowRight, Award, KeyRound, Lock } from "@/components/icons";
 import { Dial, Meter, Notice, Page, PillarTag, Properties, Section } from "@/components/app/kit";
@@ -153,7 +152,13 @@ export default function CourseDetail() {
           </header>
 
           <div className="relative aspect-[21/8] overflow-hidden rounded-xs bg-muted">
-            <Image src={courseImage(course)} alt="" className="absolute inset-0 size-full" />
+            <img
+              loading="lazy"
+              decoding="async"
+              src={courseImage(course)}
+              alt=""
+              className="absolute inset-0 size-full object-cover"
+            />
           </div>
 
           {lockedCourse && (

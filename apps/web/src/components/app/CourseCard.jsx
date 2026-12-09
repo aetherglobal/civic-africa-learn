@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Image } from "@/components/ui/image";
 import { PillarTag } from "@/components/app/kit";
 import { courseImage } from "@/lib/civic";
 import { RatingSummary } from "@/components/app/Rating";
@@ -11,10 +10,12 @@ export default function CourseCard({ course, badge }) {
       className="group block space-y-3 rounded-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
     >
       <div className="relative aspect-[16/10] overflow-hidden rounded-xs bg-muted">
-        <Image
+        <img
+          loading="lazy"
+          decoding="async"
           src={courseImage(course)}
           alt=""
-          className="card-zoom size-full group-hover:brightness-[0.92]"
+          className="card-zoom size-full object-cover group-hover:brightness-[0.92]"
         />
         {badge && (
           <span className="absolute right-3 top-3 rounded-full bg-background px-2.5 py-0.5 text-xs font-semibold">

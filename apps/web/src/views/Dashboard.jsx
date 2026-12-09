@@ -9,7 +9,6 @@ import { getLessonCount, useLearnerSummary } from "@/hooks/useLearner";
 import { courseImage, isFullAccess, pillarOf } from "@/lib/civic";
 import CourseCard from "@/components/app/CourseCard";
 import { Meter, PillarTag } from "@/components/app/kit";
-import { Image } from "@/components/ui/image";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowRight, ChevronLeft, ChevronRight, Play } from "@/components/icons";
@@ -93,7 +92,13 @@ function Hero({ enrollment, course, firstName, stats }) {
         className="group relative block aspect-video overflow-hidden rounded-xs bg-muted"
         aria-label={cta}
       >
-        <Image src={courseImage(course)} alt="" className="card-zoom size-full" />
+        <img
+          loading="lazy"
+          decoding="async"
+          src={courseImage(course)}
+          alt=""
+          className="card-zoom size-full object-cover"
+        />
         <span className="absolute inset-0 grid place-items-center">
           <span className="grid size-16 place-items-center rounded-full bg-background/90 text-brand shadow-lg transition-transform group-hover:scale-105">
             <Play className="size-7 translate-x-0.5" />
@@ -116,7 +121,13 @@ function ContinueCard({ enrollment, course }) {
   return (
     <Link href={`/courses/${course.id}/learn`} className="group block space-y-3">
       <div className="relative aspect-video overflow-hidden rounded-xs bg-muted">
-        <Image src={courseImage(course)} alt="" className="card-zoom size-full" />
+        <img
+          loading="lazy"
+          decoding="async"
+          src={courseImage(course)}
+          alt=""
+          className="card-zoom size-full object-cover"
+        />
         <span className="absolute bottom-3 right-3 rounded-xs bg-foreground/85 px-2 py-1 text-xs font-medium tabular-nums text-background">
           {done}/{total} lessons
         </span>

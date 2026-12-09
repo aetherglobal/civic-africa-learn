@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Image } from "@/components/ui/image";
 
 const GREEN = "hsl(var(--mint))";
 const DARK = "hsl(var(--pine))";
@@ -137,13 +136,14 @@ export default function Hero() {
             green="polygon(30% 0, 100% 0, 100% 100%, 0 100%)"
             teal="polygon(78% 0, 100% 0, 100% 100%, 48% 100%)"
           />
-          <Image
+          <img
+            decoding="async"
             src="/media/hero-woman.webp"
             alt="A young woman in a green blazer, smiling"
             loading="eager"
-            originWidth={1000}
-            originHeight={1051}
-            className="absolute bottom-0 left-1/2 z-10 h-[92%] w-auto -translate-x-1/2 lg:left-auto lg:right-[2%] lg:h-[85%] lg:translate-x-0"
+            width={1000}
+            height={1051}
+            className="absolute bottom-0 left-1/2 z-10 h-[92%] w-auto -translate-x-1/2 object-cover lg:left-auto lg:right-[2%] lg:h-[85%] lg:translate-x-0"
           />
         </div>
       </div>

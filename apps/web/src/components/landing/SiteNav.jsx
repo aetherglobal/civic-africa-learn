@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/AuthContext";
 import { useUser } from "@clerk/nextjs";
-import { Image } from "@/components/ui/image";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ChevronDown, ChevronRight } from "@/components/icons";
 import {
@@ -32,13 +31,14 @@ export default function SiteNav() {
     <header className="sticky top-0 z-30 bg-white text-graphite">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 md:px-8">
         <Link href="/" className="flex items-center" aria-label="Africa Civic Commons">
-          <Image
+          <img
+            loading="lazy"
+            decoding="async"
             src="/media/logo-wide.png"
             alt="Africa Civic Commons"
-            fittingType="fit"
-            originWidth={1024}
-            originHeight={495}
-            className="block h-14 w-28 brightness-0 md:h-16 md:w-36"
+            width={1024}
+            height={495}
+            className="block h-14 w-28 object-contain brightness-0 md:h-16 md:w-36"
           />
         </Link>
 

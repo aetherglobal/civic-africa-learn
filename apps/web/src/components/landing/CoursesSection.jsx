@@ -5,7 +5,6 @@ import { api } from "@/api/client";
 import { PILLARS, courseImage } from "@/lib/civic";
 import { cn } from "@/lib/utils";
 import { ArrowRight, Clock } from "@/components/icons";
-import { Image } from "@/components/ui/image";
 import { RatingSummary, averageRating } from "@/components/app/Rating";
 
 const SHOWN = 8;
@@ -32,10 +31,12 @@ function CourseTile({ course, className }) {
       )}
     >
       <div className="aspect-[16/10] overflow-hidden bg-surface-green">
-        <Image
+        <img
+          loading="lazy"
+          decoding="async"
           src={courseImage(course)}
           alt=""
-          className="size-full transition-transform duration-500 group-hover:scale-105"
+          className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
       </div>
       <div className="flex flex-1 flex-col p-4">

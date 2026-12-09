@@ -2,7 +2,6 @@ import React, { useRef } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "@/components/icons";
 import { PILLARS } from "@/lib/civic";
-import { Image } from "@/components/ui/image";
 
 const PILLAR_IMAGES = {
   critical_minerals: "/media/critical-minerals.jpeg",
@@ -53,10 +52,12 @@ export default function PillarsSection() {
             href={`/courses?pillar=${key}`}
             className="group relative h-[420px] w-[280px] shrink-0 snap-start overflow-hidden rounded-xs md:w-[300px]"
           >
-            <Image
+            <img
+              loading="lazy"
+              decoding="async"
               src={PILLAR_IMAGES[key]}
               alt=""
-              className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-105"
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-forest-deep/90 via-forest-deep/20 to-transparent" />
             <span className="absolute left-4 top-4 rounded-xs bg-black/35 px-3 py-1 text-xs font-medium text-white backdrop-blur-md">

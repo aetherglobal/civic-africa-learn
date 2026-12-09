@@ -2,7 +2,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { Image } from "@/components/ui/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
@@ -61,13 +60,14 @@ export const TEXT_BUTTON =
 function Wordmark() {
   return (
     <span className="inline-flex items-center gap-2 leading-none">
-      <Image
+      <img
+        loading="lazy"
+        decoding="async"
         src="/media/logo-square.png"
         alt=""
-        fittingType="fit"
-        originWidth={1080}
-        originHeight={1080}
-        className="size-6 rounded-xs"
+        width={1080}
+        height={1080}
+        className="size-6 rounded-xs object-contain"
       />
       <span className="text-sm font-semibold tracking-tight">Africa Civic Commons</span>
     </span>
@@ -77,13 +77,14 @@ function Wordmark() {
 export function LogoMark({ className = "" }) {
   return (
     <span className={`flex size-12 items-center justify-center rounded-full bg-brand ${className}`}>
-      <Image
+      <img
+        loading="lazy"
+        decoding="async"
         src="/media/logo-square.png"
         alt=""
-        fittingType="fit"
-        originWidth={1080}
-        originHeight={1080}
-        className="size-7 rounded-full"
+        width={1080}
+        height={1080}
+        className="size-7 rounded-full object-contain"
       />
     </span>
   );

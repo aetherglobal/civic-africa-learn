@@ -14,7 +14,6 @@ import { EmptyState, Page, PageTitle, PillarTag, Stats } from "@/components/app/
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Image } from "@/components/ui/image";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   DropdownMenu,
@@ -259,10 +258,12 @@ export default function AdminCourses() {
                     >
                       <TableCell className="max-w-[22rem]">
                         <div className="flex items-center gap-3">
-                          <Image
+                          <img
+                            loading="lazy"
+                            decoding="async"
                             src={courseImage(c)}
                             alt=""
-                            className="h-10 w-16 shrink-0 rounded-xs bg-muted"
+                            className="h-10 w-16 shrink-0 rounded-xs bg-muted object-cover"
                           />
                           <div className="min-w-0 leading-tight">
                             <Link
