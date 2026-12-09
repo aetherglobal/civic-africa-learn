@@ -6,6 +6,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { AdminCoursesController } from './admin-courses.controller.js';
 import { AuthGuard } from './auth.js';
+import { ClerkWebhookController } from './clerk-webhook.controller.js';
 import { ContactController } from './contact.controller.js';
 import { DiscussionController } from './discussion.controller.js';
 import { EntitiesController } from './entities.controller.js';
@@ -31,6 +32,7 @@ class Throttle extends ThrottlerGuard {
   ],
   controllers: [
     AdminCoursesController,
+    ClerkWebhookController,
     ContactController,
     DiscussionController,
     EntitiesController,

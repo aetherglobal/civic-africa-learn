@@ -14,6 +14,7 @@ const Env = z.object({
   ...(process.env.NODE_ENV === 'production' && {
     WEB_ORIGIN: required,
     ADMIN_EMAILS: required,
+    CLERK_WEBHOOK_SIGNING_SECRET: required,
     R2_ACCOUNT_ID: required,
     R2_BUCKET: required,
     R2_ACCESS_KEY_ID: required,
