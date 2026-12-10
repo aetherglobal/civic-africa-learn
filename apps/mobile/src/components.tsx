@@ -72,7 +72,7 @@ export function Button({
       disabled={disabled}
       style={({ pressed }) => [
         styles.button,
-        primary ? { backgroundColor: c.primary } : { borderColor: c.border, borderWidth: 1 },
+        primary ? { backgroundColor: c.primary, borderColor: c.primary } : { borderColor: c.border },
         { opacity: disabled ? 0.5 : pressed ? 0.8 : 1 },
       ]}
     >
@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 26, fontWeight: '700' },
   body: { fontSize: 16, lineHeight: 22 },
   card: { padding: 16, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, gap: 4 },
-  button: { paddingVertical: 14, borderRadius: 10, alignItems: 'center' },
+  button: { height: 52, borderWidth: 1, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   buttonText: { fontSize: 16, fontWeight: '600' },
   input: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
   center: { padding: 32, alignItems: 'center' },
