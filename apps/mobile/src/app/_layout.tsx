@@ -1,9 +1,4 @@
 import { ClerkProvider, useAuth } from '@clerk/expo';
-import {
-  PlayfairDisplay_700Bold_Italic,
-  PlayfairDisplay_900Black,
-  useFonts,
-} from '@expo-google-fonts/playfair-display';
 import { tokenCache } from '@clerk/expo/token-cache';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack, ThemeProvider } from 'expo-router';
@@ -36,11 +31,7 @@ function RootNavigator() {
 }
 
 export default function RootLayout() {
-  // The splash stays up until this returns non-null, so the headline never flashes in the system font.
-  const [fontsLoaded] = useFonts({ PlayfairDisplay_900Black, PlayfairDisplay_700Bold_Italic });
   const navigationTheme = useNavigationTheme();
-  if (!fontsLoaded) return null;
-
   return (
     <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
       <QueryClientProvider client={queryClient}>

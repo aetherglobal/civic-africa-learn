@@ -7,7 +7,6 @@ import {
   Image,
   StyleSheet,
   Text,
-  useWindowDimensions,
   View,
   type ImageSourcePropType,
 } from 'react-native';
@@ -80,7 +79,6 @@ function PhotoRow({
 
 export default function Welcome() {
   const c = useColors();
-  const size = Math.round((useWindowDimensions().width - 48) * 0.13);
   const [still, setStill] = useState(false);
 
   useEffect(() => {
@@ -97,11 +95,8 @@ export default function Welcome() {
       </View>
 
       <View style={styles.copy}>
-        <Text
-          accessibilityRole="header"
-          style={[styles.headline, { color: c.text, fontSize: size, lineHeight: size * 1.05 }]}
-        >
-          How your country <Text style={[styles.italic, { color: c.primary }]}>really</Text> works.
+        <Text accessibilityRole="header" style={[styles.headline, { color: c.text }]}>
+          How your country really works.
         </Text>
         <Text style={[styles.subtitle, { color: c.muted }]}>
           Short lessons, quizzes and a certificate at the end.
@@ -121,9 +116,8 @@ const styles = StyleSheet.create({
   photos: { flex: 1, justifyContent: 'center', gap: GAP, overflow: 'hidden' },
   row: { flexDirection: 'row', gap: GAP },
   tile: { width: TILE, height: TILE, borderRadius: 12 },
-  copy: { paddingHorizontal: 24, paddingBottom: 28 },
-  headline: { fontFamily: 'PlayfairDisplay_900Black', letterSpacing: -0.5 },
-  italic: { fontFamily: 'PlayfairDisplay_700Bold_Italic' },
-  subtitle: { fontSize: 17, lineHeight: 24, marginTop: 12 },
+  copy: { paddingHorizontal: 32, paddingBottom: 32 },
+  headline: { fontSize: 24, fontWeight: '600', textAlign: 'center' },
+  subtitle: { fontSize: 16, lineHeight: 22, marginTop: 10, textAlign: 'center' },
   actions: { paddingHorizontal: 24, paddingBottom: 12, gap: 12 },
 });
