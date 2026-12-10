@@ -13,7 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components';
-import { useColors } from '@/theme';
+import { font, useColors } from '@/theme';
 
 // Course cover photos from Unsplash; credits in assets/welcome/CREDITS.txt.
 const rows: ImageSourcePropType[][] = [
@@ -112,6 +112,25 @@ export default function Welcome() {
       <View style={styles.actions}>
         <Button title="Create an account" onPress={() => router.push('/sign-up')} />
         <Button title="I already have an account" variant="ghost" onPress={() => router.push('/sign-in')} />
+        <Text style={[styles.legal, { color: c.muted }]}>
+          By continuing, you agree to our{' '}
+          <Text
+            accessibilityRole="link"
+            style={[styles.link, { color: c.text }]}
+            onPress={() => router.push('/terms')}
+          >
+            Terms of Service
+          </Text>{' '}
+          and{' '}
+          <Text
+            accessibilityRole="link"
+            style={[styles.link, { color: c.text }]}
+            onPress={() => router.push('/privacy')}
+          >
+            Privacy Policy
+          </Text>
+          .
+        </Text>
       </View>
     </SafeAreaView>
   );
@@ -119,12 +138,14 @@ export default function Welcome() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  middle: { flex: 1, justifyContent: 'center' },
+  middle: { flex: 1, justifyContent: 'space-evenly' },
   photos: { gap: GAP, overflow: 'hidden' },
   row: { flexDirection: 'row', gap: GAP },
   tile: { width: TILE, height: TILE, borderRadius: 2 },
-  copy: { paddingHorizontal: 32, paddingTop: 32 },
-  headline: { fontSize: 24, fontWeight: '600', textAlign: 'center' },
-  subtitle: { fontSize: 16, lineHeight: 22, marginTop: 10, textAlign: 'center' },
-  actions: { paddingHorizontal: 24, paddingBottom: 12, gap: 12 },
+  copy: { paddingHorizontal: 32 },
+  headline: { fontFamily: font, fontSize: 24, fontWeight: '600', textAlign: 'center' },
+  subtitle: { fontFamily: font, fontSize: 16, lineHeight: 22, marginTop: 10, textAlign: 'center' },
+  legal: { fontFamily: font, fontSize: 13, lineHeight: 18, textAlign: 'left' },
+  link: { textDecorationLine: 'underline' },
+  actions: { paddingHorizontal: 24, paddingBottom: 48, gap: 12 },
 });

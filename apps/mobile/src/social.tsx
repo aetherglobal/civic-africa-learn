@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Body } from '@/components';
 import { Icon } from '@/icons';
-import { useColors } from '@/theme';
+import { font, useColors } from '@/theme';
 
 const providers = [
   { strategy: 'oauth_google', icon: 'google', label: 'Continue with Google' },
@@ -58,7 +58,7 @@ export function SocialButtons() {
       ) : null}
       <View style={styles.divider}>
         <View style={[styles.rule, { backgroundColor: c.border }]} />
-        <Text style={{ color: c.muted, fontSize: 14 }}>or</Text>
+        <Text style={{ color: c.muted, fontFamily: font, fontSize: 14 }}>or</Text>
         <View style={[styles.rule, { backgroundColor: c.border }]} />
       </View>
     </>
@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 10,
   },
-  label: { fontSize: 16, fontWeight: '600' },
+  label: { fontFamily: font, fontSize: 16, fontWeight: '600' },
   divider: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 4 },
   rule: { flex: 1, height: StyleSheet.hairlineWidth },
 });

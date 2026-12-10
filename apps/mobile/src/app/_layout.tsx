@@ -26,9 +26,18 @@ function RootNavigator() {
       <Stack.Protected guard={!isSignedIn}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
+      <Stack.Screen name="terms" options={legalHeader} />
+      <Stack.Screen name="privacy" options={legalHeader} />
     </Stack>
   );
 }
+
+const legalHeader = {
+  headerShown: true,
+  title: '',
+  headerShadowVisible: false,
+  headerBackButtonDisplayMode: 'minimal',
+} as const;
 
 export default function RootLayout() {
   const navigationTheme = useNavigationTheme();

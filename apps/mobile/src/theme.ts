@@ -44,3 +44,5 @@ export function useNavigationTheme(): Theme {
     },
   };
 }
+
+export const font = 'General Sans';

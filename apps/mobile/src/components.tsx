@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useColors } from '@/theme';
+import { font, useColors } from '@/theme';
 
 export function Screen({ children, underHeader }: { children: ReactNode; underHeader?: boolean }) {
   const c = useColors();
@@ -21,7 +21,9 @@ export function Screen({ children, underHeader }: { children: ReactNode; underHe
       style={{ flex: 1, backgroundColor: c.background }}
       edges={underHeader ? ['left', 'right'] : ['top', 'left', 'right']}
     >
-      <ScrollView contentContainerStyle={styles.content}>{children}</ScrollView>
+      <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
+        {children}
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -107,11 +109,18 @@ export function Loading() {
 
 const styles = StyleSheet.create({
   content: { padding: 20, gap: 12 },
-  title: { fontSize: 26, fontWeight: '700' },
-  body: { fontSize: 16, lineHeight: 22 },
+  title: { fontFamily: font, fontSize: 26, fontWeight: '700' },
+  body: { fontFamily: font, fontSize: 16, lineHeight: 22 },
   card: { padding: 16, borderRadius: 2, borderWidth: StyleSheet.hairlineWidth, gap: 4 },
   button: { height: 52, borderWidth: 1, borderRadius: 2, alignItems: 'center', justifyContent: 'center' },
-  buttonText: { fontSize: 16, fontWeight: '600' },
-  input: { borderWidth: 1, borderRadius: 2, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
+  buttonText: { fontFamily: font, fontSize: 16, fontWeight: '600' },
+  input: {
+    borderWidth: 1,
+    borderRadius: 2,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontFamily: font,
+    fontSize: 16,
+  },
   center: { padding: 32, alignItems: 'center' },
 });
