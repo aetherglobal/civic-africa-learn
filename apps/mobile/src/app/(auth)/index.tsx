@@ -138,11 +138,11 @@ export default function Welcome() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  middle: { flex: 1, justifyContent: 'space-evenly' },
-  photos: { gap: GAP, overflow: 'hidden' },
+  middle: { flex: 1 },
+  photos: { flex: 1, justifyContent: 'center', gap: GAP, overflow: 'hidden' },
   row: { flexDirection: 'row', gap: GAP },
   tile: { width: TILE, height: TILE, borderRadius: 2 },
-  copy: { paddingHorizontal: 32 },
+  copy: { paddingHorizontal: 32, paddingBottom: 32 },
   headline: { fontFamily: font, fontSize: 24, fontWeight: '600', textAlign: 'center' },
   subtitle: { fontFamily: font, fontSize: 16, lineHeight: 22, marginTop: 10, textAlign: 'center' },
   legal: { fontFamily: font, fontSize: 13, lineHeight: 18, textAlign: 'left' },

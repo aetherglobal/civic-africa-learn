@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
+import { Header } from '@/header';
 import { setTokenGetter } from '@/lib/api';
 import { useNavigationTheme } from '@/theme';
 
@@ -21,23 +22,22 @@ function RootNavigator() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={!!isSignedIn}>
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="course/[id]" options={{ headerShown: true, title: '' }} />
+        <Stack.Screen name="course/[id]" options={withHeader} />
       </Stack.Protected>
       <Stack.Protected guard={!isSignedIn}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
-      <Stack.Screen name="terms" options={legalHeader} />
-      <Stack.Screen name="privacy" options={legalHeader} />
+      <Stack.Screen name="terms" options={withHeader} />
+      <Stack.Screen name="privacy" options={withHeader} />
     </Stack>
   );
 }
 
-const legalHeader = {
+const withHeader = {
   headerShown: true,
   title: '',
-  headerShadowVisible: false,
-  headerBackButtonDisplayMode: 'minimal',
-} as const;
+  header: (props: Parameters<typeof Header>[0]) => <Header {...props} />,
+};
 
 export default function RootLayout() {
   const navigationTheme = useNavigationTheme();
