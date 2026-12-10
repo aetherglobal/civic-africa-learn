@@ -89,18 +89,24 @@ export default function Welcome() {
 
   return (
     <SafeAreaView style={[styles.flex, { backgroundColor: c.background }]}>
-      <View style={styles.photos} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <PhotoRow photos={rows[0]} still={still} />
-        <PhotoRow photos={rows[1]} reverse still={still} />
-      </View>
+      <View style={styles.middle}>
+        <View
+          style={styles.photos}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
+          <PhotoRow photos={rows[0]} still={still} />
+          <PhotoRow photos={rows[1]} reverse still={still} />
+        </View>
 
-      <View style={styles.copy}>
-        <Text accessibilityRole="header" style={[styles.headline, { color: c.text }]}>
-          How your country really works.
-        </Text>
-        <Text style={[styles.subtitle, { color: c.muted }]}>
-          Short lessons, quizzes and a certificate at the end.
-        </Text>
+        <View style={styles.copy}>
+          <Text accessibilityRole="header" style={[styles.headline, { color: c.text }]}>
+            How your country really works.
+          </Text>
+          <Text style={[styles.subtitle, { color: c.muted }]}>
+            Short lessons, quizzes and a certificate at the end.
+          </Text>
+        </View>
       </View>
 
       <View style={styles.actions}>
@@ -113,10 +119,11 @@ export default function Welcome() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  photos: { flex: 1, justifyContent: 'center', gap: GAP, overflow: 'hidden' },
+  middle: { flex: 1, justifyContent: 'center' },
+  photos: { gap: GAP, overflow: 'hidden' },
   row: { flexDirection: 'row', gap: GAP },
   tile: { width: TILE, height: TILE, borderRadius: 2 },
-  copy: { paddingHorizontal: 32, paddingBottom: 32 },
+  copy: { paddingHorizontal: 32, paddingTop: 32 },
   headline: { fontSize: 24, fontWeight: '600', textAlign: 'center' },
   subtitle: { fontSize: 16, lineHeight: 22, marginTop: 10, textAlign: 'center' },
   actions: { paddingHorizontal: 24, paddingBottom: 12, gap: 12 },
