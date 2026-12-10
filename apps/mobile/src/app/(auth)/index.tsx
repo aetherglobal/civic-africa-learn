@@ -27,9 +27,6 @@ export default function Welcome() {
       <View style={styles.actions}>
         <Button title="Create an account" onPress={() => router.push('/sign-up')} />
         <Button title="I already have an account" variant="ghost" onPress={() => router.push('/sign-in')} />
-        <Text style={[styles.note, { color: c.muted }]}>
-          Google, Apple and email options on the next screen
-        </Text>
       </View>
     </SafeAreaView>
   );
@@ -42,5 +39,4 @@ const styles = StyleSheet.create({
   title: { fontSize: 30, fontWeight: '800', marginTop: 32, letterSpacing: -0.3 },
   subtitle: { fontSize: 16, lineHeight: 22, textAlign: 'center', marginTop: 8 },
   actions: { paddingHorizontal: 24, paddingBottom: 12, gap: 12 },
-  note: { fontSize: 13, textAlign: 'center' },
 });
