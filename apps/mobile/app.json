@@ -35,11 +35,7 @@
           "image": "./assets/splash-logo.png",
           "imageWidth": 240,
           "resizeMode": "contain",
-          "backgroundColor": "#FFFFFF",
-          "dark": {
-            "image": "./assets/splash-logo-dark.png",
-            "backgroundColor": "#0D1311"
-          }
+          "backgroundColor": "#0C6E4D"
         }
       ]
     ],
