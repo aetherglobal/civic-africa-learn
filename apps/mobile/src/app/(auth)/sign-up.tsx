@@ -2,6 +2,7 @@ import { useSignUp } from '@clerk/expo';
 import { useState } from 'react';
 
 import { Body, Button, Input, Screen, Title } from '@/components';
+import { SocialButtons } from '@/social';
 
 export default function SignUp() {
   const { signUp, errors, fetchStatus } = useSignUp();
@@ -62,6 +63,7 @@ export default function SignUp() {
         <>
           <Title>Create your account</Title>
           <Body muted>Start learning for free.</Body>
+          <SocialButtons />
           <Input
             value={email}
             onChangeText={setEmail}

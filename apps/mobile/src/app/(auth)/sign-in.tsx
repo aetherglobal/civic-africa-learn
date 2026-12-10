@@ -2,6 +2,7 @@ import { useSignIn } from '@clerk/expo';
 import { useState } from 'react';
 
 import { Body, Button, Input, Screen, Title } from '@/components';
+import { SocialButtons } from '@/social';
 
 type Mode = 'password' | 'email_code' | 'client_trust';
 
@@ -84,6 +85,7 @@ export default function SignIn() {
         </>
       ) : (
         <>
+          <SocialButtons />
           <Input
             value={email}
             onChangeText={setEmail}
