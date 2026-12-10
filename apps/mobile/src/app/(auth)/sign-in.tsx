@@ -64,9 +64,9 @@ export default function SignIn() {
     errors?.fields.identifier?.message ?? errors?.fields.password?.message ?? errors?.fields.code?.message;
 
   return (
-    <Screen>
-      <Title>Africa Civic Commons</Title>
-      <Body muted>Sign in to keep learning.</Body>
+    <Screen underHeader>
+      <Title>Welcome back</Title>
+      <Body muted>Log in to keep learning.</Body>
 
       {codeSent ? (
         <>
