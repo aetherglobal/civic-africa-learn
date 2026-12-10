@@ -109,9 +109,9 @@ const styles = StyleSheet.create({
   content: { padding: 20, gap: 12 },
   title: { fontSize: 26, fontWeight: '700' },
   body: { fontSize: 16, lineHeight: 22 },
-  card: { padding: 16, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, gap: 4 },
-  button: { height: 52, borderWidth: 1, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  card: { padding: 16, borderRadius: 2, borderWidth: StyleSheet.hairlineWidth, gap: 4 },
+  button: { height: 52, borderWidth: 1, borderRadius: 2, alignItems: 'center', justifyContent: 'center' },
   buttonText: { fontSize: 16, fontWeight: '600' },
-  input: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
+  input: { borderWidth: 1, borderRadius: 2, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
   center: { padding: 32, alignItems: 'center' },
 });

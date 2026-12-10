@@ -68,7 +68,7 @@ export function SocialButtons() {
 const styles = StyleSheet.create({
   button: {
     height: 52,
-    borderRadius: 10,
+    borderRadius: 2,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
