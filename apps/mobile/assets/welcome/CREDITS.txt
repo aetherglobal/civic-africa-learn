@@ -1,16 +1,14 @@
-Course cover photos from Unsplash (Unsplash License, https://unsplash.com/license).
-minerals-1     Suradeach Saetang   https://unsplash.com/photos/jrA2l3JjD5k
-minerals-2     Max Mustermann      https://unsplash.com/photos/BxLbORAhVRQ
-finance-1      Ali Mkumbwa         https://unsplash.com/photos/OnRPps1wPus
-finance-2      David Geneugelijk   https://unsplash.com/photos/f8iXXOHuhdQ
-finance-3      NinthGrid           https://unsplash.com/photos/AekHsx1SxXQ
-subnational-1  Random Institute    https://unsplash.com/photos/fOeH7Nh2oy0
-subnational-2  The Artboard        https://unsplash.com/photos/VY5Gpwyl8O4
-subnational-3  Kay Boadi           https://unsplash.com/photos/s8o7lWVOz5g
-subnational-4  David Geneugelijk   https://unsplash.com/photos/NDX9yMgYobk
-climate-1      Abubakar Burhan     https://unsplash.com/photos/52n8zjdx2lU
-climate-2      Ato Aikins          https://unsplash.com/photos/qa0vhzFnZ78
-climate-3      Kristaps Ungurs     https://unsplash.com/photos/mwaQp_50kz8
-climate-4      Joshua Gaunt        https://unsplash.com/photos/2vcHDUNYui4
-information-1  Ato Aikins          https://unsplash.com/photos/y842V6cRTKM
-information-2  Khalil Radi         https://unsplash.com/photos/BlzrvWb1_vQ
+Welcome-screen photos, all from Unsplash (Unsplash License, https://unsplash.com/license).
+
+01.jpg  https://unsplash.com/photos/jEEYZsaxbH4
+02.jpg  https://unsplash.com/photos/NDX9yMgYobk
+03.jpg  https://unsplash.com/photos/H115SmRThME
+04.jpg  https://unsplash.com/photos/K32RRhbupME
+05.jpg  https://unsplash.com/photos/T9CXBZLUvic
+06.jpg  https://unsplash.com/photos/a4La6nxo6Dw
+07.jpg  https://unsplash.com/photos/anoe9PIM7eI
+08.jpg  https://unsplash.com/photos/6UqJTfoXIq8
+09.jpg  https://unsplash.com/photos/nmLJAvTfanU
+10.jpg  https://unsplash.com/photos/19GKdp1fcT8
+11.jpg  https://unsplash.com/photos/cJezwjFlJqc
+12.jpg  https://unsplash.com/photos/9Bu15Le8nKA
