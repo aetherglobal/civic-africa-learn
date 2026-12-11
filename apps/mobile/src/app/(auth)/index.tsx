@@ -18,7 +18,7 @@ import { Button } from '@/components';
 import { Doodles } from '@/doodles';
 import { font, useColors } from '@/theme';
 
-// Cut-out portraits from Unsplash, all on the same 900x1080 canvas; credits in assets/welcome/CREDITS.txt.
+// Cut-out portraits, all on the same 900x1080 canvas; credits in assets/welcome/CREDITS.txt.
 const slides = [
   require('../../../assets/welcome/01.webp'),
   require('../../../assets/welcome/02.webp'),

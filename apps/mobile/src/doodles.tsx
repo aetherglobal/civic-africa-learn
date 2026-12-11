@@ -27,7 +27,7 @@ const sets: Doodle[][] = [
       width: 44,
       box: [54, 62],
       tilt: -6,
-      at: { left: '27%', top: '11%' },
+      at: { left: '20%', top: '11%' },
       seconds: 7,
       art: (
         <>
@@ -45,7 +45,7 @@ const sets: Doodle[][] = [
       width: 42,
       box: [52, 64],
       tilt: 7,
-      at: { left: '62%', top: '14%' },
+      at: { left: '70%', top: '14%' },
       seconds: 9,
       art: (
         <G stroke="#fff" strokeWidth={2.5}>
@@ -59,7 +59,7 @@ const sets: Doodle[][] = [
       width: 58,
       box: [68, 58],
       tilt: 4,
-      at: { left: '7%', top: '28%' },
+      at: { left: '4%', top: '25%' },
       seconds: 8,
       art: (
         <>
