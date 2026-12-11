@@ -8,6 +8,7 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "icon": "./assets/civic.icon",
       "supportsTablet": true,
       "bundleIdentifier": "org.africaciviccommons.app"
     },
@@ -16,7 +17,6 @@
       "adaptiveIcon": {
         "backgroundColor": "#0C6E4D",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
