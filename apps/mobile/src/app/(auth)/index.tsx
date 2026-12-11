@@ -1,84 +1,105 @@
-import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { router, useIsFocused } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
-  Animated,
-  Easing,
   Image,
+  ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
-  type ImageSourcePropType,
+  type ScrollViewInstance,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Svg, { Polygon } from 'react-native-svg';
 
 import { Button } from '@/components';
+import { Doodles } from '@/doodles';
 import { font, useColors } from '@/theme';
 
-// Course cover photos from Unsplash; credits in assets/welcome/CREDITS.txt.
-const rows: ImageSourcePropType[][] = [
-  [
-    require('../../../assets/welcome/01.jpg'),
-    require('../../../assets/welcome/02.jpg'),
-    require('../../../assets/welcome/03.jpg'),
-    require('../../../assets/welcome/04.jpg'),
-    require('../../../assets/welcome/05.jpg'),
-    require('../../../assets/welcome/06.jpg'),
-  ],
-  [
-    require('../../../assets/welcome/07.jpg'),
-    require('../../../assets/welcome/08.jpg'),
-    require('../../../assets/welcome/09.jpg'),
-    require('../../../assets/welcome/10.jpg'),
-    require('../../../assets/welcome/11.jpg'),
-    require('../../../assets/welcome/12.jpg'),
-  ],
+// Cut-out portraits from Unsplash, all on the same 900x1080 canvas; credits in assets/welcome/CREDITS.txt.
+const slides = [
+  require('../../../assets/welcome/01.webp'),
+  require('../../../assets/welcome/02.webp'),
+  require('../../../assets/welcome/03.webp'),
 ];
+const ASPECT = 900 / 1080;
+const SECONDS_PER_SLIDE = 4;
 
-const TILE = 132;
-const GAP = 10;
-const SECONDS_PER_LOOP = 45;
+// The website hero's diagonal bands. Same colours in light and dark mode, as the photos are cut for them.
+function Bands() {
+  return (
+    <Svg style={StyleSheet.absoluteFill} viewBox="0 0 100 100" preserveAspectRatio="none">
+      <Polygon points="55,0 100,0 100,100 0,100 0,92" fill="#93D0A0" />
+      <Polygon points="100,16 100,100 54,100" fill="#1B3A2A" />
+    </Svg>
+  );
+}
 
-// One row of tiles drawn twice side by side; sliding it by exactly one copy's width loops seamlessly.
-function PhotoRow({
-  photos,
-  reverse,
-  still,
-}: {
-  photos: ImageSourcePropType[];
-  reverse?: boolean;
-  still: boolean;
-}) {
-  const span = photos.length * (TILE + GAP);
-  const [x] = useState(() => new Animated.Value(0));
+function Slider({ paused }: { paused: boolean }) {
+  const c = useColors();
+  const { width } = useWindowDimensions();
+  const scroller = useRef<ScrollViewInstance>(null);
+  const [height, setHeight] = useState(0);
+  const [index, setIndex] = useState(0);
+  const [dragging, setDragging] = useState(false);
 
   useEffect(() => {
-    if (still) return;
-    const loop = Animated.loop(
-      Animated.timing(x, {
-        toValue: 1,
-        duration: SECONDS_PER_LOOP * 1000,
-        easing: Easing.linear,
-        useNativeDriver: true,
-      }),
+    if (paused || dragging) return;
+    const timer = setTimeout(
+      () => scroller.current?.scrollTo({ x: (index + 1) * width, animated: true }),
+      SECONDS_PER_SLIDE * 1000,
     );
-    loop.start();
-    return () => loop.stop();
-  }, [still, x]);
+    return () => clearTimeout(timer);
+  }, [paused, dragging, index, width]);
 
-  const translateX = x.interpolate({ inputRange: [0, 1], outputRange: reverse ? [-span, 0] : [0, -span] });
+  // The first slide is repeated at the end; landing on it jumps back to the start, so the loop only moves forward.
+  const settle = (x: number) => {
+    const page = Math.round(x / width);
+    if (page === slides.length) scroller.current?.scrollTo({ x: 0, animated: false });
+    setIndex(page % slides.length);
+    setDragging(false);
+  };
+
+  const imageWidth = Math.min(width, height * 0.86 * ASPECT);
 
   return (
-    <Animated.View style={[styles.row, { transform: [{ translateX }], marginLeft: reverse ? -TILE / 2 : 0 }]}>
-      {[...photos, ...photos].map((source, i) => (
-        <Image key={i} source={source} style={styles.tile} />
-      ))}
-    </Animated.View>
+    <View style={styles.flex} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <View style={styles.stage} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
+        <Bands />
+        <Doodles still={paused} />
+        {/* Only as tall as the portraits: iOS blurs the bands behind any scroll view that reaches the status bar. */}
+        <ScrollView
+          ref={scroller}
+          style={[styles.scroller, { height: imageWidth / ASPECT }]}
+          horizontal
+          pagingEnabled
+          bounces={false}
+          showsHorizontalScrollIndicator={false}
+          contentInsetAdjustmentBehavior="never"
+          onScrollBeginDrag={() => setDragging(true)}
+          onMomentumScrollEnd={(e) => settle(e.nativeEvent.contentOffset.x)}
+        >
+          {[...slides, slides[0]].map((source, i) => (
+            <View key={i} style={[styles.slide, { width }]}>
+              <Image source={source} style={{ width: imageWidth, height: imageWidth / ASPECT }} />
+            </View>
+          ))}
+        </ScrollView>
+      </View>
+      <View style={styles.bars}>
+        {slides.map((_, i) => (
+          <View key={i} style={[styles.bar, { backgroundColor: i === index ? c.primary : c.border }]} />
+        ))}
+      </View>
+    </View>
   );
 }
 
 export default function Welcome() {
   const c = useColors();
+  const focused = useIsFocused();
   const [still, setStill] = useState(false);
 
   useEffect(() => {
@@ -88,49 +109,23 @@ export default function Welcome() {
   }, []);
 
   return (
-    <SafeAreaView style={[styles.flex, { backgroundColor: c.background }]}>
-      <View style={styles.middle}>
-        <View
-          style={styles.photos}
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        >
-          <PhotoRow photos={rows[0]} still={still} />
-          <PhotoRow photos={rows[1]} reverse still={still} />
-        </View>
+    <SafeAreaView edges={['bottom']} style={[styles.flex, { backgroundColor: c.background }]}>
+      {/* The slider behind the status bar is light in both themes. */}
+      {focused ? <StatusBar style="dark" /> : null}
+      <Slider paused={still || !focused} />
 
-        <View style={styles.copy}>
-          <Text accessibilityRole="header" style={[styles.headline, { color: c.text }]}>
-            How your country really works.
-          </Text>
-          <Text style={[styles.subtitle, { color: c.muted }]}>
-            Short lessons, quizzes and a certificate at the end.
-          </Text>
-        </View>
+      <View style={styles.copy}>
+        <Text accessibilityRole="header" style={[styles.headline, { color: c.text }]}>
+          How your country really works.
+        </Text>
+        <Text style={[styles.subtitle, { color: c.muted }]}>
+          Short lessons, quizzes and a certificate at the end.
+        </Text>
       </View>
 
       <View style={styles.actions}>
         <Button title="Create an account" onPress={() => router.push('/sign-up')} />
         <Button title="I already have an account" variant="ghost" onPress={() => router.push('/sign-in')} />
-        <Text style={[styles.legal, { color: c.muted }]}>
-          By continuing, you agree to our{' '}
-          <Text
-            accessibilityRole="link"
-            style={[styles.link, { color: c.text }]}
-            onPress={() => router.push('/terms')}
-          >
-            Terms of Service
-          </Text>{' '}
-          and{' '}
-          <Text
-            accessibilityRole="link"
-            style={[styles.link, { color: c.text }]}
-            onPress={() => router.push('/privacy')}
-          >
-            Privacy Policy
-          </Text>
-          .
-        </Text>
       </View>
     </SafeAreaView>
   );
@@ -138,14 +133,13 @@ export default function Welcome() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  middle: { flex: 1 },
-  photos: { flex: 1, justifyContent: 'center', gap: GAP, overflow: 'hidden' },
-  row: { flexDirection: 'row', gap: GAP },
-  tile: { width: TILE, height: TILE, borderRadius: 2 },
-  copy: { paddingHorizontal: 32, paddingBottom: 32 },
+  stage: { flex: 1, overflow: 'hidden', backgroundColor: '#EAF4EF' },
+  scroller: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  slide: { alignItems: 'center', justifyContent: 'flex-end' },
+  bars: { flexDirection: 'row', justifyContent: 'center', gap: 6, paddingTop: 20 },
+  bar: { width: 24, height: 3, borderRadius: 2 },
+  copy: { paddingHorizontal: 32, paddingTop: 24, paddingBottom: 32 },
   headline: { fontFamily: font, fontSize: 24, fontWeight: '600', textAlign: 'center' },
   subtitle: { fontFamily: font, fontSize: 16, lineHeight: 22, marginTop: 10, textAlign: 'center' },
-  legal: { fontFamily: font, fontSize: 13, lineHeight: 18, textAlign: 'left' },
-  link: { textDecorationLine: 'underline' },
-  actions: { paddingHorizontal: 24, paddingBottom: 48, gap: 12 },
+  actions: { paddingHorizontal: 24, paddingBottom: 24, gap: 12 },
 });

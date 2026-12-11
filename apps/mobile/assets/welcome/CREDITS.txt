@@ -1,14 +1,5 @@
-Welcome-screen photos, all from Unsplash (Unsplash License, https://unsplash.com/license).
+Welcome-screen portraits, background removed, all from Unsplash (Unsplash License, https://unsplash.com/license).
 
-01.jpg  https://unsplash.com/photos/jEEYZsaxbH4
-02.jpg  https://unsplash.com/photos/NDX9yMgYobk
-03.jpg  https://unsplash.com/photos/H115SmRThME
-04.jpg  https://unsplash.com/photos/K32RRhbupME
-05.jpg  https://unsplash.com/photos/T9CXBZLUvic
-06.jpg  https://unsplash.com/photos/a4La6nxo6Dw
-07.jpg  https://unsplash.com/photos/anoe9PIM7eI
-08.jpg  https://unsplash.com/photos/6UqJTfoXIq8
-09.jpg  https://unsplash.com/photos/nmLJAvTfanU
-10.jpg  https://unsplash.com/photos/19GKdp1fcT8
-11.jpg  https://unsplash.com/photos/cJezwjFlJqc
-12.jpg  https://unsplash.com/photos/9Bu15Le8nKA
+01.webp  https://unsplash.com/photos/86h-VV5jYmg
+02.webp  https://unsplash.com/photos/i2hoD-C2RUA
+03.webp  https://unsplash.com/photos/WjKGIvx-qyM
