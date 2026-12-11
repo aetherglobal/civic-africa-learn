@@ -1,8 +1,9 @@
 import { BookOpen01Icon, Home01Icon, UserIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react-native';
-import { Tabs } from 'expo-router';
+import { Redirect, Tabs } from 'expo-router';
 import type { ColorValue } from 'react-native';
 
+import { useMe } from '@/lib/me';
 import { font, useColors } from '@/theme';
 
 type IconData = typeof Home01Icon;
@@ -16,6 +17,8 @@ const tab = (title: string, icon: IconData) => ({
 
 export default function TabsLayout() {
   const c = useColors();
+  const { data: me } = useMe();
+  if (me && !me.onboarded) return <Redirect href="/onboarding" />;
   return (
     <Tabs
       screenOptions={{

@@ -1,26 +1,32 @@
 import { useQuery } from '@tanstack/react-query';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 
-import { Body, Card, Loading, Screen, Title } from '@/components';
+import { Body, Button, Card, ErrorText, Screen, Title } from '@/components';
 import { api } from '@/lib/api';
+import { PILLARS } from '@/lib/civic';
+import { CardsSkeleton } from '@/loading';
 
 export default function Courses() {
+  // Setup links here with the topic the learner chose.
+  const { pillar } = useLocalSearchParams<{ pillar?: string }>();
+  const topic = pillar ? PILLARS[pillar] : undefined;
   const { data, isPending, error } = useQuery({
     queryKey: ['courses'],
     queryFn: () => api.entities.Course.filter({ status: 'published' }),
   });
+  const courses = (data?.items ?? []).filter((course) => !topic || course.pillar === pillar);
 
   return (
     <Screen>
-      <Title>Courses</Title>
+      <Title>{topic?.label ?? 'Courses'}</Title>
       {isPending ? (
-        <Loading />
+        <CardsSkeleton />
       ) : error ? (
-        <Body muted>Could not load courses. {error.message}</Body>
-      ) : data.items.length === 0 ? (
-        <Body muted>No published courses yet.</Body>
+        <ErrorText>Could not load courses. {error.message}</ErrorText>
+      ) : courses.length === 0 ? (
+        <Body muted>{topic ? 'No courses on this topic yet.' : 'No published courses yet.'}</Body>
       ) : (
-        data.items.map((course) => (
+        courses.map((course) => (
           <Card
             key={course.id}
             onPress={() => router.push({ pathname: '/course/[id]', params: { id: course.id } })}
@@ -34,6 +40,13 @@ export default function Courses() {
           </Card>
         ))
       )}
+      {topic ? (
+        <Button
+          title="Show all courses"
+          variant="text"
+          onPress={() => router.setParams({ pillar: undefined })}
+        />
+      ) : null}
     </Screen>
   );
 }

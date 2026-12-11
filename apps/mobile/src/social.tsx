@@ -1,81 +1,67 @@
 import { useSSO } from '@clerk/expo/experimental';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { Body } from '@/components';
+import { Button } from '@/components';
 import { Icon } from '@/icons';
+import { clerkMessage } from '@/lib/clerk-errors';
+import { notify } from '@/lib/notify';
 import { font, useColors } from '@/theme';
 
 const providers = [
-  { strategy: 'oauth_google', icon: 'google', label: 'Continue with Google' },
-  { strategy: 'oauth_apple', icon: 'apple', label: 'Continue with Apple' },
+  { strategy: 'oauth_apple', icon: 'apple', label: 'Continue with Apple', variant: 'inverse' },
+  { strategy: 'oauth_google', icon: 'google', label: 'Continue with Google', variant: 'subtle' },
 ] as const;
+type Strategy = (typeof providers)[number]['strategy'];
 
-// Google and Apple buttons plus an "or" divider. A successful flow activates the session,
-// and the root navigator then swaps to the tabs, so there is nothing to do on success.
+// An "or" divider, then the Apple and Google buttons; sits below the email form.
+// A successful flow activates the session and the root navigator then swaps to the tabs,
+// so there is nothing to do on success.
 export function SocialButtons() {
   const c = useColors();
   const { startSSOFlow } = useSSO();
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [pending, setPending] = useState<Strategy | null>(null);
 
-  const start = async (strategy: (typeof providers)[number]['strategy']) => {
-    setMessage(null);
-    setBusy(true);
+  const start = async (strategy: Strategy) => {
+    setPending(strategy);
     try {
       const { createdSessionId, authSessionResult } = await startSSOFlow({ strategy });
       if (!createdSessionId && authSessionResult?.type === 'success') {
-        setMessage('We couldn’t finish signing you in. Please try again or use email.');
+        notify.error('We couldn’t finish signing you in. Please try again or use email.');
       }
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : 'Sign-in failed. Please try again.');
+      notify.error(clerkMessage(e));
     } finally {
-      setBusy(false);
+      setPending(null);
     }
   };
 
   return (
     <>
-      {providers.map((p) => (
-        <Pressable
-          key={p.strategy}
-          accessibilityRole="button"
-          onPress={() => start(p.strategy)}
-          disabled={busy}
-          style={({ pressed }) => [
-            styles.button,
-            { borderColor: c.border, backgroundColor: c.background, opacity: busy ? 0.5 : pressed ? 0.7 : 1 },
-          ]}
-        >
-          <Icon name={p.icon} size={20} color={c.text} />
-          <Text style={[styles.label, { color: c.text }]}>{p.label}</Text>
-        </Pressable>
-      ))}
-      {message ? (
-        <Body accessibilityRole="alert" style={{ fontWeight: '600' }}>
-          {message}
-        </Body>
-      ) : null}
       <View style={styles.divider}>
         <View style={[styles.rule, { backgroundColor: c.border }]} />
         <Text style={{ color: c.muted, fontFamily: font, fontSize: 14 }}>or</Text>
         <View style={[styles.rule, { backgroundColor: c.border }]} />
+      </View>
+      <View style={styles.buttons}>
+        {providers.map((p) => (
+          <Button
+            key={p.strategy}
+            title={p.label}
+            variant={p.variant}
+            icon={(color) => <Icon name={p.icon} size={20} color={color} />}
+            loading={pending === p.strategy}
+            disabled={pending !== null && pending !== p.strategy}
+            onPress={() => start(p.strategy)}
+          />
+        ))}
       </View>
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  button: {
-    height: 52,
-    borderRadius: 2,
-    borderWidth: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-  },
-  label: { fontFamily: font, fontSize: 16, fontWeight: '600' },
-  divider: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 4 },
-  rule: { flex: 1, height: StyleSheet.hairlineWidth },
+  divider: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  rule: { flex: 1, height: 1 },
+  buttons: { gap: 16 },
 });

@@ -1,5 +1,2 @@
-Welcome-screen portraits, background removed. 02 and 03 are from Unsplash (Unsplash License, https://unsplash.com/license).
-
-01.webp  supplied by the project owner; source and licence to be confirmed
-02.webp  https://unsplash.com/photos/i2hoD-C2RUA
-03.webp  https://unsplash.com/photos/WjKGIvx-qyM
+Welcome-screen portraits, background removed, all supplied by the project owner.
+Source and licence still to be confirmed for 01.webp, 02.webp and 03.webp.

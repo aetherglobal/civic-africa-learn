@@ -2,11 +2,15 @@ import { useUser } from '@clerk/expo';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 
-import { Body, Card, Loading, Screen, Title } from '@/components';
+import { Body, Card, ErrorText, Screen, Title } from '@/components';
 import { api } from '@/lib/api';
+import { useMe } from '@/lib/me';
+import { CardsSkeleton } from '@/loading';
 
 export default function Home() {
   const { user } = useUser();
+  const { data: me } = useMe();
+  const firstName = me?.full_name?.split(' ')[0] ?? user?.firstName;
   const enrollments = useQuery({
     queryKey: ['enrollments', 'active'],
     queryFn: () => api.entities.Enrollment.filter({ status: 'active' }, { sort: '-updated_date' }),
@@ -24,12 +28,12 @@ export default function Home() {
 
   return (
     <Screen>
-      <Title>Hello{user?.firstName ? `, ${user.firstName}` : ''}</Title>
+      <Title>Hello{firstName ? `, ${firstName}` : ''}</Title>
       <Body muted>Pick up where you left off.</Body>
       {enrollments.isPending || courses.isPending ? (
-        <Loading />
+        <CardsSkeleton count={2} />
       ) : enrollments.error || courses.error ? (
-        <Body muted>Could not load your courses. {(enrollments.error ?? courses.error)?.message}</Body>
+        <ErrorText>Could not load your courses. {(enrollments.error ?? courses.error)?.message}</ErrorText>
       ) : inProgress.length === 0 ? (
         <Body muted>No courses in progress yet. Browse the Courses tab to start one.</Body>
       ) : (

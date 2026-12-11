@@ -1,21 +1,12 @@
 import { router, useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useRef, useState } from 'react';
-import {
-  AccessibilityInfo,
-  Animated,
-  Image,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-  type ScrollViewInstance,
-} from 'react-native';
+import { useState } from 'react';
+import { Animated, Image, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Polygon } from 'react-native-svg';
 
+import { Backdrop } from '@/backdrops';
 import { Button } from '@/components';
-import { Doodles } from '@/doodles';
+import { HandCircle } from '@/hand-circle';
 import { font, useColors } from '@/theme';
 
 // Cut-out portraits, all on the same 900x1080 canvas; credits in assets/welcome/CREDITS.txt.
@@ -25,55 +16,40 @@ const slides = [
   require('../../../assets/welcome/03.webp'),
 ];
 const ASPECT = 900 / 1080;
-const SECONDS_PER_SLIDE = 4;
 
-// The website hero's diagonal bands. Same colours in light and dark mode, as the photos are cut for them.
-function Bands() {
-  return (
-    <Svg style={StyleSheet.absoluteFill} viewBox="0 0 100 100" preserveAspectRatio="none">
-      <Polygon points="55,0 100,0 100,100 0,100 0,92" fill="#93D0A0" />
-      <Polygon points="100,16 100,100 54,100" fill="#1B3A2A" />
-    </Svg>
-  );
-}
-
-function Slider({ paused }: { paused: boolean }) {
+function Slider() {
   const c = useColors();
-  const { width } = useWindowDimensions();
-  const scroller = useRef<ScrollViewInstance>(null);
+  const { width, height: screen } = useWindowDimensions();
   const [height, setHeight] = useState(0);
   const [index, setIndex] = useState(0);
-  const [dragging, setDragging] = useState(false);
   const [scrollX] = useState(() => new Animated.Value(0));
 
-  useEffect(() => {
-    if (paused || dragging) return;
-    const timer = setTimeout(
-      () => scroller.current?.scrollTo({ x: (index + 1) * width, animated: true }),
-      SECONDS_PER_SLIDE * 1000,
-    );
-    return () => clearTimeout(timer);
-  }, [paused, dragging, index, width]);
-
-  // The first slide is repeated at the end; landing on it jumps back to the start, so the loop only moves forward.
-  const settle = (x: number) => {
-    const page = Math.round(x / width);
-    if (page === slides.length) scroller.current?.scrollTo({ x: 0, animated: false });
-    setIndex(page % slides.length);
-    setDragging(false);
-  };
-
-  const imageWidth = Math.min(width, height * 0.86 * ASPECT);
+  // Portraits fill the width of a phone and are cropped at the bottom, which leaves room above their heads.
+  // The cap stops tablets cropping into the face.
+  const room = height * 0.86;
+  const imageWidth = Math.min(width, room * ASPECT * 1.45);
+  const visible = Math.min(imageWidth / ASPECT, room);
 
   return (
-    <View style={styles.flex} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View
+      style={[styles.slider, { height: screen * 0.56 }]}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
       <View style={styles.stage} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
-        <Bands />
-        <Doodles page={Animated.divide(scrollX, width)} still={paused} />
-        {/* Only as tall as the portraits: iOS blurs the bands behind any scroll view that reaches the status bar. */}
+        {/* The backgrounds travel with the portraits. */}
+        <Animated.View
+          style={[styles.backdrops, { transform: [{ translateX: Animated.multiply(scrollX, -1) }] }]}
+        >
+          {slides.map((_, i) => (
+            <View key={i} style={{ width }}>
+              <Backdrop slide={i} />
+            </View>
+          ))}
+        </Animated.View>
+        {/* Only as tall as the portraits: iOS blurs the background behind any scroll view that reaches the status bar. */}
         <Animated.ScrollView
-          ref={scroller}
-          style={[styles.scroller, { height: imageWidth / ASPECT }]}
+          style={[styles.scroller, { height: visible }]}
           horizontal
           pagingEnabled
           bounces={false}
@@ -83,10 +59,9 @@ function Slider({ paused }: { paused: boolean }) {
           onScroll={Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], {
             useNativeDriver: true,
           })}
-          onScrollBeginDrag={() => setDragging(true)}
-          onMomentumScrollEnd={(e) => settle(e.nativeEvent.contentOffset.x)}
+          onMomentumScrollEnd={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / width))}
         >
-          {[...slides, slides[0]].map((source, i) => (
+          {slides.map((source, i) => (
             <View key={i} style={[styles.slide, { width }]}>
               <Image source={source} style={{ width: imageWidth, height: imageWidth / ASPECT }} />
             </View>
@@ -105,32 +80,37 @@ function Slider({ paused }: { paused: boolean }) {
 export default function Welcome() {
   const c = useColors();
   const focused = useIsFocused();
-  const [still, setStill] = useState(false);
-
-  useEffect(() => {
-    AccessibilityInfo.isReduceMotionEnabled().then(setStill);
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setStill);
-    return () => sub.remove();
-  }, []);
 
   return (
     <SafeAreaView edges={['bottom']} style={[styles.flex, { backgroundColor: c.background }]}>
       {/* The slider behind the status bar is light in both themes. */}
       {focused ? <StatusBar style="dark" /> : null}
-      <Slider paused={still || !focused} />
+      <Slider />
 
-      <View style={styles.copy}>
-        <Text accessibilityRole="header" style={[styles.headline, { color: c.text }]}>
-          How your country really works.
-        </Text>
-        <Text style={[styles.subtitle, { color: c.muted }]}>
-          Short lessons, quizzes and a certificate at the end.
-        </Text>
-      </View>
+      <View style={styles.panel}>
+        <View style={styles.copy}>
+          <View
+            accessible
+            accessibilityRole="header"
+            accessibilityLabel="Know how your country works"
+            style={styles.headline}
+          >
+            <Text style={[styles.title, { color: c.text }]}>Know how your </Text>
+            <View style={styles.circled}>
+              <Text style={[styles.title, { color: c.text }]}>country</Text>
+              <HandCircle />
+            </View>
+            <Text style={[styles.title, { color: c.text }]}> works</Text>
+          </View>
+          <Text style={[styles.subtitle, { color: c.muted }]}>
+            Short lessons, quizzes and a certificate at the end.
+          </Text>
+        </View>
 
-      <View style={styles.actions}>
-        <Button title="Create an account" onPress={() => router.push('/sign-up')} />
-        <Button title="I already have an account" variant="ghost" onPress={() => router.push('/sign-in')} />
+        <View style={styles.actions}>
+          <Button title="Create an account" onPress={() => router.push('/sign-up')} />
+          <Button title="I already have an account" variant="ghost" onPress={() => router.push('/sign-in')} />
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -138,13 +118,19 @@ export default function Welcome() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  stage: { flex: 1, overflow: 'hidden', backgroundColor: '#EAF4EF' },
+  // Gives way first on small phones or with large text, so the buttons always fit.
+  slider: { flexShrink: 1 },
+  panel: { flexGrow: 1, justifyContent: 'flex-end' },
+  stage: { flex: 1, overflow: 'hidden' },
+  backdrops: { position: 'absolute', top: 0, bottom: 0, left: 0, flexDirection: 'row' },
   scroller: { position: 'absolute', left: 0, right: 0, bottom: 0 },
-  slide: { alignItems: 'center', justifyContent: 'flex-end' },
+  slide: { alignItems: 'center', overflow: 'hidden' },
   bars: { flexDirection: 'row', justifyContent: 'center', gap: 6, paddingTop: 20 },
   bar: { width: 24, height: 3, borderRadius: 2 },
   copy: { paddingHorizontal: 32, paddingTop: 24, paddingBottom: 32 },
-  headline: { fontFamily: font, fontSize: 24, fontWeight: '600', textAlign: 'center' },
-  subtitle: { fontFamily: font, fontSize: 16, lineHeight: 22, marginTop: 10, textAlign: 'center' },
-  actions: { paddingHorizontal: 24, paddingBottom: 24, gap: 12 },
+  headline: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
+  circled: { marginHorizontal: 10 },
+  title: { fontFamily: font, fontSize: 24, fontWeight: '600' },
+  subtitle: { fontFamily: font, fontSize: 16, lineHeight: 22, marginTop: 24, textAlign: 'center' },
+  actions: { paddingHorizontal: 24, paddingBottom: 40, gap: 12 },
 });

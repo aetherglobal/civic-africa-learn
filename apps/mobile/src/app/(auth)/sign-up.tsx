@@ -1,95 +1,98 @@
-import { useSignUp } from '@clerk/expo';
+import { useAuth, useSignUp } from '@clerk/expo';
 import { useState } from 'react';
 
-import { Body, Button, Input, Screen, Title } from '@/components';
+import { AuthScreen } from '@/auth-screen';
+import { Button, Input } from '@/components';
+import { clerkField, clerkMessage } from '@/lib/clerk-errors';
+import { notify } from '@/lib/notify';
+import { codeSchema, signupSchema } from '@/lib/schemas';
+import { useZodForm } from '@/lib/use-zod-form';
 import { SocialButtons } from '@/social';
 
 export default function SignUp() {
-  const { signUp, errors, fetchStatus } = useSignUp();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [code, setCode] = useState('');
+  const { signUp, fetchStatus } = useSignUp();
+  const form = useZodForm(signupSchema, { email: '', password: '' });
+  const codeForm = useZodForm(codeSchema, { code: '' });
   const [codeSent, setCodeSent] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const busy = fetchStatus === 'fetching';
+  // Stays busy after signing in, until the root layout has loaded the profile and moves on.
+  const { isSignedIn } = useAuth();
+  const busy = fetchStatus === 'fetching' || !!isSignedIn;
 
   const create = async () => {
-    setMessage(null);
-    const { error } = await signUp.password({ emailAddress: email.trim(), password });
-    if (error) return setMessage(error.message);
+    const data = form.validate();
+    if (!data) return;
+    const { error } = await signUp.password({ emailAddress: data.email, password: data.password });
+    if (error) {
+      const field = clerkField(error);
+      return field ? form.setError(field, clerkMessage(error)) : notify.error(clerkMessage(error));
+    }
     const { error: sendError } = await signUp.verifications.sendEmailCode();
-    if (sendError) return setMessage(sendError.message);
+    if (sendError) return notify.error(clerkMessage(sendError));
     setCodeSent(true);
   };
 
   const verify = async () => {
-    setMessage(null);
-    const { error } = await signUp.verifications.verifyEmailCode({ code });
-    if (error) return setMessage(error.message);
+    const data = codeForm.validate();
+    if (!data) return;
+    const { error } = await signUp.verifications.verifyEmailCode(data);
+    if (error) return codeForm.setError('code', clerkMessage(error));
     if (signUp.status !== 'complete') {
-      return setMessage('We couldn’t finish creating your account. Please try again.');
+      return notify.error('We couldn’t finish creating your account. Please try again.');
     }
     await signUp.finalize();
   };
 
-  const changeEmail = () => {
-    setCodeSent(false);
-    setCode('');
-    setMessage(null);
+  const resend = async () => {
+    const { error } = await signUp.verifications.sendEmailCode();
+    if (error) notify.error(clerkMessage(error));
+    else notify.success('We’ve sent you a new code');
   };
 
-  const fieldError =
-    errors?.fields.emailAddress?.message ?? errors?.fields.password?.message ?? errors?.fields.code?.message;
+  const changeEmail = () => {
+    setCodeSent(false);
+    codeForm.reset();
+  };
+
+  if (codeSent) {
+    return (
+      <AuthScreen
+        title="Check your email"
+        subtitle={`We sent a 6-digit code to ${form.values.email.trim()}.`}
+      >
+        <Input
+          {...codeForm.field('code')}
+          placeholder="6-digit code"
+          keyboardType="number-pad"
+          autoComplete="one-time-code"
+          textContentType="oneTimeCode"
+          maxLength={6}
+        />
+        <Button title="Verify and continue" onPress={verify} loading={busy} />
+        <Button title="Send a new code" variant="text" onPress={resend} disabled={busy} />
+        <Button title="Use a different email" variant="text" onPress={changeEmail} disabled={busy} />
+      </AuthScreen>
+    );
+  }
 
   return (
-    <Screen underHeader>
-      {codeSent ? (
-        <>
-          <Title>Check your email</Title>
-          <Body muted>We sent a 6-digit code to {email}.</Body>
-          <Input
-            value={code}
-            onChangeText={setCode}
-            placeholder="6-digit code"
-            keyboardType="number-pad"
-            autoComplete="one-time-code"
-            textContentType="oneTimeCode"
-            maxLength={6}
-          />
-          <Button title="Verify and continue" onPress={verify} disabled={busy || code.length < 6} />
-          <Button title="Use a different email" variant="ghost" onPress={changeEmail} />
-        </>
-      ) : (
-        <>
-          <Title>Create your account</Title>
-          <Body muted>Start learning for free.</Body>
-          <SocialButtons />
-          <Input
-            value={email}
-            onChangeText={setEmail}
-            placeholder="Email"
-            autoCapitalize="none"
-            autoComplete="email"
-            keyboardType="email-address"
-            textContentType="emailAddress"
-          />
-          <Input
-            value={password}
-            onChangeText={setPassword}
-            placeholder="Password (8+ characters)"
-            secureTextEntry
-            autoComplete="new-password"
-            textContentType="newPassword"
-          />
-          <Button title="Sign up" onPress={create} disabled={busy || !email || password.length < 8} />
-        </>
-      )}
-
-      {(message ?? fieldError) ? (
-        <Body accessibilityRole="alert" style={{ fontWeight: '600' }}>
-          {message ?? fieldError}
-        </Body>
-      ) : null}
-    </Screen>
+    <AuthScreen title="Create your account" subtitle="Start learning for free." footer={<SocialButtons />}>
+      <Input
+        {...form.field('email')}
+        placeholder="Email"
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="email"
+        keyboardType="email-address"
+        textContentType="emailAddress"
+      />
+      <Input
+        {...form.field('password')}
+        placeholder="Password (15+ characters)"
+        secureTextEntry
+        autoComplete="new-password"
+        textContentType="newPassword"
+      />
+      <Button title="Sign up" onPress={create} loading={busy} />
+    </AuthScreen>
   );
 }
