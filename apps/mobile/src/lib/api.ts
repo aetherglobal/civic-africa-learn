@@ -97,6 +97,7 @@ export type User = Row & {
   access_level: 'basic' | 'full';
   country: string | null;
   preferred_language: string | null;
+  pillar: string | null;
   onboarded: boolean;
 };
 
@@ -131,8 +132,9 @@ export const api = {
     Certificate: entity<Certificate>('Certificate'),
   },
   me: () => request<User>('/me'),
-  updateMe: (data: Partial<Pick<User, 'full_name' | 'country' | 'preferred_language' | 'onboarded'>>) =>
-    request<User>('/me', { method: 'PATCH', body: data }),
+  updateMe: (
+    data: Partial<Pick<User, 'full_name' | 'country' | 'preferred_language' | 'pillar' | 'onboarded'>>,
+  ) => request<User>('/me', { method: 'PATCH', body: data }),
   enroll: (courseId: string) => request<Enrollment>(`/courses/${courseId}/enroll`, { method: 'POST' }),
   completeLesson: (lessonId: string) =>
     request<Enrollment>(`/lessons/${lessonId}/complete`, { method: 'POST' }),

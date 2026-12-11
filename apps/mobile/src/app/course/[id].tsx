@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams } from 'expo-router';
 
-import { Body, Card, Loading, Screen, Title } from '@/components';
+import { Body, Card, ErrorText, Screen, Title } from '@/components';
 import { api } from '@/lib/api';
+import { Bone, CardsSkeleton, Skeleton } from '@/loading';
 
 export default function CourseDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -16,18 +17,25 @@ export default function CourseDetail() {
     <Screen underHeader>
       <Stack.Screen options={{ title: course.data?.title ?? '' }} />
       {course.isPending ? (
-        <Loading />
+        <>
+          <Skeleton>
+            <Bone width="70%" height={30} />
+            <Bone height={16} />
+            <Bone width="80%" height={16} />
+          </Skeleton>
+          <CardsSkeleton />
+        </>
       ) : course.error ? (
-        <Body muted>Could not load this course. {course.error.message}</Body>
+        <ErrorText>Could not load this course. {course.error.message}</ErrorText>
       ) : (
         <>
           <Title>{course.data.title}</Title>
           {course.data.summary ? <Body muted>{course.data.summary}</Body> : null}
           <Body style={{ fontWeight: '600', marginTop: 8 }}>Lessons</Body>
           {lessons.isPending ? (
-            <Loading />
+            <CardsSkeleton />
           ) : lessons.error ? (
-            <Body muted>{lessons.error.message}</Body>
+            <ErrorText>{lessons.error.message}</ErrorText>
           ) : lessons.data.items.length === 0 ? (
             <Body muted>No lessons yet.</Body>
           ) : (
