@@ -3,8 +3,8 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
+  Animated,
   Image,
-  ScrollView,
   StyleSheet,
   Text,
   useWindowDimensions,
@@ -44,6 +44,7 @@ function Slider({ paused }: { paused: boolean }) {
   const [height, setHeight] = useState(0);
   const [index, setIndex] = useState(0);
   const [dragging, setDragging] = useState(false);
+  const [scrollX] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     if (paused || dragging) return;
@@ -68,9 +69,9 @@ function Slider({ paused }: { paused: boolean }) {
     <View style={styles.flex} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <View style={styles.stage} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
         <Bands />
-        <Doodles still={paused} />
+        <Doodles page={Animated.divide(scrollX, width)} still={paused} />
         {/* Only as tall as the portraits: iOS blurs the bands behind any scroll view that reaches the status bar. */}
-        <ScrollView
+        <Animated.ScrollView
           ref={scroller}
           style={[styles.scroller, { height: imageWidth / ASPECT }]}
           horizontal
@@ -78,6 +79,10 @@ function Slider({ paused }: { paused: boolean }) {
           bounces={false}
           showsHorizontalScrollIndicator={false}
           contentInsetAdjustmentBehavior="never"
+          scrollEventThrottle={16}
+          onScroll={Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], {
+            useNativeDriver: true,
+          })}
           onScrollBeginDrag={() => setDragging(true)}
           onMomentumScrollEnd={(e) => settle(e.nativeEvent.contentOffset.x)}
         >
@@ -86,7 +91,7 @@ function Slider({ paused }: { paused: boolean }) {
               <Image source={source} style={{ width: imageWidth, height: imageWidth / ASPECT }} />
             </View>
           ))}
-        </ScrollView>
+        </Animated.ScrollView>
       </View>
       <View style={styles.bars}>
         {slides.map((_, i) => (
