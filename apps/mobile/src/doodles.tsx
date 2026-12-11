@@ -1,13 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, Easing, StyleSheet, View, type ViewStyle } from 'react-native';
-import Svg, { Circle, G, Path } from 'react-native-svg';
+import Svg, { G, Path } from 'react-native-svg';
 
 const PINE = '#1B3A2A';
 const MINT = '#93D0A0';
 const MARIGOLD = '#E3A92F';
 const CORAL = '#E8826B';
 
-// Outline strokes share the website hero's look: thin, slightly wobbly, softened pine.
+// Outline strokes share the website's hand-drawn look: thin, slightly wobbly, softened pine.
 const ink = { stroke: PINE, strokeWidth: 2, opacity: 0.6 };
 
 type Doodle = {
@@ -19,58 +19,54 @@ type Doodle = {
   art: ReactNode;
 };
 
-// One set per welcome slide, each placed clear of that slide's portrait.
+// One set per welcome slide. No icon repeats between slides or from the website hero. Each is placed clear of that slide's portrait.
 const sets: Doodle[][] = [
-  // Having a say: ballot tick, rising sun, speech bubble (from apps/web/src/components/landing/Hero.jsx)
+  // Your country: flag, map pin, public building
   [
     {
-      width: 46,
-      box: [56, 56],
-      tilt: -8,
-      at: { left: '26%', top: '12%' },
+      width: 44,
+      box: [54, 62],
+      tilt: -6,
+      at: { left: '27%', top: '11%' },
       seconds: 7,
       art: (
         <>
+          <Path d="M10 6 C 11 24, 10 42, 11 58" {...ink} />
           <Path
-            d="M10 14 C 20 11, 36 10, 46 12 C 47 24, 47 36, 45 46 C 33 47, 20 47, 11 45 C 9 34, 9 24, 10 14 Z"
-            {...ink}
+            d="M11 9 C 20 4, 30 15, 46 9 C 44 18, 44 26, 46 34 C 32 40, 22 29, 11 34"
+            stroke={MARIGOLD}
+            strokeWidth={3}
           />
-          <Path d="M17 29 L 26 38 L 52 6" stroke={MARIGOLD} strokeWidth={3.5} />
+          <Path d="M18 20 C 25 18, 31 24, 38 22" stroke={CORAL} strokeWidth={2.5} />
         </>
       ),
     },
     {
-      width: 70,
-      box: [80, 48],
-      tilt: 0,
-      at: { left: '60%', top: '13%' },
+      width: 42,
+      box: [52, 64],
+      tilt: 7,
+      at: { left: '62%', top: '14%' },
       seconds: 9,
       art: (
-        <G stroke="#fff">
-          <Path d="M18 44 A 22 22 0 0 1 62 44" strokeWidth={2.5} />
-          <Path
-            d="M40 14 V 4 M24 20 L 18 12 M56 20 L 62 12 M14 32 L 5 28 M66 32 L 75 28"
-            strokeWidth={2}
-            opacity={0.85}
-          />
+        <G stroke="#fff" strokeWidth={2.5}>
+          <Path d="M26 50 C 18 40, 10 32, 10 21 C 10 11, 17 5, 26 5 C 35 5, 42 11, 42 21 C 42 32, 34 40, 26 50 Z" />
+          <Path d="M26 14 C 31 14, 33 17, 33 21 C 33 25, 30 28, 26 28 C 22 28, 19 25, 19 21 C 19 17, 22 14, 26 14 Z" />
+          <Path d="M14 53 C 8 57, 18 61, 26 61 C 34 61, 44 57, 38 53" opacity={0.85} />
         </G>
       ),
     },
     {
-      width: 52,
-      box: [64, 52],
-      tilt: 6,
-      at: { left: '7%', top: '29%' },
+      width: 58,
+      box: [68, 58],
+      tilt: 4,
+      at: { left: '7%', top: '28%' },
       seconds: 8,
       art: (
         <>
-          <Path
-            d="M8 8 C 24 5, 44 5, 58 8 C 60 18, 60 26, 57 34 C 46 36, 36 36, 28 36 L 16 46 L 18 36 C 14 35, 10 35, 7 34 C 5 26, 5 16, 8 8 Z"
-            {...ink}
-          />
-          <Circle cx={22} cy={21} r={3} fill={CORAL} />
-          <Circle cx={33} cy={21} r={3} fill={MARIGOLD} />
-          <Circle cx={44} cy={21} r={3} fill={MINT} />
+          <Path d="M7 22 C 16 16, 25 11, 34 6 C 43 11, 52 16, 61 22 C 43 23, 25 23, 7 22 Z" {...ink} />
+          <Path d="M8 52 C 25 51, 43 51, 60 52 M13 46 C 27 45, 41 45, 55 46" {...ink} />
+          <Path d="M17 27 V 41 M51 27 V 41" stroke={CORAL} strokeWidth={3} />
+          <Path d="M28 27 V 41 M40 27 V 41" stroke={MARIGOLD} strokeWidth={3} />
         </>
       ),
     },
@@ -139,7 +135,7 @@ const sets: Doodle[][] = [
       ),
     },
   ],
-  // Taking part: megaphone, award rosette, star
+  // Taking part: megaphone, trophy, star
   [
     {
       width: 58,
@@ -167,17 +163,21 @@ const sets: Doodle[][] = [
       art: (
         <>
           <Path
-            d="M19 39 L 13 61 L 23 56 L 29 64 L 33 42 M37 39 L 44 60 L 35 57 L 30 63"
-            stroke="#fff"
-            strokeWidth={2.5}
-          />
-          <Path
-            d="M28 5 C 40 4, 48 13, 47 25 C 46 36, 38 43, 27 43 C 16 42, 8 34, 9 23 C 10 13, 18 5, 28 5 Z"
+            d="M16 8 C 24 7, 33 7, 40 8 C 41 22, 38 36, 28 38 C 18 36, 15 22, 16 8 Z"
             stroke="#fff"
             strokeWidth={2.5}
             fill={MINT}
           />
-          <Path d="M19 24 L 26 31 L 38 16" stroke="#fff" strokeWidth={3.5} />
+          <Path
+            d="M16 13 C 9 12, 5 14, 6 19 C 7 25, 12 28, 18 28 M40 13 C 47 12, 51 14, 50 19 C 49 25, 44 28, 38 28"
+            stroke="#fff"
+            strokeWidth={2.5}
+          />
+          <Path
+            d="M28 38 C 28 43, 28 47, 28 51 M18 60 C 18 54, 22 51, 28 51 C 34 51, 38 54, 38 60 C 31 61, 25 61, 18 60 Z"
+            stroke="#fff"
+            strokeWidth={2.5}
+          />
         </>
       ),
     },
